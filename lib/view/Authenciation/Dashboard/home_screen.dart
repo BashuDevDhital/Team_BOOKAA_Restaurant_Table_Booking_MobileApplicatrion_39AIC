@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import '../Widgets/app_theme.dart';
 import 'ai_recommendation_screen.dart';
+import 'explore_screen.dart';
 import '../Profile/profile_screen.dart';
+import '../Profile/bookings_page.dart';
 
 // =============================================================================
 // RESTAURANT DATA MODEL
@@ -81,16 +83,51 @@ class _HomeScreenState extends State<HomeScreen> {
     ),
   ];
 
+  // User bookings state
+  List<BookingItem> _userBookings = [
+    BookingItem(
+      id: 'b1',
+      restaurantName: 'Bao Basera',
+      location: 'Jhamsikhet',
+      bookingId: 'BK-1024',
+      date: 'Today, 24 Nov',
+      time: '07:00 PM',
+      guests: 2,
+      status: BookingStatus.upcoming,
+    ),
+    BookingItem(
+      id: 'b2',
+      restaurantName: 'Roadhouse Cafe',
+      location: 'Thamel',
+      bookingId: 'BK-0987',
+      date: '12 Oct 2026',
+      time: '08:15 PM',
+      guests: 4,
+      status: BookingStatus.completed,
+    ),
+  ];
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.bgCream,
       body: SafeArea(
-        child: _selectedIndex == 0
-            ? _buildHomeBody()
-            : _selectedIndex == 3
-                ? const ProfileScreen()
-                : _buildPlaceholderTab(['Home', 'Explore', 'My Bookings', 'Profile'][_selectedIndex]),
+        child: IndexedStack(
+          index: _selectedIndex,
+          children: [
+            _buildHomeBody(),
+            const ExploreScreen(),
+            BookingsPage(
+              initialBookings: _userBookings,
+              onBookingsUpdated: (updatedList) {
+                setState(() {
+                  _userBookings = updatedList;
+                });
+              },
+            ),
+            const ProfileScreen(),
+          ],
+        ),
       ),
       bottomNavigationBar: Container(
         decoration: const BoxDecoration(
