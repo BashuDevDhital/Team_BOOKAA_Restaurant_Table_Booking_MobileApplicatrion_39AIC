@@ -149,8 +149,6 @@ class _AiRecommendationScreenState extends State<AiRecommendationScreen> {
     _initializeGemini();
   }
 
-  static const String _geminiApiKey = '';
-
   void _initializeGemini() {
     try {
       if (_geminiApiKey.isEmpty) {

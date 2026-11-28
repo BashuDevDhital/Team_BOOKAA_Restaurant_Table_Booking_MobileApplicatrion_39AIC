@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'dart:async';
-import 'explore_screen.dart'; // gives us the `restaurants` list
-import 'booking_confirmed_screen.dart';
+import '../Dashboard/explore_screen.dart'; // gives us the `restaurants` list
+import '../Dashboard/booking_confirmed_screen.dart';
 
 /// Colors used only by this screen (kept private so they never clash
 /// with the AppColors class in main.dart).
