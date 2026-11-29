@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import '../Widgets/app_theme.dart';
+import '../account_type_screen.dart';
 import 'home_screen.dart';
 
 // =============================================================================
@@ -262,14 +263,16 @@ class WelcomeScreen extends StatelessWidget {
 
                         const SizedBox(height: 32),
 
-                        // Get started button -> SignUpScreen
+                        // Get started button -> AccountTypeScreen(register)
                         PrimaryButton(
                           label: 'Get started',
                           onPressed: () {
                             Navigator.push(
                               context,
                               MaterialPageRoute(
-                                builder: (context) => const SignUpScreen(),
+                                builder: (context) => const AccountTypeScreen(
+                                  mode: AccountTypeMode.register,
+                                ),
                               ),
                             );
                           },
@@ -277,14 +280,16 @@ class WelcomeScreen extends StatelessWidget {
 
                         const SizedBox(height: 14),
 
-                        // I already have an account button -> LoginScreen
+                        // I already have an account button -> AccountTypeScreen(login)
                         SecondaryButton(
                           label: 'I already have an account',
                           onPressed: () {
                             Navigator.push(
                               context,
                               MaterialPageRoute(
-                                builder: (context) => const LoginScreen(),
+                                builder: (context) => const AccountTypeScreen(
+                                  mode: AccountTypeMode.login,
+                                ),
                               ),
                             );
                           },

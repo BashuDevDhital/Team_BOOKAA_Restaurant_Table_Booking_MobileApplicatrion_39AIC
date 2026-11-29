@@ -15,6 +15,12 @@ abstract class AppColors {
   static const Color darkCard = Color(0xFF2A2826);
   static const Color availabilityGreen = Color(0xFF2E9B5A);
 
+  // Status & Partner colors
+  static const Color green = Color(0xFF2E9B5A);
+  static const Color errorRed = Color(0xFFD92D20);
+  static const Color amberText = Color(0xFFB54708);
+  static const Color amberBg = Color(0xFFFEF0C7);
+
   // Mood chip pastels
   static const Color moodPeach = Color(0xFFFFE3D6);
   static const Color moodSage = Color(0xFFE4EFE4);
