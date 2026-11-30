@@ -5,7 +5,7 @@ import '../Widgets/app_theme.dart';
 import '../Widgets/partner_widgets.dart';
 import 'partner_models.dart';
 import 'partner_onboarding_screens.dart';
-import 'partner_dashboard_placeholder.dart';
+import 'partner_shell.dart';
 
 // =============================================================================
 // 1. PARTNER LOGIN SCREEN
@@ -80,7 +80,7 @@ class _PartnerLoginScreenState extends State<PartnerLoginScreen> {
           Navigator.pushReplacement(
             context,
             MaterialPageRoute(
-              builder: (context) => const PartnerDashboardPlaceholder(),
+              builder: (context) => const PartnerShell(),
             ),
           );
         } else {

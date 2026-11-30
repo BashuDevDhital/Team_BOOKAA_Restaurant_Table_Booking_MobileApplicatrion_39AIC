@@ -6,7 +6,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../Widgets/app_theme.dart';
 import '../Widgets/partner_widgets.dart';
 import 'partner_models.dart';
-import 'partner_dashboard_placeholder.dart';
+import 'partner_shell.dart';
 
 // =============================================================================
 // 1. BUSINESS DETAILS SCREEN (STEP 1 OF 3)
@@ -1371,7 +1371,7 @@ class _ApplicationStatusScreenState extends State<ApplicationStatusScreen> {
             Navigator.pushReplacement(
               context,
               MaterialPageRoute(
-                builder: (context) => const PartnerDashboardPlaceholder(),
+                builder: (context) => const PartnerShell(),
               ),
             );
           },
