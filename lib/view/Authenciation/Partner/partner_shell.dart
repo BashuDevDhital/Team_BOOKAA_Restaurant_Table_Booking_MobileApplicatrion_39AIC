@@ -8,6 +8,7 @@ import 'partner_models.dart';
 import 'restaurant_profile_screen.dart';
 import 'opening_hours_screen.dart';
 import 'account_settings_screen.dart';
+import 'tables/tables_screen.dart';
 
 class PartnerShell extends StatefulWidget {
   const PartnerShell({super.key});
@@ -33,11 +34,7 @@ class _PartnerShellState extends State<PartnerShell> {
               description: 'Manage live guest table reservations and guest lists.',
               icon: Icons.calendar_today_rounded,
             ),
-            _buildPlaceholderTab(
-              title: 'Tables & Floor Plan',
-              description: 'Manage live floor layout, table statuses, and seatings.',
-              icon: Icons.table_restaurant_rounded,
-            ),
+            const TablesScreen(),
             _buildPlaceholderTab(
               title: 'Orders',
               description: 'View incoming kitchen orders and guest billing.',

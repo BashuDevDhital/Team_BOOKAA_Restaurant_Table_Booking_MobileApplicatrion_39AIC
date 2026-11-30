@@ -14,6 +14,25 @@ String formatPrice(int price) {
   return 'Rs. $buffer';
 }
 
+/// Formatting helper for dates: e.g. DateTime(2026, 12, 4) -> "4 Dec 2026"
+String formatDate(DateTime d) {
+  const months = [
+    'Jan',
+    'Feb',
+    'Mar',
+    'Apr',
+    'May',
+    'Jun',
+    'Jul',
+    'Aug',
+    'Sep',
+    'Oct',
+    'Nov',
+    'Dec'
+  ];
+  return '${d.day} ${months[d.month - 1]} ${d.year}';
+}
+
 /// Status of the restaurant partner's application.
 enum ApplicationStatus {
   pending,
@@ -317,14 +336,14 @@ class PartnerSession {
   List<SpecialDay> specialDays = [
     SpecialDay(
       id: 'sp_1',
-      date: DateTime.now().add(const Duration(days: 5)),
+      date: DateTime(2026, 12, 4),
       label: 'Staff Training Day',
       isClosed: true,
     ),
     SpecialDay(
       id: 'sp_2',
-      date: DateTime.now().add(const Duration(days: 12)),
-      label: 'Dashain Eve Special',
+      date: DateTime(2026, 12, 31),
+      label: "New Year's Eve Special",
       isClosed: false,
       openTime: const TimeOfDay(hour: 12, minute: 0),
       closeTime: const TimeOfDay(hour: 23, minute: 30),

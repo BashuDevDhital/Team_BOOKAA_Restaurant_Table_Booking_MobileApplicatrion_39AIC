@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../Widgets/app_theme.dart';
 import '../Widgets/partner_widgets.dart';
 import 'partner_models.dart';
+import 'tables/table_models.dart';
 
 // =============================================================================
 // 1. OPENING HOURS & CLOSURES MANAGEMENT SCREEN
@@ -189,9 +190,11 @@ class _OpeningHoursScreenState extends State<OpeningHoursScreen> {
                               child: Row(
                                 children: [
                                   SizedBox(
-                                    width: 80,
+                                    width: 96,
                                     child: Text(
                                       day.dayName,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
                                       style: AppTheme.dmSans(
                                         fontSize: 14,
                                         fontWeight: FontWeight.w600,
@@ -371,7 +374,7 @@ class _OpeningHoursScreenState extends State<OpeningHoursScreen> {
                                             ),
                                           ),
                                           Text(
-                                            '${sp.date.day}/${sp.date.month}/${sp.date.year} • ${sp.isClosed ? "Closed all day" : "${sp.openTime.format(context)} - ${sp.closeTime.format(context)}"}',
+                                            '${formatDate(sp.date)} • ${sp.isClosed ? "Closed all day" : "${sp.openTime.format(context)} - ${sp.closeTime.format(context)}"}',
                                             style: AppTheme.dmSans(
                                               fontSize: 12,
                                               color: AppColors.mutedGray,
@@ -482,7 +485,7 @@ class _OpeningHoursScreenState extends State<OpeningHoursScreen> {
                                             ),
                                           ),
                                           Text(
-                                            '${cl.start.day}/${cl.start.month} to ${cl.end.day}/${cl.end.month}',
+                                            '${formatDate(cl.start)} to ${formatDate(cl.end)}',
                                             style: AppTheme.dmSans(
                                               fontSize: 12,
                                               color: AppColors.textCharcoal,
@@ -678,7 +681,7 @@ class _SpecialHoursScreenState extends State<SpecialHoursScreen> {
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             Text(
-                              '${_selectedDate.day}/${_selectedDate.month}/${_selectedDate.year}',
+                              formatDate(_selectedDate),
                               style: AppTheme.dmSans(
                                 fontSize: 15,
                                 fontWeight: FontWeight.w600,
@@ -838,6 +841,8 @@ class _BlockTimeScreenState extends State<BlockTimeScreen> {
     }
   }
 
+  final Set<String> _selectedTableIds = {};
+
   void _confirmClosure() {
     showDialog(
       context: context,
@@ -881,9 +886,14 @@ class _BlockTimeScreenState extends State<BlockTimeScreen> {
                 end: _endDate,
                 reason: _reason,
                 note: _notesController.text.trim(),
+                targetTables: _selectedTableIds.join(','),
               );
 
               PartnerSession.instance.closures.add(newClosure);
+
+              for (var tId in _selectedTableIds) {
+                TableRepository.instance.setStatus(tId, TableStatus.unavailable);
+              }
 
               ScaffoldMessenger.of(context).showSnackBar(
                 const SnackBar(
@@ -1052,7 +1062,7 @@ class _BlockTimeScreenState extends State<BlockTimeScreen> {
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             Text(
-                              '${_startDate.day}/${_startDate.month}/${_startDate.year}  →  ${_endDate.day}/${_endDate.month}/${_endDate.year}',
+                              '${formatDate(_startDate)}  →  ${formatDate(_endDate)}',
                               style: AppTheme.dmSans(
                                 fontSize: 14,
                                 fontWeight: FontWeight.w600,
@@ -1115,27 +1125,85 @@ class _BlockTimeScreenState extends State<BlockTimeScreen> {
 
                     const SizedBox(height: 18),
 
-                    // Block Specific Tables Section Placeholder
+                    // Block Specific Tables Section
                     PartnerCardContainer(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'Block Specific Tables',
+                            'Block Specific Tables (Optional)',
                             style: AppTheme.dmSans(
                               fontSize: 15,
                               fontWeight: FontWeight.w700,
                               color: AppColors.textCharcoal,
                             ),
                           ),
-                          const SizedBox(height: 6),
+                          const SizedBox(height: 4),
                           Text(
-                            'Choose tables once the floor plan is set up (Table layout module coming soon).',
+                            'Select specific tables to block as unavailable during this closure period.',
                             style: AppTheme.dmSans(
                               fontSize: 12,
                               color: AppColors.mutedGray,
                             ),
                           ),
+                          const SizedBox(height: 12),
+                          ...TableRepository.instance.sections.map((sec) {
+                            final secTables = TableRepository.instance.tables
+                                .where((t) => t.sectionId == sec.id)
+                                .toList();
+                            if (secTables.isEmpty) return const SizedBox();
+
+                            return Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Padding(
+                                  padding: const EdgeInsets.symmetric(vertical: 6),
+                                  child: Text(
+                                    sec.name,
+                                    style: AppTheme.dmSans(
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.w700,
+                                      color: AppColors.burntOrange,
+                                    ),
+                                  ),
+                                ),
+                                Wrap(
+                                  spacing: 8,
+                                  runSpacing: 8,
+                                  children: secTables.map((t) {
+                                    final isSelected =
+                                        _selectedTableIds.contains(t.id);
+                                    return FilterChip(
+                                      selected: isSelected,
+                                      showCheckmark: true,
+                                      label: Text('${t.name} (${t.capacity} seats)'),
+                                      labelStyle: AppTheme.dmSans(
+                                        fontSize: 12,
+                                        fontWeight: isSelected
+                                            ? FontWeight.w700
+                                            : FontWeight.w500,
+                                        color: isSelected
+                                            ? Colors.white
+                                            : AppColors.textCharcoal,
+                                      ),
+                                      selectedColor: AppColors.primaryOrange,
+                                      backgroundColor: AppColors.softCreamCard,
+                                      onSelected: (selected) {
+                                        setState(() {
+                                          if (selected) {
+                                            _selectedTableIds.add(t.id);
+                                          } else {
+                                            _selectedTableIds.remove(t.id);
+                                          }
+                                        });
+                                      },
+                                    );
+                                  }).toList(),
+                                ),
+                                const SizedBox(height: 8),
+                              ],
+                            );
+                          }),
                         ],
                       ),
                     ),

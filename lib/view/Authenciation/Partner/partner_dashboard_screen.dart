@@ -2,9 +2,10 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import '../Widgets/app_theme.dart';
 import '../Widgets/partner_widgets.dart';
-import 'partner_models.dart';
 import 'opening_hours_screen.dart';
+import 'partner_models.dart';
 import 'partner_onboarding_screens.dart';
+import 'tables/table_models.dart';
 
 class PartnerDashboardScreen extends StatefulWidget {
   const PartnerDashboardScreen({super.key});
@@ -253,7 +254,7 @@ class _PartnerDashboardScreenState extends State<PartnerDashboardScreen> {
                       _StatCard(
                         title: 'Tables available',
                         value:
-                            '${summary.tablesAvailable} / ${summary.tablesTotal}',
+                            '${TableRepository.instance.availableCount} / ${TableRepository.instance.totalCount}',
                         icon: Icons.table_bar_rounded,
                         iconBgColor: AppColors.softCreamCard,
                         iconColor: AppColors.burntOrange,
@@ -307,7 +308,7 @@ class _PartnerDashboardScreenState extends State<PartnerDashboardScreen> {
                               ),
                             ),
                             Text(
-                              '${summary.tablesOccupied} of ${summary.tablesTotal} occupied',
+                              '${TableRepository.instance.occupiedCount} of ${TableRepository.instance.totalCount} occupied',
                               style: AppTheme.dmSans(
                                 fontSize: 13,
                                 fontWeight: FontWeight.w500,
@@ -323,7 +324,8 @@ class _PartnerDashboardScreenState extends State<PartnerDashboardScreen> {
                         ClipRRect(
                           borderRadius: BorderRadius.circular(6),
                           child: LinearProgressIndicator(
-                            value: summary.tablesOccupied / summary.tablesTotal,
+                            value: TableRepository.instance.occupiedCount /
+                                TableRepository.instance.totalCount,
                             minHeight: 10,
                             backgroundColor: const Color(0xFF423E3A),
                             valueColor: const AlwaysStoppedAnimation<Color>(
@@ -340,15 +342,18 @@ class _PartnerDashboardScreenState extends State<PartnerDashboardScreen> {
                           children: [
                             _LegendDot(
                               color: AppColors.availabilityGreen,
-                              label: 'Available (${summary.tablesAvailable})',
+                              label:
+                                  'Available (${TableRepository.instance.availableCount})',
                             ),
                             _LegendDot(
                               color: AppColors.primaryOrange,
-                              label: 'Reserved (${summary.tablesReserved})',
+                              label:
+                                  'Reserved (${TableRepository.instance.reservedCount})',
                             ),
                             _LegendDot(
                               color: AppColors.mutedGray,
-                              label: 'Occupied (${summary.tablesOccupied})',
+                              label:
+                                  'Occupied (${TableRepository.instance.occupiedCount})',
                             ),
                           ],
                         ),
@@ -710,8 +715,8 @@ class _QuickActionButton extends StatelessWidget {
         child: Column(
           children: [
             Container(
-              width: 58,
-              height: 58,
+              width: 64,
+              height: 64,
               decoration: BoxDecoration(
                 color: AppColors.white,
                 shape: BoxShape.circle,
@@ -732,7 +737,7 @@ class _QuickActionButton extends StatelessWidget {
             ),
             const SizedBox(height: 6),
             SizedBox(
-              width: 72,
+              width: 76,
               child: Text(
                 label,
                 style: AppTheme.dmSans(

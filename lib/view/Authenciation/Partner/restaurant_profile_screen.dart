@@ -460,12 +460,12 @@ class _EditRestaurantProfileScreenState
 
   final List<String> _categories = [
     'Cafe',
-    'Cafe & Lounge',
     'Family Dining',
     'Fine Dining',
     'Fast Food',
     'Bar & Lounge',
     'Bakery',
+    'Cafe & Lounge',
   ];
 
   final List<String> _cities = [

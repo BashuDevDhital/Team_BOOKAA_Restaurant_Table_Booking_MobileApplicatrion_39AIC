@@ -39,6 +39,7 @@ class _BusinessDetailsScreenState extends State<BusinessDetailsScreen> {
     'Fast Food',
     'Bar & Lounge',
     'Bakery',
+    'Cafe & Lounge',
   ];
 
   final List<String> _cities = [

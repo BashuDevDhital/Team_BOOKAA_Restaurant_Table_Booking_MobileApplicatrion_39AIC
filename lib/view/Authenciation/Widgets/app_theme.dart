@@ -48,6 +48,21 @@ class AppTheme {
         selectionColor: Color(0x33FF6B0F),
         selectionHandleColor: AppColors.primaryOrange,
       ),
+      switchTheme: SwitchThemeData(
+        thumbColor: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.selected)) {
+            return AppColors.primaryOrange;
+          }
+          return const Color(0xFF9A948A);
+        }),
+        trackColor: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.selected)) {
+            return const Color(0xFFFFE3D6);
+          }
+          return const Color(0xFFECE6DA);
+        }),
+        trackOutlineColor: WidgetStateProperty.all(Colors.transparent),
+      ),
     );
   }
 
