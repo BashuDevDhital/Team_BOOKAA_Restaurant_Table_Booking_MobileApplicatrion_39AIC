@@ -1,4 +1,4 @@
-package boo_kaa.com.boo_kaa
+package com.bookaa.boo_kaa
 
 import io.flutter.embedding.android.FlutterActivity
 
