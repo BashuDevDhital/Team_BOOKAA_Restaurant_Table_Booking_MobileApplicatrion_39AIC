@@ -5,6 +5,8 @@ import '../Dashboard/auth_screens.dart';
 import '../Widgets/app_theme.dart';
 import 'avatar_picker_sheet.dart';
 import 'bookings_page.dart';
+import 'help_support_page.dart';
+import 'payment_methods_page.dart';
 import 'profile_widgets.dart';
 import 'reviews_page.dart';
 import 'saved_page.dart';
@@ -44,7 +46,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   bool _offersAndPromotions = false;
 
   // General State
-  String _selectedLanguage = 'English';
+  final String _selectedLanguage = 'English';
 
   @override
   void initState() {
@@ -698,7 +700,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       SettingsTile(
                         icon: Icons.payment_outlined,
                         title: 'Payment methods',
-                        onTap: () => _showSnackBar('Coming soon'),
+                        onTap: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(builder: (_) => const PaymentMethodsPage()),
+                          );
+                        },
                       ),
                       SettingsTile(
                         icon: Icons.language_rounded,
@@ -709,7 +716,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       SettingsTile(
                         icon: Icons.help_outline_rounded,
                         title: 'Help and support',
-                        onTap: () => _showSnackBar('Coming soon'),
+                        onTap: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(builder: (_) => const HelpSupportPage()),
+                          );
+                        },
                       ),
                       SettingsTile(
                         icon: Icons.info_outline_rounded,

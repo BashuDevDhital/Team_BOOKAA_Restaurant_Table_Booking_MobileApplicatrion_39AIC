@@ -52,6 +52,7 @@ class AppTheme {
     Color color = AppColors.textCharcoal,
     double? height,
     double? letterSpacing,
+    TextDecoration? decoration,
   }) {
     return GoogleFonts.inter(
       fontSize: fontSize,
@@ -59,6 +60,7 @@ class AppTheme {
       color: color,
       height: height,
       letterSpacing: letterSpacing,
+      decoration: decoration,
     );
   }
 
@@ -69,6 +71,7 @@ class AppTheme {
     Color color = AppColors.textCharcoal,
     double? height,
     double? letterSpacing,
+    TextDecoration? decoration,
   }) {
     return GoogleFonts.dmSans(
       fontSize: fontSize,
@@ -76,6 +79,7 @@ class AppTheme {
       color: color,
       height: height,
       letterSpacing: letterSpacing,
+      decoration: decoration,
     );
   }
 }
