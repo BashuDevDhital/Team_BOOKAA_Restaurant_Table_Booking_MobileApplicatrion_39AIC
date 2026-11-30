@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import '../Widgets/app_theme.dart';
+import 'ai_recommendation_screen.dart';
+import '../Profile/profile_screen.dart';
 
 // =============================================================================
 // RESTAURANT DATA MODEL
@@ -86,7 +88,9 @@ class _HomeScreenState extends State<HomeScreen> {
       body: SafeArea(
         child: _selectedIndex == 0
             ? _buildHomeBody()
-            : _buildPlaceholderTab(['Home', 'Explore', 'My Bookings', 'Profile'][_selectedIndex]),
+            : _selectedIndex == 3
+                ? const ProfileScreen()
+                : _buildPlaceholderTab(['Home', 'Explore', 'My Bookings', 'Profile'][_selectedIndex]),
       ),
       bottomNavigationBar: Container(
         decoration: const BoxDecoration(
@@ -487,11 +491,10 @@ class _AiBannerCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return GestureDetector(
       onTap: () {
-        // TODO: Open AI recommendation screen
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('BOO-KAA AI Recommendations coming soon!'),
-            backgroundColor: AppColors.darkCard,
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (context) => const AiRecommendationScreen(),
           ),
         );
       },
