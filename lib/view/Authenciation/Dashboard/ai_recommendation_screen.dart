@@ -151,6 +151,10 @@ class _AiRecommendationScreenState extends State<AiRecommendationScreen> {
 
   void _initializeGemini() {
     try {
+      if (_geminiApiKey.isEmpty) {
+        _isInitialized = false;
+        return;
+      }
       final model = GenerativeModel(
         model: 'gemini-1.5-flash',
         apiKey: _geminiApiKey,

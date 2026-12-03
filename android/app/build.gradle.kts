@@ -6,7 +6,7 @@ plugins {
 
 android {
     namespace = "com.bookaa.boo_kaa"
-    compileSdk = flutter.compileSdkVersion
+    compileSdk = 36
     ndkVersion = flutter.ndkVersion
 
     compileOptions {

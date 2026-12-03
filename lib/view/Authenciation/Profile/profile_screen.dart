@@ -5,7 +5,7 @@ import '../Dashboard/auth_screens.dart';
 import '../Widgets/app_theme.dart';
 import 'avatar_picker_sheet.dart';
 import 'bookings_page.dart';
-import 'profile_widgets.dart';
+import '../Widgets/profile_widgets.dart';
 import 'reviews_page.dart';
 import 'saved_page.dart';
 
