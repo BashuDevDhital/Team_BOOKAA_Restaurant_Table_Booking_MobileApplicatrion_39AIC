@@ -5,6 +5,7 @@ import '../Dashboard/auth_screens.dart';
 import '../Widgets/app_theme.dart';
 import 'avatar_picker_sheet.dart';
 import 'bookings_page.dart';
+import 'edit_profile_page.dart';
 import 'help_support_page.dart';
 import 'payment_methods_page.dart';
 import 'profile_widgets.dart';
@@ -20,8 +21,9 @@ class ProfileScreen extends StatefulWidget {
 
 class _ProfileScreenState extends State<ProfileScreen> {
   // User Profile State
-  String _userName = 'Aayush Shrestha';
-  String _userEmail = 'aayush.shrestha@example.com';
+  String _userName = 'Yagya';
+  String _userEmail = 'yagyaraz@gmail.com';
+  String _userPhone = '9841234567';
   final String _memberSince = 'Member since 2026';
   File? _profilePhotoFile;
 
@@ -339,23 +341,35 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
-  void _openEditProfileModal() {
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (ctx) => EditProfileBottomSheet(
-        initialName: _userName,
-        initialEmail: _userEmail,
-        onSave: (newName, newEmail) {
-          setState(() {
-            _userName = newName;
-            _userEmail = newEmail;
-          });
-          _showSnackBar('Profile updated');
-        },
+  void _navigateToEditProfile() async {
+    final result = await Navigator.push<EditProfileResult>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => EditProfilePage(
+          name: _userName,
+          email: _userEmail,
+          phone: _userPhone,
+          photoFile: _profilePhotoFile,
+          onChangePhoto: _openAvatarPickerModal,
+          onAccountDeleted: () {
+            Navigator.pushAndRemoveUntil(
+              context,
+              MaterialPageRoute(builder: (context) => const WelcomeScreen()),
+              (route) => false,
+            );
+          },
+        ),
       ),
     );
+
+    if (result != null) {
+      setState(() {
+        _userName = result.name;
+        _userEmail = result.email;
+        _userPhone = result.phone;
+      });
+      _showSnackBar('Profile updated');
+    }
   }
 
   void _openBudgetModal() {
@@ -561,7 +575,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   email: _userEmail,
                   memberSince: _memberSince,
                   photoFile: _profilePhotoFile,
-                  onEditPressed: _openEditProfileModal,
+                  onEditPressed: _navigateToEditProfile,
                   onAvatarPressed: _openAvatarPickerModal,
                 ),
                 const SizedBox(height: 20),
