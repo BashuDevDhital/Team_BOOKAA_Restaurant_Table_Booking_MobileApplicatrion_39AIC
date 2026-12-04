@@ -61,7 +61,8 @@ class AiRecommendationScreen extends StatefulWidget {
 }
 
 class _AiRecommendationScreenState extends State<AiRecommendationScreen> {
-  // Gemini API key provided by user
+  // Safe API key placeholder (keeps git secure)
+  static const String _geminiApiKey = '';
 
   final TextEditingController _controller = TextEditingController();
   final ScrollController _scrollController = ScrollController();
@@ -152,6 +153,10 @@ class _AiRecommendationScreenState extends State<AiRecommendationScreen> {
 
   void _initializeGemini() {
     try {
+      if (_geminiApiKey.isEmpty) {
+        _isInitialized = false;
+        return;
+      }
       final model = GenerativeModel(
         model: 'gemini-1.5-flash',
         apiKey: _geminiApiKey,

@@ -1,7 +1,7 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import '../Widgets/app_theme.dart';
+import 'app_theme.dart';
 
 /// SectionHeader: Small orange eyebrow label above a bold section title.
 class SectionHeader extends StatelessWidget {

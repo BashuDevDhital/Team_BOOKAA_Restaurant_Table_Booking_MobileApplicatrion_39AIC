@@ -8,7 +8,7 @@ import 'bookings_page.dart';
 import 'edit_profile_page.dart';
 import 'help_support_page.dart';
 import 'payment_methods_page.dart';
-import 'profile_widgets.dart';
+import '../Widgets/profile_widgets.dart';
 import 'reviews_page.dart';
 import 'saved_page.dart';
 
