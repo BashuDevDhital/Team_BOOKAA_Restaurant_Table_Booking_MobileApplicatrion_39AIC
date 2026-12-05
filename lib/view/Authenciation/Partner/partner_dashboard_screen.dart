@@ -1,5 +1,8 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import '../../../model/partner/order_models.dart';
+import '../../../repository/order_repository.dart';
 import '../Widgets/app_theme.dart';
 import '../Widgets/partner_widgets.dart';
 import 'opening_hours_screen.dart';
@@ -259,12 +262,21 @@ class _PartnerDashboardScreenState extends State<PartnerDashboardScreen> {
                         iconBgColor: AppColors.softCreamCard,
                         iconColor: AppColors.burntOrange,
                       ),
-                      _StatCard(
-                        title: 'New orders',
-                        value: '${summary.newOrders}',
-                        icon: Icons.pending_actions_rounded,
-                        iconBgColor: AppColors.amberBg,
-                        iconColor: AppColors.amberText,
+                      StreamBuilder<List<Order>>(
+                        stream: context.read<OrderRepository>().watchOrders(),
+                        builder: (context, snapshot) {
+                          final newCount = snapshot.data
+                                  ?.where((o) => o.status == OrderStatus.newOrder)
+                                  .length ??
+                              summary.newOrders;
+                          return _StatCard(
+                            title: 'New orders',
+                            value: '$newCount',
+                            icon: Icons.pending_actions_rounded,
+                            iconBgColor: AppColors.amberBg,
+                            iconColor: AppColors.amberText,
+                          );
+                        },
                       ),
                       _StatCard(
                         title: 'Revenue today',

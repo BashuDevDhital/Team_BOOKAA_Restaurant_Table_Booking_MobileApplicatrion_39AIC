@@ -39,6 +39,7 @@ dependencies:
   image_picker: ^1.2.4
   file_picker: ^8.0.0
   url_launcher: ^6.3.3
+  provider: ^6.1.2
 
 dev_dependencies:
   flutter_test:

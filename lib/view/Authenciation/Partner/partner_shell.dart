@@ -9,6 +9,7 @@ import 'restaurant_profile_screen.dart';
 import 'opening_hours_screen.dart';
 import 'account_settings_screen.dart';
 import 'tables/tables_screen.dart';
+import '../../partner/orders/orders_screen.dart';
 
 class PartnerShell extends StatefulWidget {
   const PartnerShell({super.key});
@@ -35,11 +36,7 @@ class _PartnerShellState extends State<PartnerShell> {
               icon: Icons.calendar_today_rounded,
             ),
             const TablesScreen(),
-            _buildPlaceholderTab(
-              title: 'Orders',
-              description: 'View incoming kitchen orders and guest billing.',
-              icon: Icons.receipt_long_rounded,
-            ),
+            const OrdersScreen(),
             _buildMoreTab(context),
           ],
         ),
