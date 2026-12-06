@@ -1,16 +1,20 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../Widgets/app_theme.dart';
 import '../Widgets/partner_widgets.dart';
+import 'account_settings_screen.dart';
+import 'opening_hours_screen.dart';
 import 'partner_auth_screens.dart';
 import 'partner_dashboard_screen.dart';
 import 'partner_models.dart';
 import 'restaurant_profile_screen.dart';
-import 'opening_hours_screen.dart';
-import 'account_settings_screen.dart';
 import 'tables/tables_screen.dart';
 import '../../partner/bookings/bookings_screen.dart';
+import '../../partner/common/coming_soon_screen.dart';
 import '../../partner/orders/orders_screen.dart';
+import '../../../viewmodel/partner/partner_profile_view_model.dart';
 
 class PartnerShell extends StatefulWidget {
   const PartnerShell({super.key});
@@ -171,10 +175,13 @@ class _PartnerShellState extends State<PartnerShell> {
   Widget _buildMoreTab(BuildContext context) {
     final account = PartnerSession.instance.currentAccount;
     final app = PartnerSession.instance.currentApplication;
+    final profileVm = context.watch<PartnerProfileViewModel>();
+    final photoPath = profileVm.partnerPhotoPath;
+    final partnerName = account?.fullName ?? 'Bishal Nepal';
 
     String getInitials(String name) {
       final parts = name.trim().split(' ');
-      if (parts.isEmpty || parts[0].isEmpty) return 'BK';
+      if (parts.isEmpty || parts[0].isEmpty) return 'BN';
       if (parts.length == 1) {
         return parts[0].length >= 2
             ? parts[0].substring(0, 2).toUpperCase()
@@ -197,21 +204,37 @@ class _PartnerShellState extends State<PartnerShell> {
             child: Row(
               children: [
                 Container(
-                  width: 52,
-                  height: 52,
+                  width: 56,
+                  height: 56,
                   decoration: const BoxDecoration(
                     color: AppColors.darkCard,
                     shape: BoxShape.circle,
                   ),
+                  clipBehavior: Clip.antiAlias,
                   alignment: Alignment.center,
-                  child: Text(
-                    getInitials(account?.fullName ?? app.name),
-                    style: AppTheme.dmSans(
-                      fontSize: 18,
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.white,
-                    ),
-                  ),
+                  child: photoPath != null && File(photoPath).existsSync()
+                      ? Image.file(
+                          File(photoPath),
+                          width: 56,
+                          height: 56,
+                          fit: BoxFit.cover,
+                          errorBuilder: (_, __, ___) => Text(
+                            getInitials(partnerName),
+                            style: AppTheme.dmSans(
+                              fontSize: 18,
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.white,
+                            ),
+                          ),
+                        )
+                      : Text(
+                          getInitials(partnerName),
+                          style: AppTheme.dmSans(
+                            fontSize: 18,
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.white,
+                          ),
+                        ),
                 ),
                 const SizedBox(width: 16),
                 Expanded(
@@ -222,19 +245,18 @@ class _PartnerShellState extends State<PartnerShell> {
                         app.name.isNotEmpty ? app.name : 'Cloud Cafe',
                         style: AppTheme.dmSans(
                           fontSize: 18,
-                          fontWeight: FontWeight.w700,
+                          fontWeight: FontWeight.w800,
                           color: AppColors.textCharcoal,
                         ),
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        account?.email ?? app.businessEmail,
+                        partnerName,
                         style: AppTheme.dmSans(
                           fontSize: 13,
-                          color: AppColors.mutedGray,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.burntOrange,
                         ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
                       ),
                       const SizedBox(height: 6),
                       Container(
@@ -262,9 +284,9 @@ class _PartnerShellState extends State<PartnerShell> {
 
           const SizedBox(height: 24),
 
-          // Section 1: Active Management
+          // Section 1: Restaurant
           Text(
-            'Restaurant Management',
+            'Restaurant',
             style: AppTheme.dmSans(
               fontSize: 16,
               fontWeight: FontWeight.w700,
@@ -300,6 +322,26 @@ class _PartnerShellState extends State<PartnerShell> {
                       context,
                       MaterialPageRoute(
                         builder: (context) => const OpeningHoursScreen(),
+                      ),
+                    );
+                  },
+                ),
+                const Divider(height: 1, color: AppColors.inputBorder),
+                _MoreOptionRow(
+                  icon: Icons.notifications_none_rounded,
+                  title: 'Notifications',
+                  subtitle: 'Live order alerts and guest booking changes',
+                  badgeCount: 3,
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => const ComingSoonScreen(
+                          title: 'Notifications',
+                          description:
+                              'Stay updated with live order alerts and guest booking changes.',
+                          icon: Icons.notifications_none_rounded,
+                        ),
                       ),
                     );
                   },
@@ -349,9 +391,9 @@ class _PartnerShellState extends State<PartnerShell> {
 
           const SizedBox(height: 24),
 
-          // Section 2: Future Modules
+          // Section 2: Operations
           Text(
-            'Upcoming Modules',
+            'Operations',
             style: AppTheme.dmSans(
               fontSize: 16,
               fontWeight: FontWeight.w700,
@@ -368,49 +410,95 @@ class _PartnerShellState extends State<PartnerShell> {
                   icon: Icons.restaurant_menu_rounded,
                   title: 'Menu management',
                   subtitle: 'Food categories, pricing, and availability',
-                  isSoon: true,
-                  onTap: () => _showSoonSnackBar(context, 'Menu management'),
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => const ComingSoonScreen(
+                          title: 'Menu Management',
+                          description:
+                              'Create food categories, update prices, and mark items sold out.',
+                          icon: Icons.restaurant_menu_rounded,
+                        ),
+                      ),
+                    );
+                  },
                 ),
                 const Divider(height: 1, color: AppColors.inputBorder),
                 _MoreOptionRow(
                   icon: Icons.people_outline_rounded,
                   title: 'Queue & Walk-ins',
                   subtitle: 'Live digital waiting list & wait-times',
-                  isSoon: true,
-                  onTap: () => _showSoonSnackBar(context, 'Queue management'),
-                ),
-                const Divider(height: 1, color: AppColors.inputBorder),
-                _MoreOptionRow(
-                  icon: Icons.badge_outlined,
-                  title: 'Staff & Roles',
-                  subtitle: 'Manage waiters, managers, and permissions',
-                  isSoon: true,
-                  onTap: () => _showSoonSnackBar(context, 'Staff & roles'),
-                ),
-                const Divider(height: 1, color: AppColors.inputBorder),
-                _MoreOptionRow(
-                  icon: Icons.account_balance_wallet_outlined,
-                  title: 'Payouts & Banking',
-                  subtitle: 'Bank settlement history and statements',
-                  isSoon: true,
-                  onTap: () => _showSoonSnackBar(context, 'Payouts & banking'),
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => const ComingSoonScreen(
+                          title: 'Queue & Walk-ins',
+                          description:
+                              'Manage live digital waiting lists and guest walk-in entry.',
+                          icon: Icons.people_outline_rounded,
+                        ),
+                      ),
+                    );
+                  },
                 ),
                 const Divider(height: 1, color: AppColors.inputBorder),
                 _MoreOptionRow(
                   icon: Icons.star_outline_rounded,
                   title: 'Reviews & Promotions',
                   subtitle: 'Guest reviews and special discount campaigns',
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => const ComingSoonScreen(
+                          title: 'Reviews & Promotions',
+                          description:
+                              'Engage with customer reviews and launch discount offers.',
+                          icon: Icons.star_outline_rounded,
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              ],
+            ),
+          ),
+
+          const SizedBox(height: 24),
+
+          // Section 3: Coming Soon
+          Text(
+            'Coming Soon',
+            style: AppTheme.dmSans(
+              fontSize: 16,
+              fontWeight: FontWeight.w700,
+              color: AppColors.textCharcoal,
+            ),
+          ),
+          const SizedBox(height: 12),
+
+          PartnerCardContainer(
+            padding: const EdgeInsets.symmetric(vertical: 4),
+            child: Column(
+              children: [
+                _MoreOptionRow(
+                  icon: Icons.policy_outlined,
+                  title: 'Deposit & Policies',
+                  subtitle: 'Deposit rules, hold limits, and cancellation deadlines',
                   isSoon: true,
                   onTap: () =>
-                      _showSoonSnackBar(context, 'Reviews & promotions'),
+                      _showSoonSnackBar(context, 'Deposit and policies settings'),
                 ),
                 const Divider(height: 1, color: AppColors.inputBorder),
                 _MoreOptionRow(
-                  icon: Icons.bar_chart_rounded,
-                  title: 'Reports & Analytics',
-                  subtitle: 'Sales, occupancy, and peak hour reports',
+                  icon: Icons.account_balance_wallet_outlined,
+                  title: 'Earnings & Payouts',
+                  subtitle: 'Bank settlement history and revenue statements',
                   isSoon: true,
-                  onTap: () => _showSoonSnackBar(context, 'Reports & analytics'),
+                  onTap: () =>
+                      _showSoonSnackBar(context, 'Earnings and bank settlement'),
                 ),
               ],
             ),
@@ -532,6 +620,7 @@ class _MoreOptionRow extends StatelessWidget {
   final String title;
   final String subtitle;
   final bool isSoon;
+  final int? badgeCount;
   final VoidCallback onTap;
 
   const _MoreOptionRow({
@@ -539,6 +628,7 @@ class _MoreOptionRow extends StatelessWidget {
     required this.title,
     required this.subtitle,
     this.isSoon = false,
+    this.badgeCount,
     required this.onTap,
   });
 
@@ -562,14 +652,36 @@ class _MoreOptionRow extends StatelessWidget {
       ),
       title: Row(
         children: [
-          Text(
-            title,
-            style: AppTheme.dmSans(
-              fontSize: 15,
-              fontWeight: FontWeight.w700,
-              color: AppColors.textCharcoal,
+          Expanded(
+            child: Text(
+              title,
+              style: AppTheme.dmSans(
+                fontSize: 15,
+                fontWeight: FontWeight.w700,
+                color: AppColors.textCharcoal,
+              ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
             ),
           ),
+          if (badgeCount != null && badgeCount! > 0) ...[
+            const SizedBox(width: 8),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+              decoration: BoxDecoration(
+                color: AppColors.primaryOrange,
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Text(
+                '$badgeCount',
+                style: AppTheme.dmSans(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w800,
+                  color: AppColors.textCharcoal,
+                ),
+              ),
+            ),
+          ],
           if (isSoon) ...[
             const SizedBox(width: 8),
             Container(

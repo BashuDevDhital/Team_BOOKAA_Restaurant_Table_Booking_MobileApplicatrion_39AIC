@@ -1,5 +1,9 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:provider/provider.dart';
+import '../../partner/settings/partner_photo_sheet.dart';
+import '../../../viewmodel/partner/partner_profile_view_model.dart';
 import '../Widgets/app_theme.dart';
 import '../Widgets/partner_widgets.dart';
 import 'partner_models.dart';
@@ -587,6 +591,105 @@ class _EditRestaurantProfileScreenState
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    // Restaurant Logo Picker Card
+                    Consumer<PartnerProfileViewModel>(
+                      builder: (context, profileVm, child) {
+                        final logoPath = profileVm.restaurantLogoPath;
+
+                        return PartnerCardContainer(
+                          child: Row(
+                            children: [
+                              GestureDetector(
+                                onTap: () {
+                                  showPartnerPhotoSheet(
+                                    context: context,
+                                    title: 'Restaurant Logo',
+                                    isLogo: true,
+                                    currentPhotoPath: logoPath,
+                                  );
+                                },
+                                child: Stack(
+                                  children: [
+                                    Container(
+                                      width: 64,
+                                      height: 64,
+                                      decoration: const BoxDecoration(
+                                        color: AppColors.darkCard,
+                                        shape: BoxShape.circle,
+                                      ),
+                                      clipBehavior: Clip.antiAlias,
+                                      alignment: Alignment.center,
+                                      child: logoPath != null &&
+                                              File(logoPath).existsSync()
+                                          ? Image.file(
+                                              File(logoPath),
+                                              width: 64,
+                                              height: 64,
+                                              fit: BoxFit.cover,
+                                              errorBuilder: (_, __, ___) =>
+                                                  const Icon(
+                                                Icons.storefront_rounded,
+                                                color: Colors.white,
+                                                size: 28,
+                                              ),
+                                            )
+                                          : const Icon(
+                                              Icons.storefront_rounded,
+                                              color: Colors.white,
+                                              size: 28,
+                                            ),
+                                    ),
+                                    Positioned(
+                                      right: 0,
+                                      bottom: 0,
+                                      child: Container(
+                                        padding: const EdgeInsets.all(4),
+                                        decoration: const BoxDecoration(
+                                          color: AppColors.primaryOrange,
+                                          shape: BoxShape.circle,
+                                        ),
+                                        child: const Icon(
+                                          Icons.camera_alt_rounded,
+                                          size: 14,
+                                          color: AppColors.textCharcoal,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              const SizedBox(width: 16),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      'Restaurant Logo',
+                                      style: AppTheme.dmSans(
+                                        fontSize: 16,
+                                        fontWeight: FontWeight.w700,
+                                        color: AppColors.textCharcoal,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 2),
+                                    Text(
+                                      'Customers see this logo.',
+                                      style: AppTheme.dmSans(
+                                        fontSize: 12,
+                                        color: AppColors.mutedGray,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                        );
+                      },
+                    ),
+
+                    const SizedBox(height: 16),
+
                     // Photos Grid Manager
                     PartnerCardContainer(
                       child: Column(

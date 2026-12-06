@@ -68,7 +68,7 @@ class _PartnerLoginScreenState extends State<PartnerLoginScreen> {
 
         // Set mock current account
         PartnerSession.instance.currentAccount = PartnerAccount(
-          fullName: 'Partner Manager',
+          fullName: 'Bishal Nepal',
           email: email,
           phone: '9801234567',
         );

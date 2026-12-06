@@ -5,6 +5,8 @@ import '../../../model/partner/booking_models.dart';
 import '../../../model/partner/order_models.dart';
 import '../../../repository/booking_repository.dart';
 import '../../../repository/order_repository.dart';
+import '../../partner/common/coming_soon_screen.dart';
+import '../../../viewmodel/partner/partner_profile_view_model.dart';
 import '../Widgets/app_theme.dart';
 import '../Widgets/partner_widgets.dart';
 import 'opening_hours_screen.dart';
@@ -98,10 +100,15 @@ class _PartnerDashboardScreenState extends State<PartnerDashboardScreen> {
                     // Notification Bell with unread dot
                     GestureDetector(
                       onTap: () {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text('Notification Center coming soon!'),
-                            backgroundColor: AppColors.darkCard,
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => const ComingSoonScreen(
+                              title: 'Notifications',
+                              description:
+                                  'Stay updated with live order alerts and guest booking changes.',
+                              icon: Icons.notifications_none_rounded,
+                            ),
                           ),
                         );
                       },
@@ -416,10 +423,15 @@ class _PartnerDashboardScreenState extends State<PartnerDashboardScreen> {
                           icon: Icons.person_add_alt_1_rounded,
                           label: 'Add walk-in',
                           onTap: () {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
-                                content: Text('Add walk-in coming soon!'),
-                                backgroundColor: AppColors.darkCard,
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => const ComingSoonScreen(
+                                  title: 'Queue & Walk-ins',
+                                  description:
+                                      'Manage live digital waiting lists and guest walk-in entry.',
+                                  icon: Icons.people_outline_rounded,
+                                ),
                               ),
                             );
                           },
@@ -427,13 +439,14 @@ class _PartnerDashboardScreenState extends State<PartnerDashboardScreen> {
                         _QuickActionButton(
                           icon: Icons.block_rounded,
                           label: 'Block a table',
-                          onTap: () {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
-                                content: Text('Block table coming soon!'),
-                                backgroundColor: AppColors.darkCard,
+                          onTap: () async {
+                            await Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => const BlockTimeScreen(),
                               ),
                             );
+                            setState(() {});
                           },
                         ),
                         _QuickActionButton(
@@ -453,10 +466,15 @@ class _PartnerDashboardScreenState extends State<PartnerDashboardScreen> {
                           icon: Icons.queue_rounded,
                           label: 'View queue',
                           onTap: () {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
-                                content: Text('Queue management coming soon!'),
-                                backgroundColor: AppColors.darkCard,
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => const ComingSoonScreen(
+                                  title: 'Queue & Walk-ins',
+                                  description:
+                                      'Manage live digital waiting lists and guest walk-in entry.',
+                                  icon: Icons.people_outline_rounded,
+                                ),
                               ),
                             );
                           },

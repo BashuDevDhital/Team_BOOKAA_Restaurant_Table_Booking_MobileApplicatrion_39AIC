@@ -1,4 +1,8 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import '../../partner/settings/partner_photo_sheet.dart';
+import '../../../viewmodel/partner/partner_profile_view_model.dart';
 import '../Dashboard/auth_screens.dart';
 import '../Widgets/app_theme.dart';
 import '../Widgets/partner_widgets.dart';
@@ -30,6 +34,10 @@ class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
       }
       return (parts[0][0] + parts[1][0]).toUpperCase();
     }
+
+    final profileVm = context.watch<PartnerProfileViewModel>();
+    final photoPath = profileVm.partnerPhotoPath;
+    final partnerName = account?.fullName ?? 'Bishal Nepal';
 
     return Scaffold(
       backgroundColor: AppColors.bgCream,
@@ -70,61 +78,120 @@ class _AccountSettingsScreenState extends State<AccountSettingsScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // Profile Header Card
-                    PartnerCardContainer(
-                      child: Row(
-                        children: [
-                          Container(
-                            width: 56,
-                            height: 56,
-                            decoration: const BoxDecoration(
-                              color: AppColors.darkCard,
-                              shape: BoxShape.circle,
-                            ),
-                            alignment: Alignment.center,
-                            child: Text(
-                              getInitials(account?.fullName ?? 'Partner'),
-                              style: AppTheme.dmSans(
-                                fontSize: 20,
-                                fontWeight: FontWeight.w700,
-                                color: Colors.white,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: 16),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
+                    // Profile Header Card with Tappable Photo Picker
+                    GestureDetector(
+                      onTap: () {
+                        showPartnerPhotoSheet(
+                          context: context,
+                          title: 'Profile Photo',
+                          isLogo: false,
+                          currentPhotoPath: photoPath,
+                        );
+                      },
+                      child: PartnerCardContainer(
+                        child: Row(
+                          children: [
+                            Stack(
                               children: [
-                                Text(
-                                  account?.fullName ?? 'Bishal Nepal',
-                                  style: AppTheme.dmSans(
-                                    fontSize: 18,
-                                    fontWeight: FontWeight.w700,
-                                    color: AppColors.textCharcoal,
+                                Container(
+                                  width: 60,
+                                  height: 60,
+                                  decoration: const BoxDecoration(
+                                    color: AppColors.darkCard,
+                                    shape: BoxShape.circle,
                                   ),
+                                  clipBehavior: Clip.antiAlias,
+                                  alignment: Alignment.center,
+                                  child: photoPath != null &&
+                                          File(photoPath).existsSync()
+                                      ? Image.file(
+                                          File(photoPath),
+                                          width: 60,
+                                          height: 60,
+                                          fit: BoxFit.cover,
+                                          errorBuilder: (_, __, ___) => Text(
+                                            getInitials(partnerName),
+                                            style: AppTheme.dmSans(
+                                              fontSize: 20,
+                                              fontWeight: FontWeight.w700,
+                                              color: Colors.white,
+                                            ),
+                                          ),
+                                        )
+                                      : Text(
+                                          getInitials(partnerName),
+                                          style: AppTheme.dmSans(
+                                            fontSize: 20,
+                                            fontWeight: FontWeight.w700,
+                                            color: Colors.white,
+                                          ),
+                                        ),
                                 ),
-                                const SizedBox(height: 2),
-                                Text(
-                                  account?.email ?? 'cloud@cafe.com',
-                                  style: AppTheme.dmSans(
-                                    fontSize: 13,
-                                    color: AppColors.mutedGray,
-                                  ),
-                                ),
-                                const SizedBox(height: 2),
-                                Text(
-                                  '+977 ${account?.phone ?? '9801234567'}',
-                                  style: AppTheme.dmSans(
-                                    fontSize: 12,
-                                    color: AppColors.burntOrange,
-                                    fontWeight: FontWeight.w600,
+                                Positioned(
+                                  right: 0,
+                                  bottom: 0,
+                                  child: Container(
+                                    padding: const EdgeInsets.all(4),
+                                    decoration: const BoxDecoration(
+                                      color: AppColors.primaryOrange,
+                                      shape: BoxShape.circle,
+                                    ),
+                                    child: const Icon(
+                                      Icons.camera_alt_rounded,
+                                      size: 12,
+                                      color: AppColors.textCharcoal,
+                                    ),
                                   ),
                                 ),
                               ],
                             ),
-                          ),
-                        ],
+                            const SizedBox(width: 16),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    partnerName,
+                                    style: AppTheme.dmSans(
+                                      fontSize: 18,
+                                      fontWeight: FontWeight.w700,
+                                      color: AppColors.textCharcoal,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    account?.email ?? 'cloud@cafe.com',
+                                    style: AppTheme.dmSans(
+                                      fontSize: 13,
+                                      color: AppColors.mutedGray,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    '+977 ${account?.phone ?? '9801234567'}',
+                                    style: AppTheme.dmSans(
+                                      fontSize: 12,
+                                      color: AppColors.burntOrange,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+
+                    const SizedBox(height: 6),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 4),
+                      child: Text(
+                        'Your photo identifies you in Boo-KAA Partner.',
+                        style: AppTheme.dmSans(
+                          fontSize: 12,
+                          color: AppColors.mutedGray,
+                        ),
                       ),
                     ),
 
