@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'repository/booking_repository.dart';
+import 'repository/mock/mock_booking_repository.dart';
 import 'repository/mock/mock_order_repository.dart';
 import 'repository/order_repository.dart';
 import 'view/Authenciation/Dashboard/auth_screens.dart';
@@ -19,6 +21,9 @@ class BooKaaApp extends StatelessWidget {
       providers: [
         Provider<OrderRepository>(
           create: (_) => MockOrderRepository(),
+        ),
+        Provider<BookingRepository>(
+          create: (_) => MockBookingRepository(),
         ),
       ],
       child: MaterialApp(

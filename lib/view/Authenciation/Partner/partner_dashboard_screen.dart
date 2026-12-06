@@ -1,7 +1,9 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import '../../../model/partner/booking_models.dart';
 import '../../../model/partner/order_models.dart';
+import '../../../repository/booking_repository.dart';
 import '../../../repository/order_repository.dart';
 import '../Widgets/app_theme.dart';
 import '../Widgets/partner_widgets.dart';
@@ -225,67 +227,85 @@ class _PartnerDashboardScreenState extends State<PartnerDashboardScreen> {
                   ),
                 ] else ...[
                   // Summary Grid (2 Columns, Wrap/GridView childAspectRatio safe)
-                  GridView.count(
-                    crossAxisCount: 2,
-                    shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(),
-                    mainAxisSpacing: 12,
-                    crossAxisSpacing: 12,
-                    childAspectRatio: 1.35,
-                    children: [
-                      _StatCard(
-                        title: "Today's bookings",
-                        value: '${summary.todayBookings}',
-                        icon: Icons.event_available_rounded,
-                        iconBgColor: AppColors.softCreamCard,
-                        iconColor: AppColors.burntOrange,
-                      ),
-                      _StatCard(
-                        title: 'Upcoming bookings',
-                        value: '${summary.upcomingBookings}',
-                        icon: Icons.calendar_month_rounded,
-                        iconBgColor: const Color(0xFFE3EFFC),
-                        iconColor: const Color(0xFF1E6091),
-                      ),
-                      _StatCard(
-                        title: 'Active reservations',
-                        value: '${summary.activeReservations}',
-                        icon: Icons.chair_rounded,
-                        iconBgColor: const Color(0xFFE4EFE4),
-                        iconColor: AppColors.availabilityGreen,
-                      ),
-                      _StatCard(
-                        title: 'Tables available',
-                        value:
-                            '${TableRepository.instance.availableCount} / ${TableRepository.instance.totalCount}',
-                        icon: Icons.table_bar_rounded,
-                        iconBgColor: AppColors.softCreamCard,
-                        iconColor: AppColors.burntOrange,
-                      ),
-                      StreamBuilder<List<Order>>(
-                        stream: context.read<OrderRepository>().watchOrders(),
-                        builder: (context, snapshot) {
-                          final newCount = snapshot.data
-                                  ?.where((o) => o.status == OrderStatus.newOrder)
-                                  .length ??
-                              summary.newOrders;
-                          return _StatCard(
-                            title: 'New orders',
-                            value: '$newCount',
-                            icon: Icons.pending_actions_rounded,
-                            iconBgColor: AppColors.amberBg,
-                            iconColor: AppColors.amberText,
-                          );
-                        },
-                      ),
-                      _StatCard(
-                        title: 'Revenue today',
-                        value: formatPrice(summary.revenueToday),
-                        icon: Icons.payments_rounded,
-                        iconBgColor: const Color(0xFFE4EFE4),
-                        iconColor: AppColors.availabilityGreen,
-                      ),
-                    ],
+                  StreamBuilder<List<Booking>>(
+                    stream: context.read<BookingRepository>().watchBookings(),
+                    builder: (context, snapshot) {
+                      final bookings = snapshot.data ?? [];
+                      final todayCount =
+                          bookings.where((b) => b.isToday).length;
+                      final upcomingCount =
+                          bookings.where((b) => b.isUpcoming).length;
+                      final activeCount = bookings
+                          .where((b) =>
+                              b.status == BookingStatus.confirmed ||
+                              b.status == BookingStatus.arrived)
+                          .length;
+
+                      return GridView.count(
+                        crossAxisCount: 2,
+                        shrinkWrap: true,
+                        physics: const NeverScrollableScrollPhysics(),
+                        mainAxisSpacing: 12,
+                        crossAxisSpacing: 12,
+                        childAspectRatio: 1.35,
+                        children: [
+                          _StatCard(
+                            title: "Today's bookings",
+                            value: '$todayCount',
+                            icon: Icons.event_available_rounded,
+                            iconBgColor: AppColors.softCreamCard,
+                            iconColor: AppColors.burntOrange,
+                          ),
+                          _StatCard(
+                            title: 'Upcoming bookings',
+                            value: '$upcomingCount',
+                            icon: Icons.calendar_month_rounded,
+                            iconBgColor: const Color(0xFFE3EFFC),
+                            iconColor: const Color(0xFF1E6091),
+                          ),
+                          _StatCard(
+                            title: 'Active reservations',
+                            value: '$activeCount',
+                            icon: Icons.chair_rounded,
+                            iconBgColor: const Color(0xFFE4EFE4),
+                            iconColor: AppColors.availabilityGreen,
+                          ),
+                          _StatCard(
+                            title: 'Tables available',
+                            value:
+                                '${TableRepository.instance.availableCount} / ${TableRepository.instance.totalCount}',
+                            icon: Icons.table_bar_rounded,
+                            iconBgColor: AppColors.softCreamCard,
+                            iconColor: AppColors.burntOrange,
+                          ),
+                          StreamBuilder<List<Order>>(
+                            stream:
+                                context.read<OrderRepository>().watchOrders(),
+                            builder: (context, snapshot) {
+                              final newCount = snapshot.data
+                                      ?.where((o) =>
+                                          o.status == OrderStatus.newOrder)
+                                      .length ??
+                                  summary.newOrders;
+                              return _StatCard(
+                                title: 'New orders',
+                                value: '$newCount',
+                                icon: Icons.pending_actions_rounded,
+                                iconBgColor: AppColors.amberBg,
+                                iconColor: AppColors.amberText,
+                              );
+                            },
+                          ),
+                          _StatCard(
+                            title: 'Revenue today',
+                            value: formatPrice(summary.revenueToday),
+                            icon: Icons.payments_rounded,
+                            iconBgColor: const Color(0xFFE4EFE4),
+                            iconColor: AppColors.availabilityGreen,
+                          ),
+                        ],
+                      );
+                    },
                   ),
 
                   const SizedBox(height: 20),
