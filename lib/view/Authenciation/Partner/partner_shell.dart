@@ -13,8 +13,12 @@ import 'restaurant_profile_screen.dart';
 import 'tables/tables_screen.dart';
 import '../../partner/bookings/bookings_screen.dart';
 import '../../partner/common/coming_soon_screen.dart';
+import '../../partner/menu/menu_screen.dart';
+import '../../partner/notifications/notification_center_screen.dart';
 import '../../partner/orders/orders_screen.dart';
 import '../../partner/queue/queue_screen.dart';
+import '../../partner/reviews/reviews_promotions_screen.dart';
+import '../../../viewmodel/partner/notifications_view_model.dart';
 import '../../../viewmodel/partner/partner_profile_view_model.dart';
 
 class PartnerShell extends StatefulWidget {
@@ -328,22 +332,22 @@ class _PartnerShellState extends State<PartnerShell> {
                   },
                 ),
                 const Divider(height: 1, color: AppColors.inputBorder),
-                _MoreOptionRow(
-                  icon: Icons.notifications_none_rounded,
-                  title: 'Notifications',
-                  subtitle: 'Live order alerts and guest booking changes',
-                  badgeCount: 3,
-                  onTap: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => const ComingSoonScreen(
-                          title: 'Notifications',
-                          description:
-                              'Stay updated with live order alerts and guest booking changes.',
-                          icon: Icons.notifications_none_rounded,
-                        ),
-                      ),
+                Consumer<NotificationsViewModel>(
+                  builder: (context, notifVm, child) {
+                    return _MoreOptionRow(
+                      icon: Icons.notifications_none_rounded,
+                      title: 'Notifications',
+                      subtitle: 'Live order alerts and guest booking changes',
+                      badgeCount: notifVm.unreadCount,
+                      onTap: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) =>
+                                const NotificationCenterScreen(),
+                          ),
+                        );
+                      },
                     );
                   },
                 ),
@@ -415,12 +419,7 @@ class _PartnerShellState extends State<PartnerShell> {
                     Navigator.push(
                       context,
                       MaterialPageRoute(
-                        builder: (context) => const ComingSoonScreen(
-                          title: 'Menu Management',
-                          description:
-                              'Create food categories, update prices, and mark items sold out.',
-                          icon: Icons.restaurant_menu_rounded,
-                        ),
+                        builder: (context) => const MenuScreen(),
                       ),
                     );
                   },
@@ -448,12 +447,7 @@ class _PartnerShellState extends State<PartnerShell> {
                     Navigator.push(
                       context,
                       MaterialPageRoute(
-                        builder: (context) => const ComingSoonScreen(
-                          title: 'Reviews & Promotions',
-                          description:
-                              'Engage with customer reviews and launch discount offers.',
-                          icon: Icons.star_outline_rounded,
-                        ),
+                        builder: (context) => const ReviewsPromotionsScreen(),
                       ),
                     );
                   },

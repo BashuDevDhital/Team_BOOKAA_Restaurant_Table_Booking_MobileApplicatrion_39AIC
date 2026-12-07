@@ -5,14 +5,13 @@ import '../../../model/partner/booking_models.dart';
 import '../../../model/partner/order_models.dart';
 import '../../../repository/booking_repository.dart';
 import '../../../repository/order_repository.dart';
-import '../../partner/common/coming_soon_screen.dart';
+import '../../partner/notifications/notification_center_screen.dart';
 import '../../partner/queue/block_tables_screen.dart';
 import '../../partner/queue/queue_screen.dart';
 import '../../partner/queue/walk_in_screen.dart';
-import '../../../viewmodel/partner/partner_profile_view_model.dart';
+import '../../../viewmodel/partner/notifications_view_model.dart';
 import '../Widgets/app_theme.dart';
 import '../Widgets/partner_widgets.dart';
-import 'opening_hours_screen.dart';
 import 'partner_models.dart';
 import 'partner_onboarding_screens.dart';
 import 'tables/table_models.dart';
@@ -100,51 +99,63 @@ class _PartnerDashboardScreenState extends State<PartnerDashboardScreen> {
                       ),
                     ),
 
-                    // Notification Bell with unread dot
-                    GestureDetector(
-                      onTap: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) => const ComingSoonScreen(
-                              title: 'Notifications',
-                              description:
-                                  'Stay updated with live order alerts and guest booking changes.',
-                              icon: Icons.notifications_none_rounded,
-                            ),
+                    // Notification Bell with unread badge counter
+                    Consumer<NotificationsViewModel>(
+                      builder: (context, notifVm, child) {
+                        final unreadText = notifVm.unreadCountBadgeText;
+
+                        return GestureDetector(
+                          onTap: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) =>
+                                    const NotificationCenterScreen(),
+                              ),
+                            );
+                          },
+                          child: Stack(
+                            children: [
+                              Container(
+                                width: 44,
+                                height: 44,
+                                decoration: BoxDecoration(
+                                  color: AppColors.white,
+                                  shape: BoxShape.circle,
+                                  border:
+                                      Border.all(color: AppColors.inputBorder),
+                                ),
+                                child: const Icon(
+                                  Icons.notifications_outlined,
+                                  color: AppColors.textCharcoal,
+                                  size: 22,
+                                ),
+                              ),
+                              if (unreadText.isNotEmpty)
+                                Positioned(
+                                  top: 4,
+                                  right: 4,
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 5, vertical: 2),
+                                    decoration: BoxDecoration(
+                                      color: AppColors.primaryOrange,
+                                      borderRadius: BorderRadius.circular(10),
+                                    ),
+                                    child: Text(
+                                      unreadText,
+                                      style: AppTheme.dmSans(
+                                        fontSize: 10,
+                                        fontWeight: FontWeight.w800,
+                                        color: AppColors.textCharcoal,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                            ],
                           ),
                         );
                       },
-                      child: Stack(
-                        children: [
-                          Container(
-                            width: 44,
-                            height: 44,
-                            decoration: BoxDecoration(
-                              color: AppColors.white,
-                              shape: BoxShape.circle,
-                              border: Border.all(color: AppColors.inputBorder),
-                            ),
-                            child: const Icon(
-                              Icons.notifications_outlined,
-                              color: AppColors.textCharcoal,
-                              size: 22,
-                            ),
-                          ),
-                          Positioned(
-                            top: 10,
-                            right: 10,
-                            child: Container(
-                              width: 9,
-                              height: 9,
-                              decoration: const BoxDecoration(
-                                color: AppColors.errorRed,
-                                shape: BoxShape.circle,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
                     ),
                   ],
                 ),
