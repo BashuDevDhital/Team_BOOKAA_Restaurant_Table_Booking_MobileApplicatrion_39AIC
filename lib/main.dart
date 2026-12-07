@@ -4,8 +4,10 @@ import 'repository/booking_repository.dart';
 import 'repository/mock/mock_booking_repository.dart';
 import 'repository/mock/mock_order_repository.dart';
 import 'repository/mock/mock_partner_profile_repository.dart';
+import 'repository/mock/mock_queue_repository.dart';
 import 'repository/order_repository.dart';
 import 'repository/partner_profile_repository.dart';
+import 'repository/queue_repository.dart';
 import 'viewmodel/partner/partner_profile_view_model.dart';
 import 'view/Authenciation/Dashboard/auth_screens.dart';
 import 'view/Authenciation/Widgets/app_theme.dart';
@@ -30,6 +32,9 @@ class BooKaaApp extends StatelessWidget {
         ),
         Provider<PartnerProfileRepository>(
           create: (_) => MockPartnerProfileRepository(),
+        ),
+        Provider<QueueRepository>(
+          create: (_) => MockQueueRepository(),
         ),
         ChangeNotifierProvider<PartnerProfileViewModel>(
           create: (context) => PartnerProfileViewModel(

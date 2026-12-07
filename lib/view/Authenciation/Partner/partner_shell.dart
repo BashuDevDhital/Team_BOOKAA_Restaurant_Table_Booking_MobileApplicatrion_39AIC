@@ -14,6 +14,7 @@ import 'tables/tables_screen.dart';
 import '../../partner/bookings/bookings_screen.dart';
 import '../../partner/common/coming_soon_screen.dart';
 import '../../partner/orders/orders_screen.dart';
+import '../../partner/queue/queue_screen.dart';
 import '../../../viewmodel/partner/partner_profile_view_model.dart';
 
 class PartnerShell extends StatefulWidget {
@@ -433,12 +434,7 @@ class _PartnerShellState extends State<PartnerShell> {
                     Navigator.push(
                       context,
                       MaterialPageRoute(
-                        builder: (context) => const ComingSoonScreen(
-                          title: 'Queue & Walk-ins',
-                          description:
-                              'Manage live digital waiting lists and guest walk-in entry.',
-                          icon: Icons.people_outline_rounded,
-                        ),
+                        builder: (context) => const QueueScreen(),
                       ),
                     );
                   },

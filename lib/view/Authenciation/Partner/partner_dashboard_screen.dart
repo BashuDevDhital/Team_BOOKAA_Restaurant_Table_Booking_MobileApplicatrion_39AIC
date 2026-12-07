@@ -6,6 +6,9 @@ import '../../../model/partner/order_models.dart';
 import '../../../repository/booking_repository.dart';
 import '../../../repository/order_repository.dart';
 import '../../partner/common/coming_soon_screen.dart';
+import '../../partner/queue/block_tables_screen.dart';
+import '../../partner/queue/queue_screen.dart';
+import '../../partner/queue/walk_in_screen.dart';
 import '../../../viewmodel/partner/partner_profile_view_model.dart';
 import '../Widgets/app_theme.dart';
 import '../Widgets/partner_widgets.dart';
@@ -426,12 +429,7 @@ class _PartnerDashboardScreenState extends State<PartnerDashboardScreen> {
                             Navigator.push(
                               context,
                               MaterialPageRoute(
-                                builder: (context) => const ComingSoonScreen(
-                                  title: 'Queue & Walk-ins',
-                                  description:
-                                      'Manage live digital waiting lists and guest walk-in entry.',
-                                  icon: Icons.people_outline_rounded,
-                                ),
+                                builder: (context) => const WalkInScreen(),
                               ),
                             );
                           },
@@ -443,7 +441,7 @@ class _PartnerDashboardScreenState extends State<PartnerDashboardScreen> {
                             await Navigator.push(
                               context,
                               MaterialPageRoute(
-                                builder: (context) => const BlockTimeScreen(),
+                                builder: (context) => const BlockTablesScreen(),
                               ),
                             );
                             setState(() {});
@@ -456,7 +454,7 @@ class _PartnerDashboardScreenState extends State<PartnerDashboardScreen> {
                             await Navigator.push(
                               context,
                               MaterialPageRoute(
-                                builder: (context) => const BlockTimeScreen(),
+                                builder: (context) => const BlockTablesScreen(),
                               ),
                             );
                             setState(() {});
@@ -469,12 +467,7 @@ class _PartnerDashboardScreenState extends State<PartnerDashboardScreen> {
                             Navigator.push(
                               context,
                               MaterialPageRoute(
-                                builder: (context) => const ComingSoonScreen(
-                                  title: 'Queue & Walk-ins',
-                                  description:
-                                      'Manage live digital waiting lists and guest walk-in entry.',
-                                  icon: Icons.people_outline_rounded,
-                                ),
+                                builder: (context) => const QueueScreen(),
                               ),
                             );
                           },
