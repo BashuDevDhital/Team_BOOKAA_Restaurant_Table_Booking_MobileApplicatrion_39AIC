@@ -17,12 +17,9 @@ subprojects {
 }
 
 subprojects {
-    project.plugins.withType(com.android.build.gradle.BasePlugin::class.java) {
-        val android = project.extensions.getByType(com.android.build.gradle.BaseExtension::class.java)
-        android.compileSdkVersion(36)
-    }
-    tasks.matching { it.name.contains("AarMetadata") }.configureEach {
-        enabled = false
+    afterEvaluate {
+        val android = project.extensions.findByName("android") as? com.android.build.gradle.BaseExtension
+        android?.compileSdkVersion(36)
     }
 }
 
