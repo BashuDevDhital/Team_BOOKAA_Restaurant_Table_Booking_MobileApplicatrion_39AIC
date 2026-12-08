@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import '../../Authenciation/Widgets/app_theme.dart';
-import '../../Authenciation/Widgets/partner_widgets.dart';
+import '../../../app_theme.dart';
+import '../widgets/partner_widgets.dart';
 
 class ComingSoonScreen extends StatelessWidget {
   final String title;

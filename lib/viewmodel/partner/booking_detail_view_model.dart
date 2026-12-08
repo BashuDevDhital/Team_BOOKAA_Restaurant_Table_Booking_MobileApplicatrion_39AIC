@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'package:flutter/foundation.dart';
 import '../../model/partner/booking_models.dart';
-import '../../repository/booking_repository.dart';
+import '../../Repository/partner/booking_repository.dart';
 import 'orders_view_model.dart';
 
 /// ViewModel for Booking Detail screen managing check-in, no-show, and cancellation policies.

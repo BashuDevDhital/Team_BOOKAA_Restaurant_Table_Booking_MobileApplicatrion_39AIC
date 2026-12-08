@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'package:flutter/foundation.dart';
 import '../../model/partner/order_models.dart';
-import '../../repository/order_repository.dart';
+import '../../Repository/partner/order_repository.dart';
 
 enum ViewState { idle, loading, success, error }
 

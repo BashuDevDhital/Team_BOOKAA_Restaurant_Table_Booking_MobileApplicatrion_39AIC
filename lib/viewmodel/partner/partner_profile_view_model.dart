@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:image_picker/image_picker.dart';
-import '../../repository/partner_profile_repository.dart';
+import '../../Repository/partner/partner_profile_repository.dart';
 import 'orders_view_model.dart';
 
 /// ViewModel managing partner profile photo and restaurant logo uploading/picking with image_picker.

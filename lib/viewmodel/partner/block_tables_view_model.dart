@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../model/partner/booking_models.dart';
-import '../../repository/booking_repository.dart';
-import '../../view/Authenciation/Partner/tables/table_models.dart';
+import '../../Repository/partner/booking_repository.dart';
+import '../../model/partner/table_models.dart';
 import 'orders_view_model.dart';
 
 class ActiveBlock {
@@ -100,9 +100,13 @@ class BlockTablesViewModel extends ChangeNotifier {
   Future<List<Booking>> findConflictingBookings() async {
     final allBookings = await bookingRepository.getBookings();
     return allBookings.where((b) {
-      if (!_selectedTableIds.contains(b.tableId)) return false;
+      if (!_selectedTableIds.contains(b.tableId)) {
+        return false;
+      }
       if (b.status == BookingStatus.cancelled ||
-          b.status == BookingStatus.completed) return false;
+          b.status == BookingStatus.completed) {
+        return false;
+      }
 
       final bStart = b.fullArrivalDateTime;
       final bEnd = b.fullEndDateTime;

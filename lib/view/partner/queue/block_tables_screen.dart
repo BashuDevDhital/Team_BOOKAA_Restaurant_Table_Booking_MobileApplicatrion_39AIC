@@ -1,12 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import '../../../model/partner/booking_models.dart';
-import '../../../repository/booking_repository.dart';
+import '../../../Repository/partner/booking_repository.dart';
 import '../../../viewmodel/partner/block_tables_view_model.dart';
-import '../../Authenciation/Partner/partner_models.dart';
-import '../../Authenciation/Partner/tables/table_models.dart';
-import '../../Authenciation/Widgets/app_theme.dart';
-import '../../Authenciation/Widgets/partner_widgets.dart';
+import '../../../model/partner/partner_models.dart';
+import '../../../model/partner/table_models.dart';
+import '../../../app_theme.dart';
+import '../widgets/partner_widgets.dart';
 
 class BlockTablesScreen extends StatelessWidget {
   const BlockTablesScreen({super.key});

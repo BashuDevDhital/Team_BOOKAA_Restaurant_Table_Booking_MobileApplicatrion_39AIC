@@ -2,10 +2,10 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../../model/partner/order_models.dart';
-import '../../../repository/order_repository.dart';
+import '../../../Repository/partner/order_repository.dart';
 import '../../../viewmodel/partner/kitchen_view_model.dart';
 import '../../../viewmodel/partner/orders_view_model.dart';
-import '../../Authenciation/Widgets/app_theme.dart';
+import '../../../app_theme.dart';
 
 class KitchenScreen extends StatelessWidget {
   const KitchenScreen({super.key});

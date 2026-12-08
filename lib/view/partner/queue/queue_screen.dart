@@ -3,13 +3,12 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../../model/partner/queue_models.dart';
-import '../../../repository/queue_repository.dart';
+import '../../../Repository/partner/queue_repository.dart';
 import '../../../viewmodel/partner/orders_view_model.dart';
 import '../../../viewmodel/partner/queue_view_model.dart';
-import '../../Authenciation/Partner/partner_models.dart';
-import '../../Authenciation/Partner/tables/table_models.dart';
-import '../../Authenciation/Widgets/app_theme.dart';
-import '../../Authenciation/Widgets/partner_widgets.dart';
+import '../../../model/partner/table_models.dart';
+import '../../../app_theme.dart';
+import '../widgets/partner_widgets.dart';
 import 'walk_in_screen.dart';
 
 class QueueScreen extends StatelessWidget {

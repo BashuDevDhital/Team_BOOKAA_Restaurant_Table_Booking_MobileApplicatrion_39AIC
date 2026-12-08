@@ -1,9 +1,9 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import '../../../model/partner/booking_models.dart';
-import '../../Authenciation/Partner/partner_models.dart';
-import '../../Authenciation/Widgets/app_theme.dart';
-import '../../Authenciation/Widgets/partner_widgets.dart';
+import '../../../model/partner/partner_models.dart';
+import '../../../app_theme.dart';
+import '../widgets/partner_widgets.dart';
 
 /// Booking Status Chip Badge.
 class BookingStatusChip extends StatelessWidget {

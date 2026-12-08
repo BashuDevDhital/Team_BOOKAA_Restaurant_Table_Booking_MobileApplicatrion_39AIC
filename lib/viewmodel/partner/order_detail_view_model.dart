@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'package:flutter/foundation.dart';
 import '../../model/partner/order_models.dart';
-import '../../repository/order_repository.dart';
+import '../../Repository/partner/order_repository.dart';
 import 'orders_view_model.dart';
 
 /// ViewModel for Order Detail screen managing order actions and status updates.

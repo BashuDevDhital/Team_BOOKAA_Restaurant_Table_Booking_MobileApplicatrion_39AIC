@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
 import '../../model/partner/review_models.dart';
-import '../../repository/promotion_repository.dart';
+import '../../Repository/partner/promotion_repository.dart';
 import 'orders_view_model.dart';
 
 class PromotionsViewModel extends ChangeNotifier {

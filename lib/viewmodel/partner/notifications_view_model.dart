@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'package:flutter/foundation.dart';
 import '../../model/partner/notification_models.dart';
-import '../../repository/notification_repository.dart';
+import '../../Repository/partner/notification_repository.dart';
 import 'orders_view_model.dart';
 
 /// ViewModel managing notification list, filters, read status, and undo deletion.

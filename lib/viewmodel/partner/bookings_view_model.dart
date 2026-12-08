@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import '../../model/partner/booking_models.dart';
-import '../../repository/booking_repository.dart';
+import '../../Repository/partner/booking_repository.dart';
 import 'orders_view_model.dart';
 
 /// ViewModel managing Bookings list, calendar modes, filtering, search, and live updates.
@@ -148,11 +148,17 @@ class BookingsViewModel extends ChangeNotifier {
   List<Booking> get filteredListBookings {
     return _allBookings.where((b) {
       // List Tab Match
-      if (_selectedListTab == 0 && !b.isToday) return false;
-      if (_selectedListTab == 1 && !b.isUpcoming) return false;
+      if (_selectedListTab == 0 && !b.isToday) {
+        return false;
+      }
+      if (_selectedListTab == 1 && !b.isUpcoming) {
+        return false;
+      }
       if (_selectedListTab == 2 &&
           (b.status != BookingStatus.completed &&
-              b.status != BookingStatus.arrived)) return false;
+              b.status != BookingStatus.arrived)) {
+        return false;
+      }
       if (_selectedListTab == 3 && b.status != BookingStatus.cancelled) {
         return false;
       }

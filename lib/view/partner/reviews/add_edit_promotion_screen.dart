@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../../model/partner/review_models.dart';
-import '../../../repository/promotion_repository.dart';
+import '../../../Repository/partner/promotion_repository.dart';
 import '../../../viewmodel/partner/promotions_view_model.dart';
-import '../../Authenciation/Partner/partner_models.dart';
-import '../../Authenciation/Widgets/app_theme.dart';
-import '../../Authenciation/Widgets/partner_widgets.dart';
+import '../../../model/partner/partner_models.dart';
+import '../../../app_theme.dart';
+import '../widgets/partner_widgets.dart';
 
 class AddEditPromotionScreen extends StatefulWidget {
   final Promotion? promotionToEdit;

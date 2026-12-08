@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
 import '../../../viewmodel/partner/partner_profile_view_model.dart';
-import '../../Authenciation/Widgets/app_theme.dart';
+import '../../../app_theme.dart';
 
 void showPartnerPhotoSheet({
   required BuildContext context,

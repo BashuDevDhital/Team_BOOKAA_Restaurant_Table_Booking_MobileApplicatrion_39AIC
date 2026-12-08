@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'package:flutter/foundation.dart';
 import '../../model/partner/queue_models.dart';
-import '../../repository/queue_repository.dart';
+import '../../Repository/partner/queue_repository.dart';
 import 'orders_view_model.dart';
 
 /// ViewModel managing queue state, estimated wait times, and exception actions.

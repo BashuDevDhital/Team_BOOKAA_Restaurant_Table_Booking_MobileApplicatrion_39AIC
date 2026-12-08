@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'package:flutter/foundation.dart';
 import '../../model/partner/menu_models.dart';
-import '../../repository/menu_repository.dart';
+import '../../Repository/partner/menu_repository.dart';
 import 'orders_view_model.dart';
 
 class MenuViewModel extends ChangeNotifier {

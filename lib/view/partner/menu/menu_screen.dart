@@ -2,11 +2,11 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../../model/partner/menu_models.dart';
-import '../../../repository/menu_repository.dart';
+import '../../../Repository/partner/menu_repository.dart';
 import '../../../viewmodel/partner/menu_view_model.dart';
-import '../../Authenciation/Partner/partner_models.dart';
-import '../../Authenciation/Widgets/app_theme.dart';
-import '../../Authenciation/Widgets/partner_widgets.dart';
+import '../../../model/partner/partner_models.dart';
+import '../../../app_theme.dart';
+import '../widgets/partner_widgets.dart';
 import 'add_edit_item_screen.dart';
 
 class MenuScreen extends StatelessWidget {

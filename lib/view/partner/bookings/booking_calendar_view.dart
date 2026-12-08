@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../../model/partner/booking_models.dart';
 import '../../../viewmodel/partner/bookings_view_model.dart';
-import '../../Authenciation/Partner/partner_models.dart';
-import '../../Authenciation/Widgets/app_theme.dart';
+import '../../../model/partner/partner_models.dart';
+import '../../../app_theme.dart';
 import 'booking_detail_screen.dart';
 import 'booking_widgets.dart';
 

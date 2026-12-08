@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import '../../../model/partner/booking_models.dart';
-import '../../Authenciation/Partner/partner_models.dart';
-import '../../Authenciation/Partner/tables/table_models.dart';
-import '../../Authenciation/Widgets/app_theme.dart';
+import '../../../model/partner/partner_models.dart';
+import '../../../model/partner/table_models.dart';
+import '../../../app_theme.dart';
 
 /// Filter Sheet for Bookings Tab.
 class BookingFilterSheet extends StatefulWidget {

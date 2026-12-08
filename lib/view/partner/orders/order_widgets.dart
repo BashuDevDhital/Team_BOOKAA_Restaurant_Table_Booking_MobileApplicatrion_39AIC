@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import '../../../model/partner/order_models.dart';
-import '../../Authenciation/Partner/partner_models.dart';
-import '../../Authenciation/Widgets/app_theme.dart';
-import '../../Authenciation/Widgets/partner_widgets.dart';
+import '../../../model/partner/partner_models.dart';
+import '../../../app_theme.dart';
+import '../widgets/partner_widgets.dart';
 
 /// Status Chip Badge for Order Status.
 class OrderStatusChip extends StatelessWidget {

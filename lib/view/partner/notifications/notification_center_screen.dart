@@ -1,13 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../../model/partner/notification_models.dart';
-import '../../../repository/notification_repository.dart';
+import '../../../Repository/partner/notification_repository.dart';
 import '../../../viewmodel/partner/notifications_view_model.dart';
 import '../../../viewmodel/partner/orders_view_model.dart';
-import '../../Authenciation/Partner/account_settings_screen.dart';
-import '../../Authenciation/Partner/partner_models.dart';
-import '../../Authenciation/Widgets/app_theme.dart';
-import '../../Authenciation/Widgets/partner_widgets.dart';
+import '../settings/account_settings_screen.dart';
+import '../../../model/partner/partner_models.dart';
+import '../../../app_theme.dart';
 import '../bookings/booking_detail_screen.dart';
 import '../orders/order_detail_screen.dart';
 import '../queue/queue_screen.dart';

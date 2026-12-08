@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
 import '../../model/partner/queue_models.dart';
-import '../../repository/queue_repository.dart';
-import '../../view/Authenciation/Partner/tables/table_models.dart';
+import '../../Repository/partner/queue_repository.dart';
+import '../../model/partner/table_models.dart';
 import 'orders_view_model.dart';
 
 /// ViewModel managing Walk-in guest seating, live table suggestions, and queue redirection.

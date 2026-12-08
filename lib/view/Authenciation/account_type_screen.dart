@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'Dashboard/auth_screens.dart';
-import 'Partner/partner_auth_screens.dart';
-import 'Widgets/app_theme.dart';
+import 'customer_authentication/auth_screens.dart';
+import 'partner_authentication/partner_auth_screens.dart';
+import '../../app_theme.dart';
 
 enum AccountTypeMode { register, login }
 enum SelectedAccountType { customer, partner }
