@@ -1,6 +1,5 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:file_picker/file_picker.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../Widgets/app_theme.dart';
@@ -640,13 +639,9 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
   }
 
   Future<void> _pickDocument(Function(String) onPicked) async {
-    final result = await FilePicker.platform.pickFiles(
-      type: FileType.custom,
-      allowedExtensions: ['pdf', 'jpg', 'jpeg', 'png'],
-    );
-
-    if (result != null && result.files.isNotEmpty) {
-      final name = result.files.first.name;
+    final XFile? file = await _picker.pickImage(source: ImageSource.gallery);
+    if (file != null) {
+      final name = file.name;
       setState(() {
         onPicked(name);
       });

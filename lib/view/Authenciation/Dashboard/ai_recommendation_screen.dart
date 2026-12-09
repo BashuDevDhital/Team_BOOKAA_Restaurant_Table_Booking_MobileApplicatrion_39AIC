@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_generative_ai/google_generative_ai.dart';
+import '../Profile/book_table_screen.dart';
 import '../Widgets/app_theme.dart';
 
 // =============================================================================
@@ -148,8 +149,6 @@ class _AiRecommendationScreenState extends State<AiRecommendationScreen> {
     ];
     _initializeGemini();
   }
-
-  static const String _geminiApiKey = 'YOUR_GEMINI_API_KEY';
 
   void _initializeGemini() {
     try {
@@ -670,8 +669,15 @@ class _AiRecommendationScreenState extends State<AiRecommendationScreen> {
                     ),
                     GestureDetector(
                       onTap: () {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(content: Text('Opening ${rec.name} table booking...'), backgroundColor: AppColors.darkCard),
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => BookTableScreen(
+                              restaurant: rec.name,
+                              subtitle: rec.cuisineAndDistance,
+                              imageAsset: rec.imagePath,
+                            ),
+                          ),
                         );
                       },
                       child: Text(

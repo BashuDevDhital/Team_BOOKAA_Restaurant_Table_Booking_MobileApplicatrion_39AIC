@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../Dashboard/auth_screens.dart';
@@ -7,8 +8,11 @@ import 'avatar_picker_sheet.dart';
 import 'bookings_page.dart';
 import 'edit_profile_page.dart';
 import 'help_support_page.dart';
+import 'join_queue_sheet.dart';
 import 'payment_methods_page.dart';
 import '../Widgets/profile_widgets.dart';
+import 'queue_service.dart';
+import 'queue_status_card.dart';
 import 'reviews_page.dart';
 import 'saved_page.dart';
 
@@ -50,10 +54,42 @@ class _ProfileScreenState extends State<ProfileScreen> {
   // General State
   final String _selectedLanguage = 'English';
 
+  // Queue State Tracking
+  int? _lastQueuePosition;
+
   @override
   void initState() {
     super.initState();
     _initData();
+    QueueService.instance.current.addListener(_onQueueChanged);
+  }
+
+  @override
+  void dispose() {
+    QueueService.instance.current.removeListener(_onQueueChanged);
+    super.dispose();
+  }
+
+  void _onQueueChanged() {
+    final entry = QueueService.instance.current.value;
+    if (entry == null) {
+      _lastQueuePosition = null;
+      return;
+    }
+
+    final currentPos = entry.position;
+    final isWaiting = entry.status == QueueStatus.waiting;
+
+    if (isWaiting) {
+      if (_lastQueuePosition != null && currentPos < _lastQueuePosition!) {
+        if (_queuePositionUpdates) {
+          _showSnackBar('You moved up: now #$currentPos');
+        }
+      }
+      _lastQueuePosition = currentPos;
+    } else {
+      _lastQueuePosition = null;
+    }
   }
 
   void _initData() {
@@ -606,6 +642,41 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   ],
                 ),
                 const SizedBox(height: 28),
+
+                // Live Queue Status Card
+                const QueueStatusCard(),
+
+                // Join Demo Queue Button (Debug mode only, when no active queue)
+                if (kDebugMode)
+                  ValueListenableBuilder<QueueEntry?>(
+                    valueListenable: QueueService.instance.current,
+                    builder: (context, entry, child) {
+                      if (entry != null) return const SizedBox.shrink();
+                      return Padding(
+                        padding: const EdgeInsets.only(bottom: 24),
+                        child: Center(
+                          child: TextButton.icon(
+                            onPressed: () {
+                              showJoinQueueSheet(
+                                context,
+                                restaurantName: 'Toran Dining',
+                                location: 'Dwarika\'s, Battisputali',
+                              );
+                            },
+                            icon: const Icon(Icons.add_circle_outline_rounded, color: AppColors.burntOrange, size: 18),
+                            label: Text(
+                              'Join demo queue',
+                              style: AppTheme.inter(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w700,
+                                color: AppColors.burntOrange,
+                              ),
+                            ),
+                          ),
+                        ),
+                      );
+                    },
+                  ),
 
                 // 4. Dining Preferences Section
                 const SectionHeader(title: 'Dining Preferences'),
