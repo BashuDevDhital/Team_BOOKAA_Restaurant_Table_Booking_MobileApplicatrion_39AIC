@@ -1,4 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'repository/user_repo.dart';
+import 'repository/user_repo_impl.dart';
+import 'viewmodel/user_view_model.dart';
 import 'view/Authenciation/Dashboard/auth_screens.dart';
 import 'view/Authenciation/Widgets/app_theme.dart';
 
@@ -12,11 +16,19 @@ class BooKaaApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Boo-KAA',
-      debugShowCheckedModeBanner: false,
-      theme: AppTheme.lightTheme,
-      home: const SplashScreen(),
+    return MultiProvider(
+      providers: [
+        Provider<UserRepo>(create: (_) => UserRepoImpl()),
+        ChangeNotifierProvider<UserViewModel>(
+          create: (context) => UserViewModel(userRepo: context.read<UserRepo>()),
+        ),
+      ],
+      child: MaterialApp(
+        title: 'Boo-KAA',
+        debugShowCheckedModeBanner: false,
+        theme: AppTheme.lightTheme,
+        home: const SplashScreen(),
+      ),
     );
   }
 }
