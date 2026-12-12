@@ -1,6 +1,10 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:fluttertoast/fluttertoast.dart';
+import 'package:provider/provider.dart';
 import '../../../app_theme.dart';
+import '../../../model/user_model.dart';
+import '../../../viewmodel/user_view_model.dart';
 import '../account_type_screen.dart';
 import '../../customer/dashboard/home_screen.dart';
 
@@ -205,99 +209,83 @@ class WelcomeScreen extends StatelessWidget {
             ),
           ),
 
-          // Bottom Sheet with large rounded top corners (radius 32)
+          // Bottom card overlapping the photo
           Positioned(
             top: photoHeight - 32,
             left: 0,
             right: 0,
             bottom: 0,
             child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 32),
               decoration: const BoxDecoration(
                 color: AppColors.bgCream,
-                borderRadius: BorderRadius.vertical(top: Radius.circular(32)),
-              ),
-              child: SafeArea(
-                top: false,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 28),
-                  child: SingleChildScrollView(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        // Eyebrow Label
-                        Text(
-                          'Boo-KAA',
-                          style: AppTheme.inter(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600,
-                            color: AppColors.burntOrange,
-                            letterSpacing: 1.2,
-                          ),
-                        ),
-
-                        const SizedBox(height: 10),
-
-                        // Headline
-                        Text(
-                          'Great evenings\nstart with a table.',
-                          style: AppTheme.inter(
-                            fontSize: 30,
-                            fontWeight: FontWeight.w800,
-                            color: AppColors.textCharcoal,
-                            height: 1.15,
-                          ),
-                        ),
-
-                        const SizedBox(height: 12),
-
-                        // Subtitle
-                        Text(
-                          'Find a restaurant you\'ll love. Choose your time. Leave the waiting behind.',
-                          style: AppTheme.inter(
-                            fontSize: 15,
-                            fontWeight: FontWeight.w400,
-                            color: AppColors.mutedGray,
-                            height: 1.4,
-                          ),
-                        ),
-
-                        const SizedBox(height: 32),
-
-                        // Get started button -> AccountTypeScreen(register)
-                        PrimaryButton(
-                          label: 'Get started',
-                          onPressed: () {
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (context) => const AccountTypeScreen(
-                                  mode: AccountTypeMode.register,
-                                ),
-                              ),
-                            );
-                          },
-                        ),
-
-                        const SizedBox(height: 14),
-
-                        // I already have an account button -> AccountTypeScreen(login)
-                        SecondaryButton(
-                          label: 'I already have an account',
-                          onPressed: () {
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (context) => const AccountTypeScreen(
-                                  mode: AccountTypeMode.login,
-                                ),
-                              ),
-                            );
-                          },
-                        ),
-                      ],
-                    ),
-                  ),
+                borderRadius: BorderRadius.only(
+                  topLeft: Radius.circular(32),
+                  topRight: Radius.circular(32),
                 ),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  const AppLogoWidget(width: 140),
+                  const SizedBox(height: 16),
+                  Text(
+                    'Book a table at Kathmandu\'s finest restaurants in seconds.',
+                    style: AppTheme.inter(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w400,
+                      color: AppColors.mutedGray,
+                      height: 1.4,
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
+                  const Spacer(),
+                  PrimaryButton(
+                    label: 'Get Started',
+                    onPressed: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => const AccountTypeScreen(
+                            mode: AccountTypeMode.register,
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                  const SizedBox(height: 16),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(
+                        'Already have an account? ',
+                        style: AppTheme.inter(
+                          fontSize: 14,
+                          color: AppColors.textCharcoal,
+                        ),
+                      ),
+                      GestureDetector(
+                        onTap: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => const LoginScreen(),
+                            ),
+                          );
+                        },
+                        child: Text(
+                          'Log in',
+                          style: AppTheme.inter(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.burntOrange,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                ],
               ),
             ),
           ),
@@ -324,7 +312,6 @@ class _LoginScreenState extends State<LoginScreen> {
   bool _obscurePassword = true;
   String? _emailError;
   String? _passwordError;
-  bool _isLoading = false;
 
   @override
   void dispose() {
@@ -333,7 +320,7 @@ class _LoginScreenState extends State<LoginScreen> {
     super.dispose();
   }
 
-  void _handleLogin() {
+  void _handleLogin() async {
     setState(() {
       _emailError = null;
       _passwordError = null;
@@ -355,28 +342,88 @@ class _LoginScreenState extends State<LoginScreen> {
     }
 
     if (isValid) {
-      setState(() {
-        _isLoading = true;
-      });
+      final vm = Provider.of<UserViewModel>(context, listen: false);
+      final success = await vm.login(email, password);
 
-      Future.delayed(const Duration(milliseconds: 600), () {
-        if (mounted) {
-          setState(() {
-            _isLoading = false;
-          });
-          Navigator.pushReplacement(
-            context,
-            MaterialPageRoute(
-              builder: (context) => const HomeScreen(userName: 'Aayush'),
-            ),
-          );
-        }
-      });
+      if (!mounted) return;
+
+      if (success) {
+        Fluttertoast.showToast(
+          msg: "Login successful!",
+          toastLength: Toast.LENGTH_SHORT,
+          gravity: ToastGravity.BOTTOM,
+          backgroundColor: Colors.green,
+          textColor: Colors.white,
+          fontSize: 16.0,
+        );
+
+        final userName = (vm.users?.name != null && vm.users!.name.isNotEmpty)
+            ? vm.users!.name.split(' ').first
+            : 'User';
+
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(
+            builder: (context) => HomeScreen(userName: userName),
+          ),
+        );
+      } else {
+        Fluttertoast.showToast(
+          msg: vm.error ?? 'Login failed. Please check your credentials.',
+          toastLength: Toast.LENGTH_LONG,
+          gravity: ToastGravity.BOTTOM,
+          backgroundColor: Colors.red,
+          textColor: Colors.white,
+          fontSize: 16.0,
+        );
+      }
+    }
+  }
+
+  void _handleForgotPassword() async {
+    final email = _emailController.text.trim();
+    if (email.isEmpty || !email.contains('@')) {
+      Fluttertoast.showToast(
+        msg: 'Please enter a valid email address first.',
+        toastLength: Toast.LENGTH_LONG,
+        gravity: ToastGravity.BOTTOM,
+        backgroundColor: Colors.orange,
+        textColor: Colors.white,
+        fontSize: 16.0,
+      );
+      return;
+    }
+
+    final vm = Provider.of<UserViewModel>(context, listen: false);
+    final success = await vm.forgetPassword(email);
+
+    if (!mounted) return;
+
+    if (success) {
+      Fluttertoast.showToast(
+        msg: "Password reset link sent to $email!",
+        toastLength: Toast.LENGTH_LONG,
+        gravity: ToastGravity.BOTTOM,
+        backgroundColor: Colors.green,
+        textColor: Colors.white,
+        fontSize: 16.0,
+      );
+    } else {
+      Fluttertoast.showToast(
+        msg: vm.error ?? "Failed to send reset email.",
+        toastLength: Toast.LENGTH_LONG,
+        gravity: ToastGravity.BOTTOM,
+        backgroundColor: Colors.red,
+        textColor: Colors.white,
+        fontSize: 16.0,
+      );
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final vm = context.watch<UserViewModel>();
+
     return Scaffold(
       backgroundColor: AppColors.bgCream,
       body: SafeArea(
@@ -475,14 +522,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     Align(
                       alignment: Alignment.centerRight,
                       child: GestureDetector(
-                        onTap: () {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
-                              content: Text('Password reset link sent to email!'),
-                              backgroundColor: AppColors.darkCard,
-                            ),
-                          );
-                        },
+                        onTap: _handleForgotPassword,
                         child: Text(
                           'Forgot password?',
                           style: AppTheme.inter(
@@ -498,7 +538,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
                     PrimaryButton(
                       label: 'Log in',
-                      isLoading: _isLoading,
+                      isLoading: vm.loading,
                       onPressed: _handleLogin,
                     ),
 
@@ -602,7 +642,6 @@ class _SignUpScreenState extends State<SignUpScreen> {
   String? _emailError;
   String? _phoneError;
   String? _passwordError;
-  bool _isLoading = false;
 
   @override
   void dispose() {
@@ -613,7 +652,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
     super.dispose();
   }
 
-  void _handleSignUp() {
+  void _handleSignUp() async {
     setState(() {
       _nameError = null;
       _emailError = null;
@@ -650,30 +689,67 @@ class _SignUpScreenState extends State<SignUpScreen> {
     }
 
     if (isValid) {
-      setState(() {
-        _isLoading = true;
-      });
+      final vm = Provider.of<UserViewModel>(context, listen: false);
+      final success = await vm.register(email, password);
 
-      final firstName = name.split(' ').first;
+      if (!mounted) return;
 
-      Future.delayed(const Duration(milliseconds: 600), () {
-        if (mounted) {
-          setState(() {
-            _isLoading = false;
-          });
+      if (success) {
+        final userId = vm.userId ?? "";
+        final userModel = UserModel(
+          id: userId,
+          name: name,
+          contact: phone,
+          email: email,
+        );
+
+        final response = await vm.addUser(userId, userModel);
+
+        if (!mounted) return;
+
+        if (response) {
+          Fluttertoast.showToast(
+            msg: "Registration successful! Please log in.",
+            toastLength: Toast.LENGTH_SHORT,
+            gravity: ToastGravity.BOTTOM,
+            backgroundColor: Colors.green,
+            textColor: Colors.white,
+            fontSize: 16.0,
+          );
+
           Navigator.pushReplacement(
             context,
             MaterialPageRoute(
-              builder: (context) => HomeScreen(userName: firstName),
+              builder: (context) => const LoginScreen(),
             ),
           );
+        } else {
+          Fluttertoast.showToast(
+            msg: vm.error ?? "Failed to save user profile.",
+            toastLength: Toast.LENGTH_LONG,
+            gravity: ToastGravity.BOTTOM,
+            backgroundColor: Colors.red,
+            textColor: Colors.white,
+            fontSize: 16.0,
+          );
         }
-      });
+      } else {
+        Fluttertoast.showToast(
+          msg: vm.error ?? "Registration failed. Try again.",
+          toastLength: Toast.LENGTH_LONG,
+          gravity: ToastGravity.BOTTOM,
+          backgroundColor: Colors.red,
+          textColor: Colors.white,
+          fontSize: 16.0,
+        );
+      }
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final vm = context.watch<UserViewModel>();
+
     return Scaffold(
       backgroundColor: AppColors.bgCream,
       body: SafeArea(
@@ -801,7 +877,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
 
                     PrimaryButton(
                       label: 'Create account',
-                      isLoading: _isLoading,
+                      isLoading: vm.loading,
                       onPressed: _handleSignUp,
                     ),
 

@@ -1,13 +1,13 @@
 {
   "project_info": {
-    "project_number": "808863195088",
-    "project_id": "ai39c-b82d3",
-    "storage_bucket": "ai39c-b82d3.firebasestorage.app"
+    "project_number": "519164883303",
+    "project_id": "boo-kaa",
+    "storage_bucket": "boo-kaa.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:808863195088:android:74860c59ace95b027ba3d5",
+        "mobilesdk_app_id": "1:519164883303:android:99669e4607c91a9a5e7fc2",
         "android_client_info": {
           "package_name": "com.bookaa.boo_kaa"
         }
@@ -15,26 +15,7 @@
       "oauth_client": [],
       "api_key": [
         {
-          "current_key": "AIzaSyBOcJsvHYU5km-Q05Q6c0h55o6BG2-7QRQ"
-        }
-      ],
-      "services": {
-        "appinvite_service": {
-          "other_platform_oauth_client": []
-        }
-      }
-    },
-    {
-      "client_info": {
-        "mobilesdk_app_id": "1:808863195088:android:39ff4ea0426c30687ba3d5",
-        "android_client_info": {
-          "package_name": "com.example.ai_39_cgroupbashu.ai_39_cgroupbashu"
-        }
-      },
-      "oauth_client": [],
-      "api_key": [
-        {
-          "current_key": "AIzaSyBOcJsvHYU5km-Q05Q6c0h55o6BG2-7QRQ"
+          "current_key": "AIzaSyBH2IMdCrdpPkCT5GWfYO-uz2OQse1rFPY"
         }
       ],
       "services": {

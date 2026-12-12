@@ -41,48 +41,46 @@ class DefaultFirebaseOptions {
   }
 
   static const FirebaseOptions web = FirebaseOptions(
-    apiKey: 'AIzaSyDwXdVLTavpjsW3C-kspv6fEcPyImW2zFg',
-    appId: '1:808863195088:web:48eb265d0786a7687ba3d5',
-    messagingSenderId: '808863195088',
-    projectId: 'ai39c-b82d3',
-    authDomain: 'ai39c-b82d3.firebaseapp.com',
-    storageBucket: 'ai39c-b82d3.firebasestorage.app',
-    measurementId: 'G-KEKHWJNX48',
+    apiKey: 'AIzaSyBBNSqtqqBveA8fRMJpPdXtjtIaiUgfTNI',
+    appId: '1:519164883303:web:8a96be526c5770fa5e7fc2',
+    messagingSenderId: '519164883303',
+    projectId: 'boo-kaa',
+    authDomain: 'boo-kaa.firebaseapp.com',
+    storageBucket: 'boo-kaa.firebasestorage.app',
+    measurementId: 'G-4F5QMNF7BJ',
   );
 
   static const FirebaseOptions android = FirebaseOptions(
-    apiKey: 'AIzaSyBOcJsvHYU5km-Q05Q6c0h55o6BG2-7QRQ',
-    appId: '1:808863195088:android:74860c59ace95b027ba3d5',
-    messagingSenderId: '808863195088',
-    projectId: 'ai39c-b82d3',
-    storageBucket: 'ai39c-b82d3.firebasestorage.app',
+    apiKey: 'AIzaSyBH2IMdCrdpPkCT5GWfYO-uz2OQse1rFPY',
+    appId: '1:519164883303:android:99669e4607c91a9a5e7fc2',
+    messagingSenderId: '519164883303',
+    projectId: 'boo-kaa',
+    storageBucket: 'boo-kaa.firebasestorage.app',
   );
-
   static const FirebaseOptions ios = FirebaseOptions(
-    apiKey: 'AIzaSyDIDW_e57o8tdeJ4eScsfQnTuvaJ4FaGv8',
-    appId: '1:808863195088:ios:0751a0c2242b8ca57ba3d5',
-    messagingSenderId: '808863195088',
-    projectId: 'ai39c-b82d3',
-    storageBucket: 'ai39c-b82d3.firebasestorage.app',
+    apiKey: 'AIzaSyAJr2VF2Z3So-KDtovPyR4CK1BOLY8IxEQ',
+    appId: '1:519164883303:ios:a6169029bd30c6ae5e7fc2',
+    messagingSenderId: '519164883303',
+    projectId: 'boo-kaa',
+    storageBucket: 'boo-kaa.firebasestorage.app',
     iosBundleId: 'com.bookaa.booKaa',
   );
-
   static const FirebaseOptions macos = FirebaseOptions(
-    apiKey: 'AIzaSyDIDW_e57o8tdeJ4eScsfQnTuvaJ4FaGv8',
-    appId: '1:808863195088:ios:0a1a096f58b421f57ba3d5',
-    messagingSenderId: '808863195088',
-    projectId: 'ai39c-b82d3',
-    storageBucket: 'ai39c-b82d3.firebasestorage.app',
+    apiKey: 'AIzaSyAJr2VF2Z3So-KDtovPyR4CK1BOLY8IxEQ',
+    appId: '1:519164883303:ios:894af031e4b3ec4e5e7fc2',
+    messagingSenderId: '519164883303',
+    projectId: 'boo-kaa',
+    storageBucket: 'boo-kaa.firebasestorage.app',
     iosBundleId: 'com.example.bookaaRestaurantTableBookingMobileapplication',
   );
 
   static const FirebaseOptions windows = FirebaseOptions(
-    apiKey: 'AIzaSyDwXdVLTavpjsW3C-kspv6fEcPyImW2zFg',
-    appId: '1:808863195088:web:86b08e5d69f1853f7ba3d5',
-    messagingSenderId: '808863195088',
-    projectId: 'ai39c-b82d3',
-    authDomain: 'ai39c-b82d3.firebaseapp.com',
-    storageBucket: 'ai39c-b82d3.firebasestorage.app',
-    measurementId: 'G-HH5VJ6HDR5',
+    apiKey: 'AIzaSyBBNSqtqqBveA8fRMJpPdXtjtIaiUgfTNI',
+    appId: '1:519164883303:web:0e0a823025f08a135e7fc2',
+    messagingSenderId: '519164883303',
+    projectId: 'boo-kaa',
+    authDomain: 'boo-kaa.firebaseapp.com',
+    storageBucket: 'boo-kaa.firebasestorage.app',
+    measurementId: 'G-3E21X6THSM',
   );
 }

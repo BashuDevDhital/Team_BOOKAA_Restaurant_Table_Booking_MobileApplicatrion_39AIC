@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/foundation.dart';
 import '../model/user_model.dart';
 import 'user_repo.dart';
 
@@ -9,17 +10,36 @@ class UserRepoImpl implements UserRepo {
 
   @override
   Future<void> addUser(String id, UserModel model) async {
-    return await firestore.collection("users").doc(id).set(model.toMap());
+    final uid = id.isNotEmpty ? id : (auth.currentUser?.uid ?? '');
+    if (uid.isEmpty) {
+      throw Exception("User ID is required to save user data.");
+    }
+    model.id = uid;
+    debugPrint("Firestore addUser: docId=$uid, data=${model.toMap()}");
+    try {
+      await firestore.collection("users").doc(uid).set(model.toMap());
+      debugPrint("Firestore addUser SUCCESS for docId=$uid");
+    } catch (e) {
+      debugPrint("Firestore addUser ERROR: $e");
+      rethrow;
+    }
   }
 
   @override
   Future<void> deleteUser(String id) async {
-    return await firestore.collection("users").doc(id).delete();
+    final uid = id.isNotEmpty ? id : (auth.currentUser?.uid ?? '');
+    if (uid.isEmpty) return;
+    return await firestore.collection("users").doc(uid).delete();
   }
 
   @override
   Future<void> updateUser(String id, UserModel model) async {
-    return await firestore.collection("users").doc(id).update(model.toMap());
+    final uid = id.isNotEmpty ? id : (auth.currentUser?.uid ?? '');
+    if (uid.isEmpty) {
+      throw Exception("User ID is required to update user data.");
+    }
+    model.id = uid;
+    return await firestore.collection("users").doc(uid).update(model.toMap());
   }
 
   @override
@@ -45,7 +65,11 @@ class UserRepoImpl implements UserRepo {
 
   @override
   Future<UserModel> getUserById(String id) async {
-    final user = await firestore.collection("users").doc(id).get();
+    final uid = id.isNotEmpty ? id : (auth.currentUser?.uid ?? '');
+    if (uid.isEmpty) {
+      throw Exception("User ID is required to fetch user data.");
+    }
+    final user = await firestore.collection("users").doc(uid).get();
     final data = user.data();
 
     if (data == null) {

@@ -1,3 +1,4 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import '../model/user_model.dart';
 import '../repository/user_repo.dart';
@@ -37,14 +38,40 @@ class UserViewModel extends ChangeNotifier {
   UserModel? _users;
   UserModel? get users => _users;
 
+  String _cleanErrorMessage(dynamic e) {
+    if (e is FirebaseAuthException) {
+      switch (e.code) {
+        case 'email-already-in-use':
+          return 'This email address is already registered. Please log in.';
+        case 'invalid-email':
+          return 'The email address is invalid.';
+        case 'operation-not-allowed':
+          return 'Email/password accounts are not enabled in Firebase Console.';
+        case 'weak-password':
+          return 'The password is too weak.';
+        case 'user-not-found':
+          return 'No user found with this email.';
+        case 'wrong-password':
+          return 'Incorrect password.';
+        case 'invalid-credential':
+          return 'Invalid email or password.';
+        default:
+          return e.message ?? e.toString();
+      }
+    } else if (e is FirebaseException) {
+      return e.message ?? e.toString();
+    }
+    return e.toString().replaceAll('Exception: ', '');
+  }
+
   Future<void> getUserById(String id) async {
     setLoading(true);
     setError(null);
     try {
       final model = await _userRepo.getUserById(id);
       _users = model;
-    } on Exception catch (e) {
-      setError(e.toString());
+    } catch (e) {
+      setError(_cleanErrorMessage(e));
     } finally {
       setLoading(false);
     }
@@ -56,8 +83,8 @@ class UserViewModel extends ChangeNotifier {
     try {
       final model = await _userRepo.getAllUser();
       _allUsers = model;
-    } on Exception catch (e) {
-      setError(e.toString());
+    } catch (e) {
+      setError(_cleanErrorMessage(e));
     } finally {
       setLoading(false);
     }
@@ -69,9 +96,13 @@ class UserViewModel extends ChangeNotifier {
     try {
       final uid = await _userRepo.login(email, password);
       setUserId(uid);
+      try {
+        final model = await _userRepo.getUserById(uid);
+        _users = model;
+      } catch (_) {}
       return true;
-    } on Exception catch (e) {
-      setError(e.toString());
+    } catch (e) {
+      setError(_cleanErrorMessage(e));
       return false;
     } finally {
       setLoading(false);
@@ -85,8 +116,8 @@ class UserViewModel extends ChangeNotifier {
       final uid = await _userRepo.register(email, password);
       setUserId(uid);
       return true;
-    } on Exception catch (e) {
-      setError(e.toString());
+    } catch (e) {
+      setError(_cleanErrorMessage(e));
       return false;
     } finally {
       setLoading(false);
@@ -99,8 +130,8 @@ class UserViewModel extends ChangeNotifier {
     try {
       await _userRepo.forgetPassword(email);
       return true;
-    } on Exception catch (e) {
-      setError(e.toString());
+    } catch (e) {
+      setError(_cleanErrorMessage(e));
       return false;
     } finally {
       setLoading(false);
@@ -112,9 +143,11 @@ class UserViewModel extends ChangeNotifier {
     setError(null);
     try {
       await _userRepo.signOut();
+      _users = null;
+      _userId = null;
       return true;
-    } on Exception catch (e) {
-      setError(e.toString());
+    } catch (e) {
+      setError(_cleanErrorMessage(e));
       return false;
     } finally {
       setLoading(false);
@@ -126,9 +159,10 @@ class UserViewModel extends ChangeNotifier {
     setError(null);
     try {
       await _userRepo.addUser(id, model);
+      _users = model;
       return true;
-    } on Exception catch (e) {
-      setError(e.toString());
+    } catch (e) {
+      setError(_cleanErrorMessage(e));
       return false;
     } finally {
       setLoading(false);
@@ -140,9 +174,10 @@ class UserViewModel extends ChangeNotifier {
     setError(null);
     try {
       await _userRepo.updateUser(id, model);
+      _users = model;
       return true;
-    } on Exception catch (e) {
-      setError(e.toString());
+    } catch (e) {
+      setError(_cleanErrorMessage(e));
       return false;
     } finally {
       setLoading(false);
@@ -154,9 +189,10 @@ class UserViewModel extends ChangeNotifier {
     setError(null);
     try {
       await _userRepo.deleteUser(id);
+      _users = null;
       return true;
-    } on Exception catch (e) {
-      setError(e.toString());
+    } catch (e) {
+      setError(_cleanErrorMessage(e));
       return false;
     } finally {
       setLoading(false);
