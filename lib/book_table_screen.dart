@@ -3,8 +3,7 @@ import 'dart:async';
 import 'explore_screen.dart'; // gives us the `restaurants` list
 import 'booking_confirmed_screen.dart';
 
-/// Colors used only by this screen (kept private so they never clash
-/// with the AppColors class in main.dart).
+
 class _C {
   static const cream = Color(0xFFFFFAF3);
   static const ink = Color(0xFF1B1B1F);
@@ -15,8 +14,6 @@ class _C {
 }
 
 class BookTableScreen extends StatefulWidget {
-  /// The restaurant that was opened. The photos start on this one, and the
-  /// name below changes as you swipe to another restaurant.
   final String restaurant;
   final String subtitle;
   final String imageAsset;
@@ -69,11 +66,11 @@ class _BookTableScreenState extends State<BookTableScreen> {
     _dates = List.generate(5, (i) => today.add(Duration(days: i)));
   }
 
-  /// Moves to the next restaurant every 3 seconds. Calling this again
-  /// restarts the 3-second countdown (used when the user swipes).
+  /// Moves to the next restaurant every 5 seconds
+
   void _startAutoSlide() {
     _autoSlideTimer?.cancel();
-    _autoSlideTimer = Timer.periodic(const Duration(seconds: 3), (timer) {
+    _autoSlideTimer = Timer.periodic(const Duration(seconds: 5), (timer) {
       if (!_pageController.hasClients) return;
       final next = (_restaurantIndex + 1) % restaurants.length;
       _pageController.animateToPage(
@@ -209,14 +206,13 @@ class _BookTableScreenState extends State<BookTableScreen> {
     );
   }
 
-  /// Big swipeable photos. The name below follows the photo you are on.
   Widget _photoCarousel() {
     return Column(
       children: [
         SizedBox(
           height: 240,
           // Touching the photo restarts the 3-second timer, so it does not
-          // jump away right after you swipe.
+          // jump away right after  swipe.
           child: Listener(
             onPointerDown: (_) => _startAutoSlide(),
             child: PageView.builder(
