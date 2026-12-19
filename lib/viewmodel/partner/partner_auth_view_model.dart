@@ -167,6 +167,75 @@ class PartnerAuthViewModel extends ChangeNotifier {
     }
   }
 
+  Future<bool> updateAccount({
+    required String name,
+    required String address,
+    required String contact,
+    required TimeOfDay opensAt,
+    required TimeOfDay closesAt,
+    String? photoPath,
+  }) async {
+    final nameErr = validateName(name);
+    final addrErr = validateAddress(address);
+    final contactErr = validateContact(contact);
+    final hoursErr = validateOpeningHours(opensAt, closesAt);
+
+    if (nameErr != null ||
+        addrErr != null ||
+        contactErr != null ||
+        hoursErr != null) {
+      _setState(ViewState.error, 'Please fix the errors in the form.');
+      return false;
+    }
+
+    final contactType = parseContactType(contact)!;
+
+    _setState(ViewState.loading);
+    try {
+      final base = _currentAccount ??
+          RestaurantAccount(
+            id: 'rest_${DateTime.now().millisecondsSinceEpoch}',
+            name: name,
+            address: address,
+            contact: contact,
+            contactType: contactType,
+            opensAt: opensAt,
+            closesAt: closesAt,
+            photoPath: photoPath,
+          );
+
+      final updated = base.copyWith(
+        name: name,
+        address: address,
+        contact: contact,
+        contactType: contactType,
+        opensAt: opensAt,
+        closesAt: closesAt,
+        photoPath: photoPath ?? base.photoPath,
+      );
+
+      final result = await _repository.updateAccount(updated);
+      _currentAccount = result;
+      _setState(ViewState.success);
+      return true;
+    } catch (e) {
+      final msg = e.toString().replaceAll('Exception: ', '');
+      _setState(ViewState.error, msg);
+      return false;
+    }
+  }
+
+  Future<void> updatePhotoPath(String? path) async {
+    if (_currentAccount != null) {
+      final updated = _currentAccount!.copyWith(photoPath: path);
+      try {
+        final result = await _repository.updateAccount(updated);
+        _currentAccount = result;
+        notifyListeners();
+      } catch (_) {}
+    }
+  }
+
   Future<void> logOut() async {
     _setState(ViewState.loading);
     try {

@@ -6,9 +6,12 @@ import 'Repository/partner/table_repository.dart';
 import 'Repository/partner/mock/mock_table_repository.dart';
 import 'Repository/partner/order_repository.dart';
 import 'Repository/partner/mock/mock_order_repository.dart';
+import 'Repository/partner/menu_repository.dart';
+import 'Repository/partner/mock/mock_menu_repository.dart';
 import 'viewmodel/partner/partner_auth_view_model.dart';
 import 'viewmodel/partner/dashboard_view_model.dart';
 import 'viewmodel/partner/orders_view_model.dart';
+import 'viewmodel/partner/profile_view_model.dart';
 import 'viewmodel/partner/partner_shell_view_model.dart';
 import 'view/Authenciation/customer_authentication/auth_screens.dart';
 import 'app_theme.dart';
@@ -36,6 +39,9 @@ class BooKaaApp extends StatelessWidget {
             tableRepository: context.read<TableRepository>(),
           ),
         ),
+        Provider<MenuRepository>(
+          create: (_) => MockMenuRepository(),
+        ),
         ChangeNotifierProvider<PartnerAuthViewModel>(
           create: (context) => PartnerAuthViewModel(
             repository: context.read<PartnerAuthRepository>(),
@@ -49,6 +55,12 @@ class BooKaaApp extends StatelessWidget {
         ChangeNotifierProvider<OrdersViewModel>(
           create: (context) => OrdersViewModel(
             repository: context.read<OrderRepository>(),
+          ),
+        ),
+        ChangeNotifierProvider<ProfileViewModel>(
+          create: (context) => ProfileViewModel(
+            tableRepository: context.read<TableRepository>(),
+            menuRepository: context.read<MenuRepository>(),
           ),
         ),
         ChangeNotifierProvider<PartnerShellViewModel>(

@@ -133,6 +133,19 @@ class MockTableRepository implements TableRepository {
   }
 
   @override
+  Stream<List<RestaurantTable>> watchTables() async* {
+    yield List<RestaurantTable>.from(_tables);
+    yield* _controller.stream
+        .map((overviews) => overviews.map((o) => o.table).toList());
+  }
+
+  @override
+  Future<List<RestaurantTable>> getTables() async {
+    await Future.delayed(const Duration(milliseconds: 300));
+    return List<RestaurantTable>.from(_tables);
+  }
+
+  @override
   Future<RestaurantTable> addTable(int number, int seats) async {
     // TODO: Replace 400ms delay with backend API call
     await Future.delayed(const Duration(milliseconds: 400));
