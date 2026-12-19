@@ -2,7 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'Repository/partner/partner_auth_repository.dart';
 import 'Repository/partner/mock/mock_partner_auth_repository.dart';
+import 'Repository/partner/table_repository.dart';
+import 'Repository/partner/mock/mock_table_repository.dart';
 import 'viewmodel/partner/partner_auth_view_model.dart';
+import 'viewmodel/partner/dashboard_view_model.dart';
+import 'viewmodel/partner/partner_shell_view_model.dart';
 import 'view/Authenciation/customer_authentication/auth_screens.dart';
 import 'app_theme.dart';
 
@@ -21,10 +25,21 @@ class BooKaaApp extends StatelessWidget {
         Provider<PartnerAuthRepository>(
           create: (_) => MockPartnerAuthRepository(),
         ),
+        Provider<TableRepository>(
+          create: (_) => MockTableRepository(),
+        ),
         ChangeNotifierProvider<PartnerAuthViewModel>(
           create: (context) => PartnerAuthViewModel(
             repository: context.read<PartnerAuthRepository>(),
           ),
+        ),
+        ChangeNotifierProvider<DashboardViewModel>(
+          create: (context) => DashboardViewModel(
+            repository: context.read<TableRepository>(),
+          ),
+        ),
+        ChangeNotifierProvider<PartnerShellViewModel>(
+          create: (_) => PartnerShellViewModel(),
         ),
       ],
       child: MaterialApp(

@@ -1,20 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import '../../app_theme.dart';
+import '../../viewmodel/partner/partner_shell_view_model.dart';
 import 'dashboard/dashboard_screen.dart';
 import 'orders/orders_screen.dart';
 import 'profile/profile_screen.dart';
 
-class PartnerShell extends StatefulWidget {
+class PartnerShell extends StatelessWidget {
   const PartnerShell({super.key});
 
-  @override
-  State<PartnerShell> createState() => _PartnerShellState();
-}
-
-class _PartnerShellState extends State<PartnerShell> {
-  int _currentIndex = 0;
-
-  final List<Widget> _screens = const [
+  static const List<Widget> _screens = [
     DashboardScreen(),
     OrdersScreen(),
     ProfileScreen(),
@@ -22,9 +17,12 @@ class _PartnerShellState extends State<PartnerShell> {
 
   @override
   Widget build(BuildContext context) {
+    final shellVm = context.watch<PartnerShellViewModel>();
+    final currentIndex = shellVm.selectedIndex;
+
     return Scaffold(
       body: IndexedStack(
-        index: _currentIndex,
+        index: currentIndex,
         children: _screens,
       ),
       bottomNavigationBar: Container(
@@ -38,11 +36,9 @@ class _PartnerShellState extends State<PartnerShell> {
           ),
         ),
         child: BottomNavigationBar(
-          currentIndex: _currentIndex,
+          currentIndex: currentIndex,
           onTap: (index) {
-            setState(() {
-              _currentIndex = index;
-            });
+            context.read<PartnerShellViewModel>().selectTab(index);
           },
           backgroundColor: AppColors.white,
           elevation: 0,

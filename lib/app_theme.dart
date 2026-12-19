@@ -17,6 +17,7 @@ abstract class AppColors {
 
   // Status & Partner colors
   static const Color green = Color(0xFF2E9B5A);
+  static const Color greenText = Color(0xFF1F7A45);
   static const Color errorRed = Color(0xFFD92D20);
   static const Color amberText = Color(0xFFB54708);
   static const Color amberBg = Color(0xFFFEF0C7);
