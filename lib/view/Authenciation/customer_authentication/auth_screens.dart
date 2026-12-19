@@ -4,9 +4,6 @@ import '../../../app_theme.dart';
 import '../account_type_screen.dart';
 import '../../customer/dashboard/home_screen.dart';
 
-// =============================================================================
-// 1. SPLASH SCREEN
-// =============================================================================
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
 
@@ -135,10 +132,6 @@ class _SplashScreenState extends State<SplashScreen>
     );
   }
 }
-
-// =============================================================================
-// 2. WELCOME SCREEN
-// =============================================================================
 class WelcomeScreen extends StatelessWidget {
   const WelcomeScreen({super.key});
 
@@ -307,9 +300,6 @@ class WelcomeScreen extends StatelessWidget {
   }
 }
 
-// =============================================================================
-// 3. LOGIN SCREEN
-// =============================================================================
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
 
@@ -581,9 +571,6 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 }
 
-// =============================================================================
-// 4. SIGN UP SCREEN
-// =============================================================================
 class SignUpScreen extends StatefulWidget {
   const SignUpScreen({super.key});
 
