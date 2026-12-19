@@ -375,123 +375,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ],
               ),
 
-              const SizedBox(height: 24),
-
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(20),
-                decoration: BoxDecoration(
-                  color: AppColors.white,
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: AppColors.inputBorder, width: 1),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Tables',
-                      style: AppTheme.dmSans(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w800,
-                        color: AppColors.textCharcoal,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      'Add or remove tables from your Dashboard.',
-                      style: AppTheme.inter(
-                        fontSize: 12,
-                        color: AppColors.mutedGray,
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    if (tablesList.isEmpty) ...[
-                      Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 12.0),
-                        child: Text(
-                          'No tables yet.',
-                          style: AppTheme.inter(
-                            fontSize: 13,
-                            color: AppColors.mutedGray,
-                          ),
-                        ),
-                      ),
-                    ] else ...[
-                      ListView.separated(
-                        shrinkWrap: true,
-                        physics: const NeverScrollableScrollPhysics(),
-                        itemCount: visibleTables.length,
-                        separatorBuilder: (context, index) => const Divider(
-                          color: AppColors.inputBorder,
-                          height: 16,
-                        ),
-                        itemBuilder: (context, index) {
-                          final table = visibleTables[index];
-                          return Row(
-                            children: [
-                              Container(
-                                width: 34,
-                                height: 34,
-                                decoration: const BoxDecoration(
-                                  color: AppColors.softCreamCard,
-                                  shape: BoxShape.circle,
-                                ),
-                                child: const Icon(
-                                  Icons.table_restaurant_rounded,
-                                  size: 18,
-                                  color: AppColors.burntOrange,
-                                ),
-                              ),
-                              const SizedBox(width: 12),
-                              Expanded(
-                                child: Text(
-                                  'Table ${table.number}',
-                                  style: AppTheme.dmSans(
-                                    fontSize: 15,
-                                    fontWeight: FontWeight.w700,
-                                    color: AppColors.textCharcoal,
-                                  ),
-                                ),
-                              ),
-                              Text(
-                                '${table.seats} seats',
-                                style: AppTheme.inter(
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w500,
-                                  color: AppColors.mutedGray,
-                                ),
-                              ),
-                            ],
-                          );
-                        },
-                      ),
-                      if (tablesList.length > 5) ...[
-                        const SizedBox(height: 12),
-                        Center(
-                          child: GestureDetector(
-                            onTap: () {
-                              setState(() {
-                                _showAllTables = !_showAllTables;
-                              });
-                            },
-                            child: Text(
-                              _showAllTables
-                                  ? 'Show less'
-                                  : 'Show all (${tablesList.length})',
-                              style: AppTheme.inter(
-                                fontSize: 13,
-                                fontWeight: FontWeight.w700,
-                                color: AppColors.burntOrange,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ],
-                  ],
-                ),
-              ),
-
               const SizedBox(height: 20),
 
               Container(
@@ -523,7 +406,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                               ),
                               const SizedBox(height: 2),
                               Text(
-                                'Customers see this when they pre-order.',
+                                'Tastes of the day',
                                 style: AppTheme.inter(
                                   fontSize: 12,
                                   color: AppColors.mutedGray,
