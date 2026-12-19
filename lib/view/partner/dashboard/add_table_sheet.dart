@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../../app_theme.dart';
-import '../../../viewmodel/partner/profile_view_model.dart';
+import '../../../viewmodel/partner/dashboard_view_model.dart';
 
 class AddTableSheet extends StatefulWidget {
   const AddTableSheet({super.key});
@@ -56,7 +56,8 @@ class _AddTableSheetState extends State<AddTableSheet> {
 
     setState(() => _isLoading = true);
 
-    final error = await context.read<ProfileViewModel>().addTable(numberStr, seatsStr);
+    final error =
+        await context.read<DashboardViewModel>().addTable(numberStr, seatsStr);
 
     if (!mounted) return;
 
@@ -72,7 +73,7 @@ class _AddTableSheetState extends State<AddTableSheet> {
         }
       });
     } else {
-      Navigator.pop(context);
+      Navigator.pop(context, numVal);
     }
   }
 

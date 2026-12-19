@@ -23,39 +23,49 @@ class OrdersScreen extends StatelessWidget {
               parent: BouncingScrollPhysics(),
             ),
             padding: const EdgeInsets.only(
-              left: 20,
-              right: 20,
+              left: 16,
+              right: 16,
               top: 16,
               bottom: 100,
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  'Orders',
-                  style: AppTheme.dmSans(
-                    fontSize: 24,
-                    fontWeight: FontWeight.w800,
-                    color: AppColors.textCharcoal,
-                  ),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.baseline,
+                  textBaseline: TextBaseline.alphabetic,
+                  children: [
+                    Text(
+                      'Orders',
+                      style: AppTheme.dmSans(
+                        fontSize: 22,
+                        fontWeight: FontWeight.w800,
+                        color: AppColors.textCharcoal,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        'Pre-orders for booked tables',
+                        style: AppTheme.dmSans(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w500,
+                          color: AppColors.mutedGray,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ],
                 ),
-                const SizedBox(height: 2),
-                Text(
-                  'Pre-orders for booked tables',
-                  style: AppTheme.dmSans(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w500,
-                    color: AppColors.mutedGray,
-                  ),
-                ),
-                const SizedBox(height: 24),
+                const SizedBox(height: 16),
                 if (ordersVm.state == ViewState.loading &&
                     ordersVm.preOrders.isEmpty) ...[
                   const SizedBox(height: 80),
                   const Center(
                     child: CircularProgressIndicator(
-                      valueColor:
-                          AlwaysStoppedAnimation<Color>(AppColors.primaryOrange),
+                      valueColor: AlwaysStoppedAnimation<Color>(
+                          AppColors.primaryOrange),
                     ),
                   ),
                 ] else if (ordersVm.state == ViewState.error &&
@@ -145,7 +155,7 @@ class OrdersScreen extends StatelessWidget {
                     physics: const NeverScrollableScrollPhysics(),
                     itemCount: ordersVm.preOrders.length,
                     separatorBuilder: (context, index) =>
-                        const SizedBox(height: 16),
+                        const SizedBox(height: 8),
                     itemBuilder: (context, index) {
                       final order = ordersVm.preOrders[index];
                       return PreOrderCard(order: order);

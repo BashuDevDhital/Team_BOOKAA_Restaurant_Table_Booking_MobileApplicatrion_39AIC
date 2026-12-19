@@ -8,7 +8,6 @@ import '../../../viewmodel/partner/profile_view_model.dart';
 import '../../Authenciation/partner/partner_login_screen.dart';
 import '../../customer/profile/avatar_picker_sheet.dart';
 import 'add_menu_item_sheet.dart';
-import 'add_table_sheet.dart';
 import 'edit_profile_screen.dart';
 
 class ProfileScreen extends StatefulWidget {
@@ -389,73 +388,28 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                'Tables',
-                                style: AppTheme.dmSans(
-                                  fontSize: 18,
-                                  fontWeight: FontWeight.w800,
-                                  color: AppColors.textCharcoal,
-                                ),
-                              ),
-                              const SizedBox(height: 2),
-                              Text(
-                                'Customers can book these tables.',
-                                style: AppTheme.inter(
-                                  fontSize: 12,
-                                  color: AppColors.mutedGray,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        TextButton.icon(
-                          onPressed: () {
-                            showModalBottomSheet(
-                              context: context,
-                              isScrollControlled: true,
-                              backgroundColor: Colors.transparent,
-                              builder: (context) => const AddTableSheet(),
-                            );
-                          },
-                          icon: const Icon(
-                            Icons.add_rounded,
-                            size: 16,
-                            color: AppColors.burntOrange,
-                          ),
-                          label: Text(
-                            'Add table',
-                            style: AppTheme.inter(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w700,
-                              color: AppColors.burntOrange,
-                            ),
-                          ),
-                          style: TextButton.styleFrom(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 10,
-                              vertical: 4,
-                            ),
-                            minimumSize: Size.zero,
-                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                          ),
-                        ),
-                      ],
+                    Text(
+                      'Tables',
+                      style: AppTheme.dmSans(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w800,
+                        color: AppColors.textCharcoal,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      'Add or remove tables from your Dashboard.',
+                      style: AppTheme.inter(
+                        fontSize: 12,
+                        color: AppColors.mutedGray,
+                      ),
                     ),
                     const SizedBox(height: 16),
                     if (tablesList.isEmpty) ...[
                       Padding(
                         padding: const EdgeInsets.symmetric(vertical: 12.0),
                         child: Text(
-                          'No tables yet. Add your first table.',
+                          'No tables yet.',
                           style: AppTheme.inter(
                             fontSize: 13,
                             color: AppColors.mutedGray,

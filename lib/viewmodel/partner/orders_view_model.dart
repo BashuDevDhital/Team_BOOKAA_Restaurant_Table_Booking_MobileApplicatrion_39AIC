@@ -11,6 +11,8 @@ class OrdersViewModel extends ChangeNotifier {
   StreamSubscription<List<PreOrder>>? _subscription;
 
   List<PreOrder> _preOrders = [];
+  String? _expandedOrderId;
+
   ViewState _state = ViewState.loading;
   String? _errorMessage;
 
@@ -20,8 +22,18 @@ class OrdersViewModel extends ChangeNotifier {
   }
 
   List<PreOrder> get preOrders => _preOrders;
+  String? get expandedOrderId => _expandedOrderId;
   ViewState get state => _state;
   String? get errorMessage => _errorMessage;
+
+  void toggleExpanded(String orderId) {
+    if (_expandedOrderId == orderId) {
+      _expandedOrderId = null;
+    } else {
+      _expandedOrderId = orderId;
+    }
+    notifyListeners();
+  }
 
   void _subscribe() {
     _state = ViewState.loading;
@@ -34,6 +46,10 @@ class OrdersViewModel extends ChangeNotifier {
         _preOrders = orders;
         _state = ViewState.success;
         _errorMessage = null;
+        if (_expandedOrderId != null &&
+            !_preOrders.any((o) => o.id == _expandedOrderId)) {
+          _expandedOrderId = null;
+        }
         notifyListeners();
       },
       onError: (error) {

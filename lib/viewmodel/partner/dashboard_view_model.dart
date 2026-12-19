@@ -38,7 +38,8 @@ class DashboardViewModel extends ChangeNotifier {
     _subscription?.cancel();
     _subscription = _repository.watchOverview().listen(
       (overviewList) {
-        _tables = overviewList;
+        _tables = List<TableOverview>.from(overviewList)
+          ..sort((a, b) => a.table.number.compareTo(b.table.number));
         _state = ViewState.success;
         _errorMessage = null;
         if (_selectedTable != null) {
@@ -61,10 +62,48 @@ class DashboardViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
+  Future<String?> addTable(String numberStr, String seatsStr) async {
+    final numTrimmed = numberStr.trim();
+    final seatsTrimmed = seatsStr.trim();
+
+    if (numTrimmed.isEmpty) {
+      return 'Table number is required';
+    }
+    final number = int.tryParse(numTrimmed);
+    if (number == null || number <= 0) {
+      return 'Table number must be a positive integer';
+    }
+
+    if (seatsTrimmed.isEmpty) {
+      return 'Number of seats is required';
+    }
+    final seats = int.tryParse(seatsTrimmed);
+    if (seats == null || seats < 1 || seats > 20) {
+      return 'Seats must be between 1 and 20';
+    }
+
+    try {
+      await _repository.addTable(number, seats);
+      return null;
+    } catch (e) {
+      return e.toString().replaceAll('Exception: ', '');
+    }
+  }
+
+  Future<String?> removeTable(String tableId) async {
+    try {
+      await _repository.removeTable(tableId);
+      return null;
+    } catch (e) {
+      return e.toString().replaceAll('Exception: ', '');
+    }
+  }
+
   Future<void> refresh() async {
     try {
       final list = await _repository.getOverview();
-      _tables = list;
+      _tables = List<TableOverview>.from(list)
+        ..sort((a, b) => a.table.number.compareTo(b.table.number));
       _state = ViewState.success;
       _errorMessage = null;
       notifyListeners();

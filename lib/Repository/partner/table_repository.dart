@@ -7,4 +7,5 @@ abstract class TableRepository {
   Stream<List<RestaurantTable>> watchTables();
   Future<List<RestaurantTable>> getTables();
   Future<RestaurantTable> addTable(int number, int seats);
+  Future<void> removeTable(String tableId);
 }

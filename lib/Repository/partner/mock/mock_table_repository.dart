@@ -5,8 +5,6 @@ import '../../../model/partner/table_overview.dart';
 import '../../../model/partner/table_reservation.dart';
 import '../table_repository.dart';
 
-// In a real system, reservations and queue entries come from the customer app,
-// and the restaurant partner app only views them.
 class MockTableRepository implements TableRepository {
   final StreamController<List<TableOverview>> _controller =
       StreamController<List<TableOverview>>.broadcast();
@@ -127,7 +125,6 @@ class MockTableRepository implements TableRepository {
 
   @override
   Future<List<TableOverview>> getOverview() async {
-    // TODO: Replace 400ms delay with actual backend API call
     await Future.delayed(const Duration(milliseconds: 400));
     return _buildOverview();
   }
@@ -147,7 +144,6 @@ class MockTableRepository implements TableRepository {
 
   @override
   Future<RestaurantTable> addTable(int number, int seats) async {
-    // TODO: Replace 400ms delay with backend API call
     await Future.delayed(const Duration(milliseconds: 400));
 
     if (_tables.any((t) => t.number == number)) {
@@ -168,5 +164,25 @@ class MockTableRepository implements TableRepository {
     _notify();
 
     return newTable;
+  }
+
+  @override
+  Future<void> removeTable(String tableId) async {
+    await Future.delayed(const Duration(milliseconds: 400));
+
+    final index = _tables.indexWhere((t) => t.id == tableId);
+    if (index == -1) return;
+
+    final table = _tables[index];
+    final hasReservations = _reservations.any((r) => r.tableId == tableId);
+    final hasQueue = _queue.any((q) => q.tableId == tableId);
+
+    if (hasReservations || hasQueue) {
+      throw Exception(
+          'Table ${table.number} has reservations or a queue, so it cannot be removed.');
+    }
+
+    _tables.removeAt(index);
+    _notify();
   }
 }

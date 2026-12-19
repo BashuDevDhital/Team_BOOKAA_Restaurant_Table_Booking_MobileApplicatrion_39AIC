@@ -13,17 +13,20 @@ String formatTime(DateTime dt) {
 class TableCard extends StatelessWidget {
   final TableOverview overview;
   final VoidCallback? onTap;
+  final void Function(TableOverview overview)? onRemovePressed;
 
   const TableCard({
     super.key,
     required this.overview,
     this.onTap,
+    this.onRemovePressed,
   });
 
   @override
   Widget build(BuildContext context) {
     final isReserved = overview.isReserved;
-    final accentColor = isReserved ? AppColors.burntOrange : AppColors.greenText;
+    final accentColor =
+        isReserved ? AppColors.burntOrange : AppColors.greenText;
     final nextRes = overview.nextReservation;
 
     return GestureDetector(
@@ -39,186 +42,214 @@ class TableCard extends StatelessWidget {
       child: Container(
         decoration: BoxDecoration(
           color: AppColors.white,
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(16),
           border: Border.all(color: AppColors.inputBorder, width: 1),
           boxShadow: [
             BoxShadow(
               color: AppColors.textCharcoal.withValues(alpha: 0.03),
-              blurRadius: 8,
+              blurRadius: 6,
               offset: const Offset(0, 2),
             ),
           ],
         ),
         clipBehavior: Clip.antiAlias,
         child: IntrinsicHeight(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              // Top Accent Bar
               Container(
-                height: 4,
-                width: double.infinity,
+                width: 5,
                 color: accentColor,
               ),
-
-              Padding(
-                padding: const EdgeInsets.all(14.0),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    // Header Row: Table number & seats + Status Pill
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                'Table ${overview.table.number}',
-                                style: AppTheme.dmSans(
-                                  fontSize: 17,
-                                  fontWeight: FontWeight.w700,
-                                  color: AppColors.textCharcoal,
-                                ),
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                      horizontal: 14.0, vertical: 12.0),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Row(
+                        children: [
+                          Text(
+                            'Table ${overview.table.number}',
+                            style: AppTheme.dmSans(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.textCharcoal,
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Text(
+                            '${overview.table.seats} seats',
+                            style: AppTheme.dmSans(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w500,
+                              color: AppColors.mutedGray,
+                            ),
+                          ),
+                          const Spacer(),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 8, vertical: 4),
+                            decoration: BoxDecoration(
+                              color: isReserved
+                                  ? AppColors.moodPeach
+                                  : AppColors.moodSage,
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: Text(
+                              isReserved ? 'Reserved' : 'Free',
+                              style: AppTheme.dmSans(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w700,
+                                color: isReserved
+                                    ? AppColors.burntOrange
+                                    : AppColors.greenText,
                               ),
-                              Text(
-                                '${overview.table.seats} seats',
-                                style: AppTheme.dmSans(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w500,
-                                  color: AppColors.mutedGray,
+                            ),
+                          ),
+                          PopupMenuButton<String>(
+                            padding: EdgeInsets.zero,
+                            icon: const Icon(
+                              Icons.more_vert_rounded,
+                              size: 20,
+                              color: AppColors.mutedGray,
+                            ),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            onSelected: (value) {
+                              if (value == 'remove' &&
+                                  onRemovePressed != null) {
+                                onRemovePressed!(overview);
+                              }
+                            },
+                            itemBuilder: (context) => [
+                              PopupMenuItem<String>(
+                                value: 'remove',
+                                child: Row(
+                                  children: [
+                                    const Icon(
+                                      Icons.delete_outline_rounded,
+                                      size: 18,
+                                      color: AppColors.errorRed,
+                                    ),
+                                    const SizedBox(width: 8),
+                                    Text(
+                                      'Remove table',
+                                      style: AppTheme.inter(
+                                        fontSize: 13,
+                                        fontWeight: FontWeight.w600,
+                                        color: AppColors.errorRed,
+                                      ),
+                                    ),
+                                  ],
                                 ),
                               ),
                             ],
                           ),
+                        ],
+                      ),
+                      const SizedBox(height: 6),
+                      if (isReserved && nextRes != null) ...[
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Wrap(
+                                crossAxisAlignment: WrapCrossAlignment.center,
+                                spacing: 8,
+                                runSpacing: 4,
+                                children: [
+                                  Text(
+                                    nextRes.customerName,
+                                    style: AppTheme.dmSans(
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w700,
+                                      color: AppColors.textCharcoal,
+                                    ),
+                                  ),
+                                  Text(
+                                    '${nextRes.guests} guests - ${formatTime(nextRes.time)}',
+                                    style: AppTheme.dmSans(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w500,
+                                      color: AppColors.mutedGray,
+                                    ),
+                                  ),
+                                  if (nextRes.hasPreOrder)
+                                    Container(
+                                      padding: const EdgeInsets.symmetric(
+                                          horizontal: 6, vertical: 2),
+                                      decoration: BoxDecoration(
+                                        color: AppColors.moodPeach,
+                                        borderRadius: BorderRadius.circular(6),
+                                      ),
+                                      child: Text(
+                                        'Pre-order placed',
+                                        style: AppTheme.dmSans(
+                                          fontSize: 10,
+                                          fontWeight: FontWeight.w700,
+                                          color: AppColors.burntOrange,
+                                        ),
+                                      ),
+                                    ),
+                                  if (overview.laterReservationsCount > 0)
+                                    Text(
+                                      '+${overview.laterReservationsCount} later today',
+                                      style: AppTheme.dmSans(
+                                        fontSize: 11,
+                                        fontWeight: FontWeight.w500,
+                                        color: AppColors.mutedGray,
+                                      ),
+                                    ),
+                                ],
+                              ),
+                            ),
+                          ],
                         ),
-                        const SizedBox(width: 6),
-                        // Status Pill
+                      ] else ...[
+                        Text(
+                          'Available now',
+                          style: AppTheme.dmSans(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.greenText,
+                          ),
+                        ),
+                      ],
+                      if (overview.queueCount > 0) ...[
+                        const SizedBox(height: 8),
                         Container(
                           padding: const EdgeInsets.symmetric(
                               horizontal: 8, vertical: 4),
                           decoration: BoxDecoration(
-                            color: isReserved
-                                ? AppColors.moodPeach
-                                : AppColors.moodSage,
+                            color: AppColors.amberBg,
                             borderRadius: BorderRadius.circular(8),
                           ),
-                          child: Text(
-                            isReserved ? 'Reserved' : 'Free',
-                            style: AppTheme.dmSans(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w700,
-                              color: isReserved
-                                  ? AppColors.burntOrange
-                                  : AppColors.greenText,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-
-                    const SizedBox(height: 12),
-
-                    // Body Content
-                    if (isReserved && nextRes != null) ...[
-                      Text(
-                        nextRes.customerName,
-                        style: AppTheme.dmSans(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w700,
-                          color: AppColors.textCharcoal,
-                        ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        '${nextRes.guests} guests - ${formatTime(nextRes.time)}',
-                        style: AppTheme.dmSans(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w500,
-                          color: AppColors.mutedGray,
-                        ),
-                      ),
-                      if (nextRes.hasPreOrder) ...[
-                        const SizedBox(height: 8),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 8, vertical: 3),
-                          decoration: BoxDecoration(
-                            color: AppColors.moodPeach,
-                            borderRadius: BorderRadius.circular(6),
-                          ),
-                          child: Text(
-                            'Pre-order placed',
-                            style: AppTheme.dmSans(
-                              fontSize: 10,
-                              fontWeight: FontWeight.w700,
-                              color: AppColors.burntOrange,
-                            ),
-                          ),
-                        ),
-                      ],
-                      if (overview.laterReservationsCount > 0) ...[
-                        const SizedBox(height: 6),
-                        Text(
-                          '+${overview.laterReservationsCount} later today',
-                          style: AppTheme.dmSans(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w500,
-                            color: AppColors.mutedGray,
-                          ),
-                        ),
-                      ],
-                    ] else ...[
-                      Text(
-                        'Available now',
-                        style: AppTheme.dmSans(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w600,
-                          color: AppColors.greenText,
-                        ),
-                      ),
-                    ],
-
-                    // Queue Indicator Row if queue exists
-                    if (overview.queueCount > 0) ...[
-                      const SizedBox(height: 12),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 8, vertical: 6),
-                        decoration: BoxDecoration(
-                          color: AppColors.amberBg,
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: Row(
-                          children: [
-                            const Icon(
-                              Icons.person_rounded,
-                              size: 14,
-                              color: AppColors.burntOrange,
-                            ),
-                            const SizedBox(width: 4),
-                            Expanded(
-                              child: Text(
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Icon(
+                                Icons.person_rounded,
+                                size: 14,
+                                color: AppColors.burntOrange,
+                              ),
+                              const SizedBox(width: 4),
+                              Text(
                                 'Queue: ${overview.queueCount} waiting',
                                 style: AppTheme.dmSans(
                                   fontSize: 11,
                                   fontWeight: FontWeight.w700,
                                   color: AppColors.burntOrange,
                                 ),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
-                      ),
+                      ],
                     ],
-                  ],
+                  ),
                 ),
               ),
             ],

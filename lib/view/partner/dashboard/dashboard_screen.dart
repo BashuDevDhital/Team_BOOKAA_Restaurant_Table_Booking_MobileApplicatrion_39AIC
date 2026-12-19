@@ -1,21 +1,157 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../../app_theme.dart';
+import '../../../model/partner/table_overview.dart';
 import '../../../viewmodel/partner/dashboard_view_model.dart';
-import '../../../viewmodel/partner/partner_auth_view_model.dart' hide ViewState;
-import '../../../viewmodel/partner/partner_shell_view_model.dart';
+import '../../../viewmodel/partner/partner_auth_view_model.dart'
+    hide ViewState;
+import 'add_table_sheet.dart';
 import 'table_card.dart';
 
 String formatDate(DateTime dt) {
   const months = [
-    'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-    'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
+    'Jan',
+    'Feb',
+    'Mar',
+    'Apr',
+    'May',
+    'Jun',
+    'Jul',
+    'Aug',
+    'Sep',
+    'Oct',
+    'Nov',
+    'Dec'
   ];
   return '${dt.day} ${months[dt.month - 1]} ${dt.year}';
 }
 
 class DashboardScreen extends StatelessWidget {
   const DashboardScreen({super.key});
+
+  void _openAddTableSheet(BuildContext context) async {
+    final result = await showModalBottomSheet<int>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (context) => const AddTableSheet(),
+    );
+
+    if (result != null && context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Table $result added'),
+          backgroundColor: AppColors.darkCard,
+        ),
+      );
+    }
+  }
+
+  void _confirmRemoveTable(BuildContext context, TableOverview overview) {
+    showDialog(
+      context: context,
+      builder: (dialogContext) {
+        return AlertDialog(
+          backgroundColor: AppColors.white,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20),
+          ),
+          title: Text(
+            'Remove Table ${overview.table.number}?',
+            style: AppTheme.dmSans(
+              fontSize: 18,
+              fontWeight: FontWeight.w700,
+              color: AppColors.textCharcoal,
+            ),
+          ),
+          content: Text(
+            'This table will no longer be available for booking.',
+            style: AppTheme.inter(
+              fontSize: 14,
+              color: AppColors.mutedGray,
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext),
+              child: Text(
+                'Cancel',
+                style: AppTheme.inter(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.mutedGray,
+                ),
+              ),
+            ),
+            TextButton(
+              onPressed: () async {
+                Navigator.pop(dialogContext);
+                final vm = context.read<DashboardViewModel>();
+                final error = await vm.removeTable(overview.table.id);
+
+                if (!context.mounted) return;
+
+                if (error != null) {
+                  showDialog(
+                    context: context,
+                    builder: (errCtx) => AlertDialog(
+                      backgroundColor: AppColors.white,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      title: Text(
+                        'Cannot Remove Table',
+                        style: AppTheme.dmSans(
+                          fontSize: 18,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.textCharcoal,
+                        ),
+                      ),
+                      content: Text(
+                        error,
+                        style: AppTheme.inter(
+                          fontSize: 14,
+                          color: AppColors.mutedGray,
+                        ),
+                      ),
+                      actions: [
+                        TextButton(
+                          onPressed: () => Navigator.pop(errCtx),
+                          child: Text(
+                            'OK',
+                            style: AppTheme.inter(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.burntOrange,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  );
+                } else {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text('Table ${overview.table.number} removed'),
+                      backgroundColor: AppColors.darkCard,
+                    ),
+                  );
+                }
+              },
+              child: Text(
+                'Remove',
+                style: AppTheme.inter(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.errorRed,
+                ),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -26,6 +162,28 @@ class DashboardScreen extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: AppColors.bgCream,
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: () => _openAddTableSheet(context),
+        backgroundColor: AppColors.primaryOrange,
+        foregroundColor: AppColors.textCharcoal,
+        elevation: 4,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20),
+        ),
+        icon: const Icon(
+          Icons.add_rounded,
+          size: 20,
+          color: AppColors.textCharcoal,
+        ),
+        label: Text(
+          'Add table',
+          style: AppTheme.dmSans(
+            fontSize: 14,
+            fontWeight: FontWeight.w700,
+            color: AppColors.textCharcoal,
+          ),
+        ),
+      ),
       body: SafeArea(
         child: RefreshIndicator(
           color: AppColors.primaryOrange,
@@ -39,12 +197,11 @@ class DashboardScreen extends StatelessWidget {
               left: 20,
               right: 20,
               top: 16,
-              bottom: 100,
+              bottom: 110,
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Header: Restaurant Name & Today's Date
                 Text(
                   restaurantName,
                   style: AppTheme.dmSans(
@@ -62,10 +219,7 @@ class DashboardScreen extends StatelessWidget {
                     color: AppColors.mutedGray,
                   ),
                 ),
-
                 const SizedBox(height: 20),
-
-                // Summary Row (3 compact tiles: Free, Reserved, In queue)
                 Row(
                   children: [
                     Expanded(
@@ -96,18 +250,18 @@ class DashboardScreen extends StatelessWidget {
                     ),
                   ],
                 ),
-
                 const SizedBox(height: 28),
-
-                // Main Body: Loading / Error / Empty / Table Cards
-                if (dashVm.state == ViewState.loading && dashVm.tables.isEmpty) ...[
+                if (dashVm.state == ViewState.loading &&
+                    dashVm.tables.isEmpty) ...[
                   const SizedBox(height: 60),
                   const Center(
                     child: CircularProgressIndicator(
-                      valueColor: AlwaysStoppedAnimation<Color>(AppColors.primaryOrange),
+                      valueColor: AlwaysStoppedAnimation<Color>(
+                          AppColors.primaryOrange),
                     ),
                   ),
-                ] else if (dashVm.state == ViewState.error && dashVm.tables.isEmpty) ...[
+                ] else if (dashVm.state == ViewState.error &&
+                    dashVm.tables.isEmpty) ...[
                   const SizedBox(height: 40),
                   Center(
                     child: Column(
@@ -160,42 +314,16 @@ class DashboardScreen extends StatelessWidget {
                         ),
                         const SizedBox(height: 6),
                         Text(
-                          'Add your tables in your Profile',
+                          'Tap Add table to create your first table',
                           style: AppTheme.dmSans(
                             fontSize: 14,
                             color: AppColors.mutedGray,
-                          ),
-                        ),
-                        const SizedBox(height: 20),
-                        ElevatedButton(
-                          onPressed: () {
-                            context.read<PartnerShellViewModel>().selectTab(2);
-                          },
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: AppColors.primaryOrange,
-                            foregroundColor: AppColors.textCharcoal,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(16),
-                            ),
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 24,
-                              vertical: 12,
-                            ),
-                          ),
-                          child: Text(
-                            'Go to Profile',
-                            style: AppTheme.dmSans(
-                              fontSize: 15,
-                              fontWeight: FontWeight.w700,
-                              color: AppColors.textCharcoal,
-                            ),
                           ),
                         ),
                       ],
                     ),
                   ),
                 ] else ...[
-                  // Section Title "Tables (count)"
                   Text(
                     'Tables (${dashVm.tables.length})',
                     style: AppTheme.dmSans(
@@ -204,22 +332,19 @@ class DashboardScreen extends StatelessWidget {
                       color: AppColors.textCharcoal,
                     ),
                   ),
-
                   const SizedBox(height: 14),
-
-                  // 2-Column Layout built with Wrap
-                  LayoutBuilder(
-                    builder: (context, constraints) {
-                      final cardWidth = (constraints.maxWidth - 12) / 2;
-                      return Wrap(
-                        spacing: 12,
-                        runSpacing: 12,
-                        children: dashVm.tables.map((tableOverview) {
-                          return SizedBox(
-                            width: cardWidth,
-                            child: TableCard(overview: tableOverview),
-                          );
-                        }).toList(),
+                  ListView.separated(
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    itemCount: dashVm.tables.length,
+                    separatorBuilder: (context, index) =>
+                        const SizedBox(height: 12),
+                    itemBuilder: (context, index) {
+                      final tableOverview = dashVm.tables[index];
+                      return TableCard(
+                        overview: tableOverview,
+                        onRemovePressed: (overview) =>
+                            _confirmRemoveTable(context, overview),
                       );
                     },
                   ),
