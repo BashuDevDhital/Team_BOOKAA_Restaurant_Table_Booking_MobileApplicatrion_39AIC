@@ -1,74 +1,159 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../../app_theme.dart';
-import '../../../viewmodel/partner/partner_auth_view_model.dart';
+import '../../../viewmodel/partner/orders_view_model.dart';
+import 'pre_order_card.dart';
 
 class OrdersScreen extends StatelessWidget {
   const OrdersScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final account = context.watch<PartnerAuthViewModel>().currentAccount;
-    final restaurantName = account?.name ?? 'Restaurant';
+    final ordersVm = context.watch<OrdersViewModel>();
 
     return Scaffold(
       backgroundColor: AppColors.bgCream,
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(24.0),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const SizedBox(height: 12),
-              Text(
-                'Orders',
-                style: AppTheme.inter(
-                  fontSize: 28,
-                  fontWeight: FontWeight.w800,
-                  color: AppColors.textCharcoal,
+        child: RefreshIndicator(
+          color: AppColors.primaryOrange,
+          backgroundColor: AppColors.white,
+          onRefresh: ordersVm.refresh,
+          child: SingleChildScrollView(
+            physics: const AlwaysScrollableScrollPhysics(
+              parent: BouncingScrollPhysics(),
+            ),
+            padding: const EdgeInsets.only(
+              left: 20,
+              right: 20,
+              top: 16,
+              bottom: 100,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Orders',
+                  style: AppTheme.dmSans(
+                    fontSize: 24,
+                    fontWeight: FontWeight.w800,
+                    color: AppColors.textCharcoal,
+                  ),
                 ),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                restaurantName,
-                style: AppTheme.inter(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.burntOrange,
+                const SizedBox(height: 2),
+                Text(
+                  'Pre-orders for booked tables',
+                  style: AppTheme.dmSans(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w500,
+                    color: AppColors.mutedGray,
+                  ),
                 ),
-              ),
-              const SizedBox(height: 24),
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(20),
-                decoration: BoxDecoration(
-                  color: AppColors.white,
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: AppColors.inputBorder, width: 1),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Incoming Orders for $restaurantName',
-                      style: AppTheme.inter(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.textCharcoal,
+                const SizedBox(height: 24),
+                if (ordersVm.state == ViewState.loading &&
+                    ordersVm.preOrders.isEmpty) ...[
+                  const SizedBox(height: 80),
+                  const Center(
+                    child: CircularProgressIndicator(
+                      valueColor:
+                          AlwaysStoppedAnimation<Color>(AppColors.primaryOrange),
+                    ),
+                  ),
+                ] else if (ordersVm.state == ViewState.error &&
+                    ordersVm.preOrders.isEmpty) ...[
+                  const SizedBox(height: 60),
+                  Center(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          ordersVm.errorMessage ?? 'Failed to load pre-orders.',
+                          style: AppTheme.dmSans(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w500,
+                            color: AppColors.errorRed,
+                          ),
+                          textAlign: TextAlign.center,
+                        ),
+                        const SizedBox(height: 16),
+                        ElevatedButton(
+                          onPressed: ordersVm.retry,
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: AppColors.primaryOrange,
+                            foregroundColor: AppColors.textCharcoal,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(14),
+                            ),
+                          ),
+                          child: Text(
+                            'Retry',
+                            style: AppTheme.dmSans(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.textCharcoal,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ] else if (ordersVm.preOrders.isEmpty) ...[
+                  const SizedBox(height: 60),
+                  Center(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 24.0),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Container(
+                            width: 64,
+                            height: 64,
+                            decoration: const BoxDecoration(
+                              color: AppColors.softCreamCard,
+                              shape: BoxShape.circle,
+                            ),
+                            child: const Icon(
+                              Icons.receipt_long_rounded,
+                              size: 32,
+                              color: AppColors.burntOrange,
+                            ),
+                          ),
+                          const SizedBox(height: 16),
+                          Text(
+                            'No pre-orders yet',
+                            style: AppTheme.dmSans(
+                              fontSize: 18,
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.textCharcoal,
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            'When a customer pre-orders for a booked table, it appears here.',
+                            style: AppTheme.dmSans(
+                              fontSize: 14,
+                              color: AppColors.mutedGray,
+                            ),
+                            textAlign: TextAlign.center,
+                          ),
+                        ],
                       ),
                     ),
-                    const SizedBox(height: 8),
-                    Text(
-                      'Order items and status management will appear here.',
-                      style: AppTheme.inter(
-                        fontSize: 14,
-                        color: AppColors.mutedGray,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
+                  ),
+                ] else ...[
+                  ListView.separated(
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    itemCount: ordersVm.preOrders.length,
+                    separatorBuilder: (context, index) =>
+                        const SizedBox(height: 16),
+                    itemBuilder: (context, index) {
+                      final order = ordersVm.preOrders[index];
+                      return PreOrderCard(order: order);
+                    },
+                  ),
+                ],
+              ],
+            ),
           ),
         ),
       ),
