@@ -15,9 +15,15 @@ import 'viewmodel/partner/profile_view_model.dart';
 import 'viewmodel/partner/partner_shell_view_model.dart';
 import 'view/Authenciation/customer_authentication/auth_screens.dart';
 import 'app_theme.dart';
+import 'package:firebase_core/firebase_core.dart';
+import 'firebase_options.dart';
 
-void main() {
+
+void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await Firebase.initializeApp(
+    options: DefaultFirebaseOptions.currentPlatform,
+  );
   runApp(const BooKaaApp());
 }
 
