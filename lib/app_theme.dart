@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-/// AppColors defines the exact color palette for Boo-KAA.
 abstract class AppColors {
-  // Main palette
   static const Color bgCream = Color(0xFFFFF9F0);
   static const Color primaryOrange = Color(0xFFFF6B0F);
   static const Color burntOrange = Color(0xFFB84A00);
@@ -15,14 +13,14 @@ abstract class AppColors {
   static const Color darkCard = Color(0xFF2A2826);
   static const Color availabilityGreen = Color(0xFF2E9B5A);
 
-  // Status & Partner colors
+
   static const Color green = Color(0xFF2E9B5A);
   static const Color greenText = Color(0xFF1F7A45);
   static const Color errorRed = Color(0xFFD92D20);
   static const Color amberText = Color(0xFFB54708);
   static const Color amberBg = Color(0xFFFEF0C7);
 
-  // Mood chip pastels
+
   static const Color moodPeach = Color(0xFFFFE3D6);
   static const Color moodSage = Color(0xFFE4EFE4);
   static const Color moodTaupe = Color(0xFFECE6DA);
@@ -30,7 +28,7 @@ abstract class AppColors {
   static const Color moodBlush = Color(0xFFF6E6EE);
 }
 
-/// AppTheme builds the ThemeData and provides shared text styles.
+
 class AppTheme {
   AppTheme._();
 
@@ -67,7 +65,7 @@ class AppTheme {
     );
   }
 
-  // Inter typography (for Auth screens)
+
   static TextStyle inter({
     double fontSize = 14,
     FontWeight fontWeight = FontWeight.normal,
@@ -84,7 +82,7 @@ class AppTheme {
     );
   }
 
-  // DM Sans typography (for Home screen)
+
   static TextStyle dmSans({
     double fontSize = 14,
     FontWeight fontWeight = FontWeight.normal,
@@ -102,7 +100,7 @@ class AppTheme {
   }
 }
 
-/// Shared Primary Button: Pill-shaped orange button with CHARCOAL text.
+
 class PrimaryButton extends StatelessWidget {
   final String label;
   final VoidCallback onPressed;
@@ -155,7 +153,7 @@ class PrimaryButton extends StatelessWidget {
   }
 }
 
-/// Shared Secondary Button: Pill-shaped outlined button (cream/white fill, border #EDE6DA).
+
 class SecondaryButton extends StatelessWidget {
   final String label;
   final VoidCallback onPressed;
@@ -197,7 +195,7 @@ class SecondaryButton extends StatelessWidget {
   }
 }
 
-/// Shared App Text Field: Labeled pill-shaped input field with optional error text & suffix icon.
+
 class AppTextField extends StatelessWidget {
   final String label;
   final String hint;
@@ -304,7 +302,7 @@ class AppTextField extends StatelessWidget {
   }
 }
 
-/// Shared Logo Display Widget: Safely loads asset images with fallback.
+
 class AppLogoWidget extends StatelessWidget {
   final double width;
   final double? height;

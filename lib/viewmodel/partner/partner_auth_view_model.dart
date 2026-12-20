@@ -1,4 +1,3 @@
-// ignore_for_file: prefer_initializing_formals
 import 'package:flutter/material.dart';
 import '../../model/partner/restaurant_account.dart';
 import '../../Repository/partner/partner_auth_repository.dart';

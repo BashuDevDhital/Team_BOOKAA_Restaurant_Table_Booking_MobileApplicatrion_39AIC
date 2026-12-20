@@ -5,9 +5,6 @@ import 'explore_screen.dart';
 import '../profile/profile_screen.dart';
 import '../profile/bookings_page.dart';
 
-// =============================================================================
-// RESTAURANT DATA MODEL
-// =============================================================================
 class RestaurantModel {
   final String id;
   final String name;
@@ -30,9 +27,6 @@ class RestaurantModel {
   });
 }
 
-// =============================================================================
-// HOME SCREEN
-// =============================================================================
 class HomeScreen extends StatefulWidget {
   final String userName;
 
