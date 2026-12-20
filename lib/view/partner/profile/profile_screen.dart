@@ -74,7 +74,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ),
           ),
           content: Text(
-            'Are you sure you want to log out of your restaurant account?',
+            'Are you sure you want to log out?',
             style: AppTheme.inter(
               fontSize: 14,
               color: AppColors.mutedGray,
