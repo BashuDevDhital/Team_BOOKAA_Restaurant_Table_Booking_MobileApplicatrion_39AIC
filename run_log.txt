@@ -1,0 +1,49 @@
+Launching lib\main.dart on sdk gphone16k x86 64 in debug mode...
+Running Gradle task 'assembleDebug'...                          
+WARNING: A restricted method in java.lang.System has been called
+WARNING: java.lang.System::load has been called by net.rubygrapefruit.platform.internal.NativeLibraryLoader in an unnamed module (file:/C:/Users/acer/.gradle/wrapper/dists/gradle-9.3.1-all/9ot9r568e8zfvvd4mn8rbu1j0/gradle-9.3.1/lib/native-platform-0.22-milestone-29.jar)
+WARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module
+WARNING: Restricted methods will be blocked in a future release unless native access is enabled
+
+Running Gradle task 'assembleDebug'...                             20.6s
+√ Built build\app\outputs\flutter-apk\app-debug.apk
+Installing build\app\outputs\flutter-apk\app-debug.apk...           7.2s
+I/FlutterActivityAndFragmentDelegate(13545): If you are attempting to set --enable-dart-profiling via Intent extras to launch a Flutter component outside of using the Flutter CLI, note that support for setting engine flags on Android via Intent will soon be dropped; see https://github.com/flutter/flutter/issues/180686 for more information on this breaking change. To migrate, set --enable-dart-profiling or any other flags specified via Intent extras on the command line instead or see https://github.com/flutter/flutter/blob/main/docs/engine/Flutter-Android-Engine-Flags.md for alternative methods.
+D/FlutterJNI(13545): Beginning load of flutter...
+D/FlutterJNI(13545): flutter (null) was loaded normally!
+I/flutter (13545): [IMPORTANT:flutter/shell/platform/android/android_context_gl_impeller.cc(104)] Using the Impeller rendering backend (OpenGLES).
+D/FlutterRenderer(13545): Width is zero. 0,0
+Syncing files to device sdk gphone16k x86 64...                    393ms
+
+Flutter run key commands.
+r Hot reload. 
+R Hot restart.
+h List all available interactive commands.
+d Detach (terminate "flutter run" but leave application running).
+c Clear the screen
+q Quit (terminate the application on the device).
+
+A Dart VM Service on sdk gphone16k x86 64 is available at: http://127.0.0.1:52746/zTonpaXi__8=/
+The Flutter DevTools debugger and profiler on sdk gphone16k x86 64 is available at: http://127.0.0.1:52746/zTonpaXi__8=/devtools/?uri=ws://127.0.0.1:52746/zTonpaXi__8=/ws
+D/ProfileInstaller(13545): Installing profile for com.bookaa.boo_kaa
+I/Choreographer(13545): Skipped 458 frames!  The application may be doing too much work on its main thread.
+D/WindowOnBackDispatcher(13545): setTopOnBackInvokedCallback (unwrapped): android.app.Activity$$ExternalSyntheticLambda0@cb2e620
+D/WindowOnBackDispatcher(13545): setOnBackInvokedCallbackInfo: android.app.Activity$$ExternalSyntheticLambda0@cb2e620
+I/.bookaa.boo_kaa(13545): Compiler allocated 4529KB to compile void android.view.ViewRootImpl.performTraversals(long)
+I/WindowExtensionsImpl(13545): Initializing Window Extensions, vendor API level=10, activity embedding enabled=true
+W/UiContextUtils(13545): Requested context is a non-UI Context. Creating a UI-Context with display: 0. Context: Context=android.app.Application@1120d83, of which baseContext=android.app.ContextImpl@d7d6fbd
+D/VRI[MainActivity](13545): WindowInsets changed: 1080x2400 statusBars:[0,132,0,0] navigationBars:[0,0,0,63] mandatorySystemGestures:[0,164,0,84] 
+D/FlutterRenderer(13545): Width is zero. 0,0
+I/Surface (13545): Creating surface for consumer unnamed-13545-0 with slotExpansion=1 for 64 slots
+I/Surface (13545): Creating surface for consumer VRI[MainActivity]#0(BLAST Consumer)0 with slotExpansion=1 for 64 slots
+D/FlutterJNI(13545): Sending viewport metrics to the engine.
+I/Surface (13545): Creating surface for consumer unnamed-13545-1 with slotExpansion=1 for 64 slots
+I/Surface (13545): Creating surface for consumer f86065f SurfaceView[com.bookaa.boo_kaa/com.bookaa.boo_kaa.MainActivity]#1(BLAST Consumer)1 with slotExpansion=1 for 64 slots
+I/Choreographer(13545): Skipped 325 frames!  The application may be doing too much work on its main thread.
+D/WindowLayoutComponentImpl(13545): Register WindowLayoutInfoListener on Context=com.bookaa.boo_kaa.MainActivity@7c7d975, of which baseContext=android.app.ContextImpl@df46257
+I/Choreographer(13545): Skipped 31 frames!  The application may be doing too much work on its main thread.
+D/FlutterJNI(13545): Sending viewport metrics to the engine.
+I/.bookaa.boo_kaa(13545): Background concurrent mark compact GC freed 1989KB AllocSpace bytes, 3(96KB) LOS objects, 49% free, 2826KB/5653KB, paused 3.600ms,7.761ms total 32.627ms
+D/InsetsController(13545): hide(ime())
+I/ImeTracker(13545): com.bookaa.boo_kaa:f6b91707: onCancelled at PHASE_CLIENT_ALREADY_HIDDEN
+Lost connection to device.
