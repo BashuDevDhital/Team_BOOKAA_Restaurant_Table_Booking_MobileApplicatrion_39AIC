@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import '../../../app_theme.dart';
 import '../../widgets/partner_widgets.dart';
 import '../../../model/partner/partner_models.dart';
@@ -299,7 +300,7 @@ class _PartnerRegisterScreenState extends State<PartnerRegisterScreen> {
     super.dispose();
   }
 
-  void _handleRegister() {
+  void _handleRegister() async {
     setState(() {
       _nameError = null;
       _emailError = null;
@@ -348,25 +349,85 @@ class _PartnerRegisterScreenState extends State<PartnerRegisterScreen> {
         _isLoading = true;
       });
 
-      Future.delayed(const Duration(milliseconds: 600), () {
+      PartnerSession.instance.resetSession();
+
+      PartnerSession.instance.currentAccount = PartnerAccount(
+        fullName: name,
+        email: email,
+        phone: phone,
+      );
+
+      // Pre-fill application details so Step 1 shows name, email, and phone correctly!
+      final app = PartnerSession.instance.currentApplication;
+      app.contactPerson = name;
+      app.businessEmail = email;
+      app.contactNumber = phone;
+
+      try {
+        await FirebaseAuth.instance.verifyPhoneNumber(
+          phoneNumber: '+977$phone',
+          verificationCompleted: (PhoneAuthCredential credential) async {
+            try {
+              await FirebaseAuth.instance.signInWithCredential(credential);
+              if (!mounted) return;
+              setState(() {
+                _isLoading = false;
+              });
+              Navigator.pushReplacement(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => const BusinessDetailsScreen(),
+                ),
+              );
+            } catch (_) {}
+          },
+          verificationFailed: (FirebaseAuthException e) {
+            debugPrint("Phone verification failed: ${e.message}");
+            if (!mounted) return;
+            setState(() {
+              _isLoading = false;
+            });
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(
+                  e.message ?? 'Phone verification failed. Please check phone number.',
+                ),
+                backgroundColor: AppColors.burntOrange,
+              ),
+            );
+          },
+          codeSent: (String verificationId, int? resendToken) {
+            debugPrint("Verification code sent to $phone");
+            if (!mounted) return;
+            setState(() {
+              _isLoading = false;
+            });
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => OtpVerificationScreen(
+                  phone: phone,
+                  verificationId: verificationId,
+                  resendToken: resendToken,
+                ),
+              ),
+            );
+          },
+          codeAutoRetrievalTimeout: (String verificationId) {},
+        );
+      } catch (e) {
+        debugPrint("Phone auth error: $e");
         if (!mounted) return;
         setState(() {
           _isLoading = false;
         });
-
-        PartnerSession.instance.currentAccount = PartnerAccount(
-          fullName: name,
-          email: email,
-          phone: phone,
-        );
-
-        Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder: (context) => OtpVerificationScreen(phone: phone),
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Failed to initiate phone verification: $e'),
+            backgroundColor: AppColors.burntOrange,
           ),
         );
-      });
+      }
     }
   }
 
@@ -575,10 +636,14 @@ class _PartnerRegisterScreenState extends State<PartnerRegisterScreen> {
 
 class OtpVerificationScreen extends StatefulWidget {
   final String phone;
+  final String verificationId;
+  final int? resendToken;
 
   const OtpVerificationScreen({
     super.key,
     required this.phone,
+    required this.verificationId,
+    this.resendToken,
   });
 
   @override
@@ -594,9 +659,14 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
   Timer? _timer;
   bool _isLoading = false;
 
+  late String _currentVerificationId;
+  int? _resendToken;
+
   @override
   void initState() {
     super.initState();
+    _currentVerificationId = widget.verificationId;
+    _resendToken = widget.resendToken;
     _startCountdown();
   }
 
@@ -630,7 +700,59 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
     super.dispose();
   }
 
-  void _handleVerify() {
+  Future<void> _resendCode() async {
+    _startCountdown();
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('Resending SMS code...'),
+        backgroundColor: AppColors.darkCard,
+      ),
+    );
+
+    try {
+      await FirebaseAuth.instance.verifyPhoneNumber(
+        phoneNumber: '+977${widget.phone}',
+        forceResendingToken: _resendToken,
+        verificationCompleted: (PhoneAuthCredential credential) async {},
+        verificationFailed: (FirebaseAuthException e) {
+          if (!mounted) return;
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(e.message ?? 'Failed to resend SMS code.'),
+              backgroundColor: AppColors.burntOrange,
+            ),
+          );
+        },
+        codeSent: (String verificationId, int? resendToken) {
+          if (!mounted) return;
+          setState(() {
+            _currentVerificationId = verificationId;
+            _resendToken = resendToken;
+          });
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('A new OTP verification code was sent to your phone.'),
+              backgroundColor: AppColors.darkCard,
+            ),
+          );
+        },
+        codeAutoRetrievalTimeout: (String verificationId) {
+          _currentVerificationId = verificationId;
+        },
+      );
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Failed to resend code: $e'),
+          backgroundColor: AppColors.burntOrange,
+        ),
+      );
+    }
+  }
+
+  Future<void> _handleVerify() async {
     final otp = _otpControllers.map((c) => c.text).join();
     if (otp.length < 6) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -646,7 +768,14 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
       _isLoading = true;
     });
 
-    Future.delayed(const Duration(milliseconds: 600), () {
+    try {
+      final credential = PhoneAuthProvider.credential(
+        verificationId: _currentVerificationId,
+        smsCode: otp,
+      );
+
+      await FirebaseAuth.instance.signInWithCredential(credential);
+
       if (!mounted) return;
       setState(() {
         _isLoading = false;
@@ -658,7 +787,40 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
           builder: (context) => const BusinessDetailsScreen(),
         ),
       );
-    });
+    } on FirebaseAuthException catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _isLoading = false;
+      });
+
+      String message = 'Verification failed. Please try again.';
+      if (e.code == 'invalid-verification-code') {
+        message = 'Invalid verification code. Please check and try again.';
+      } else if (e.code == 'session-expired') {
+        message = 'Verification code has expired. Please tap resend.';
+      } else if (e.message != null && e.message!.isNotEmpty) {
+        message = e.message!;
+      }
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(message),
+          backgroundColor: AppColors.burntOrange,
+        ),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _isLoading = false;
+      });
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('An error occurred during verification: $e'),
+          backgroundColor: AppColors.burntOrange,
+        ),
+      );
+    }
   }
 
   @override
@@ -792,7 +954,7 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
                               ),
                             )
                           : GestureDetector(
-                              onTap: _startCountdown,
+                              onTap: _resendCode,
                               child: Text(
                                 'Resend code',
                                 style: AppTheme.inter(

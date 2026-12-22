@@ -1,11 +1,15 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import '../../Authenciation/customer_authentication/auth_screens.dart';
-import '../../../app_theme.dart';
+import 'package:provider/provider.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:boo_kaa/view/Authenciation/customer_authentication/auth_screens.dart';
+import 'package:boo_kaa/app_theme.dart';
+import 'package:boo_kaa/model/user_model.dart';
+import 'package:boo_kaa/viewmodel/user_view_model.dart';
 import 'avatar_picker_sheet.dart';
 import 'bookings_page.dart';
-import '../widgets/profile_widgets.dart';
+import 'package:boo_kaa/view/customer/widgets/profile_widgets.dart';
 import 'reviews_page.dart';
 import 'saved_page.dart';
 
@@ -17,8 +21,6 @@ class ProfileScreen extends StatefulWidget {
 }
 
 class _ProfileScreenState extends State<ProfileScreen> {
-  String _userName = 'Aayush Shrestha';
-  String _userEmail = 'aayush.shrestha@example.com';
   final String _memberSince = 'Member since 2026';
   File? _profilePhotoFile;
 
@@ -42,6 +44,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
   void initState() {
     super.initState();
     _initData();
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      final vm = Provider.of<UserViewModel>(context, listen: false);
+      if (vm.users == null) {
+        final uid = vm.userId ?? FirebaseAuth.instance.currentUser?.uid;
+        if (uid != null && uid.isNotEmpty) {
+          await vm.getUserById(uid);
+        }
+      }
+    });
   }
 
   void _initData() {
@@ -330,18 +341,32 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   void _openEditProfileModal() {
+    final vm = Provider.of<UserViewModel>(context, listen: false);
+    final user = vm.users;
+    final authUser = FirebaseAuth.instance.currentUser;
+    final authName = authUser?.displayName ?? (authUser?.email != null ? authUser!.email!.split('@').first : '');
+    final authEmail = authUser?.email ?? '';
+    final currentName = (user?.name != null && user!.name.isNotEmpty) ? user.name : (authName.isNotEmpty ? authName : 'User');
+    final currentEmail = (user?.email != null && user!.email.isNotEmpty) ? user.email : (authEmail.isNotEmpty ? authEmail : 'user@example.com');
+
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
       builder: (ctx) => EditProfileBottomSheet(
-        initialName: _userName,
-        initialEmail: _userEmail,
-        onSave: (newName, newEmail) {
-          setState(() {
-            _userName = newName;
-            _userEmail = newEmail;
-          });
+        initialName: currentName,
+        initialEmail: currentEmail,
+        onSave: (newName, newEmail) async {
+          final userId = vm.userId ?? FirebaseAuth.instance.currentUser?.uid;
+          if (userId != null && userId.isNotEmpty) {
+            final updatedModel = UserModel(
+              id: userId,
+              name: newName,
+              contact: user?.contact ?? '',
+              email: newEmail,
+            );
+            await vm.updateUser(userId, updatedModel);
+          }
           _showSnackBar('Profile updated');
         },
       ),
@@ -475,8 +500,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ),
           ),
           ElevatedButton(
-            onPressed: () {
+            onPressed: () async {
               Navigator.pop(ctx);
+              final vm = Provider.of<UserViewModel>(context, listen: false);
+              await vm.signOut();
+              if (!mounted) return;
               Navigator.pushAndRemoveUntil(
                 context,
                 MaterialPageRoute(builder: (context) => const WelcomeScreen()),
@@ -501,6 +529,19 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final vm = context.watch<UserViewModel>();
+    final user = vm.users;
+    final authUser = FirebaseAuth.instance.currentUser;
+    final authName = authUser?.displayName ?? (authUser?.email != null ? authUser!.email!.split('@').first : '');
+    final authEmail = authUser?.email ?? '';
+
+    final displayName = (user?.name != null && user!.name.isNotEmpty)
+        ? user.name
+        : (authName.isNotEmpty ? authName : 'User');
+    final displayEmail = (user?.email != null && user!.email.isNotEmpty)
+        ? user.email
+        : (authEmail.isNotEmpty ? authEmail : 'user@example.com');
+
     final budgetText = 'Rs. ${_budgetRange.start.round()} - ${_budgetRange.end.round()}';
     final cuisineText = _favoriteCuisines.isEmpty ? 'None selected' : _favoriteCuisines.join(', ');
 
@@ -551,8 +592,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 const SizedBox(height: 20),
 
                 ProfileHeaderCard(
-                  name: _userName,
-                  email: _userEmail,
+                  name: displayName,
+                  email: displayEmail,
                   memberSince: _memberSince,
                   photoFile: _profilePhotoFile,
                   onEditPressed: _openEditProfileModal,

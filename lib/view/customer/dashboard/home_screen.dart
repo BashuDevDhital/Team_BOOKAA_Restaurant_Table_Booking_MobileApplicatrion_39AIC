@@ -1,13 +1,15 @@
 import 'package:flutter/material.dart';
-import '../../../app_theme.dart';
+import 'package:provider/provider.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:boo_kaa/app_theme.dart';
+import 'package:boo_kaa/viewmodel/user_view_model.dart';
 import 'ai_recommendation_screen.dart';
 import 'explore_screen.dart';
-import '../profile/profile_screen.dart';
-import '../profile/bookings_page.dart';
+import 'package:boo_kaa/view/customer/profile/profile_screen.dart';
+import 'package:boo_kaa/view/customer/profile/bookings_page.dart';
 
-// =============================================================================
-// RESTAURANT DATA MODEL
-// =============================================================================
+
 class RestaurantModel {
   final String id;
   final String name;
@@ -30,15 +32,12 @@ class RestaurantModel {
   });
 }
 
-// =============================================================================
-// HOME SCREEN
-// =============================================================================
 class HomeScreen extends StatefulWidget {
   final String userName;
 
   const HomeScreen({
     super.key,
-    this.userName = 'Aayush',
+    this.userName = '',
   });
 
   @override
@@ -185,40 +184,85 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Widget _buildHomeBody() {
-    return SingleChildScrollView(
-      physics: const BouncingScrollPhysics(),
-      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          _HeaderRow(userName: widget.userName),
-          const SizedBox(height: 20),
-          _GreetingSection(userName: widget.userName),
-          const SizedBox(height: 20),
-          const _SearchBarWidget(),
-          const SizedBox(height: 20),
-          const _AiBannerCard(),
-          const SizedBox(height: 28),
-          _MoodSection(
-            selectedIndex: _selectedMoodIndex,
-            onSelect: (index) {
-              setState(() {
-                _selectedMoodIndex = index;
-              });
-            },
+    final vm = context.watch<UserViewModel>();
+    final authUser = FirebaseAuth.instance.currentUser;
+    final authName = authUser?.displayName ?? (authUser?.email != null ? authUser!.email!.split('@').first : '');
+
+    final activeUserName = (vm.users?.name != null && vm.users!.name.isNotEmpty)
+        ? vm.users!.name
+        : (authName.isNotEmpty
+            ? authName
+            : (widget.userName.isNotEmpty && widget.userName != 'Aayush' && widget.userName != 'User'
+                ? widget.userName
+                : 'Guest'));
+
+    return StreamBuilder<QuerySnapshot>(
+      stream: FirebaseFirestore.instance.collection('restaurants').snapshots(),
+      builder: (context, snapshot) {
+        List<RestaurantModel> displayRestaurants = List.from(_restaurants);
+
+        if (snapshot.hasData && snapshot.data!.docs.isNotEmpty) {
+          final firestoreRestaurants = snapshot.data!.docs.map((doc) {
+            final data = doc.data() as Map<String, dynamic>;
+            return RestaurantModel(
+              id: data['id'] ?? doc.id,
+              name: data['name'] ?? 'Restaurant',
+              cuisineAndDistance: '${data['cuisine'] ?? 'Dining'} • ${data['location'] ?? 'Kathmandu'} • 1.5 km',
+              rating: (data['rating'] as num?)?.toDouble() ?? 4.8,
+              reviewCount: (data['reviewCount'] as num?)?.toInt() ?? 10,
+              imagePath: data['imagePath'] ?? 'assets/images/restaurant_1.jpg',
+              availabilityText: '${data['availableTables'] ?? 5} tables left',
+              isFavorite: false,
+            );
+          }).toList();
+
+          displayRestaurants = [...firestoreRestaurants, ..._restaurants];
+        }
+
+        final selectedMoodLabel = _MoodSection._moods[_selectedMoodIndex]['label'].toString().replaceAll('\n', ' ');
+        final filteredRestaurants = displayRestaurants.where((r) {
+          if (_selectedMoodIndex == 0) return true;
+          return r.cuisineAndDistance.toLowerCase().contains(selectedMoodLabel.toLowerCase());
+        }).toList();
+
+        final activeRestaurants = filteredRestaurants.isNotEmpty ? filteredRestaurants : displayRestaurants;
+
+        return SingleChildScrollView(
+          physics: const BouncingScrollPhysics(),
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _HeaderRow(userName: activeUserName),
+              const SizedBox(height: 20),
+              _GreetingSection(userName: activeUserName),
+              const SizedBox(height: 20),
+              const _SearchBarWidget(),
+              const SizedBox(height: 20),
+              _AiBannerCard(userName: activeUserName),
+              const SizedBox(height: 28),
+              _MoodSection(
+                selectedIndex: _selectedMoodIndex,
+                onSelect: (index) {
+                  setState(() {
+                    _selectedMoodIndex = index;
+                  });
+                },
+              ),
+              const SizedBox(height: 28),
+              _AvailableNearYouSection(
+                restaurants: activeRestaurants,
+                onFavoriteToggle: (index) {
+                  setState(() {
+                    activeRestaurants[index].isFavorite = !activeRestaurants[index].isFavorite;
+                  });
+                },
+              ),
+              const SizedBox(height: 24),
+            ],
           ),
-          const SizedBox(height: 28),
-          _AvailableNearYouSection(
-            restaurants: _restaurants,
-            onFavoriteToggle: (index) {
-              setState(() {
-                _restaurants[index].isFavorite = !_restaurants[index].isFavorite;
-              });
-            },
-          ),
-          const SizedBox(height: 24),
-        ],
-      ),
+        );
+      },
     );
   }
 }
@@ -443,7 +487,9 @@ class _SearchBarWidget extends StatelessWidget {
 }
 
 class _AiBannerCard extends StatelessWidget {
-  const _AiBannerCard();
+  final String userName;
+
+  const _AiBannerCard({this.userName = 'Guest'});
 
   @override
   Widget build(BuildContext context) {
@@ -452,7 +498,7 @@ class _AiBannerCard extends StatelessWidget {
         Navigator.push(
           context,
           MaterialPageRoute(
-            builder: (context) => const AiRecommendationScreen(),
+            builder: (context) => AiRecommendationScreen(userName: userName),
           ),
         );
       },

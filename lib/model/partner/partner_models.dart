@@ -412,5 +412,17 @@ class PartnerSession {
     currentAccount = null;
     currentApplication = RestaurantApplication();
     closures.clear();
+    summary = const DashboardSummary(
+      todayBookings: 0,
+      upcomingBookings: 0,
+      activeReservations: 0,
+      tablesAvailable: 12,
+      tablesTotal: 12,
+      tablesOccupied: 0,
+      tablesReserved: 0,
+      newOrders: 0,
+      revenueToday: 0,
+    );
+    recentActivities.clear();
   }
 }

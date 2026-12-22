@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../profile/book_table_screen.dart';
+import 'package:boo_kaa/view/customer/profile/book_table_screen.dart';
 import 'dart:async';
 
 const String currency = '\$';

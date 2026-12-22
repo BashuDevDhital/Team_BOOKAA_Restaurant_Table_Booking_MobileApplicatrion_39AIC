@@ -6,7 +6,29 @@ import '../repository/user_repo.dart';
 class UserViewModel extends ChangeNotifier {
   final UserRepo _userRepo;
 
-  UserViewModel({required UserRepo userRepo}) : _userRepo = userRepo;
+  UserViewModel({required UserRepo userRepo}) : _userRepo = userRepo {
+    _initCurrentUser();
+  }
+
+  Future<void> _initCurrentUser() async {
+    final currentUser = FirebaseAuth.instance.currentUser;
+    if (currentUser != null) {
+      _userId = currentUser.uid;
+      try {
+        final model = await _userRepo.getUserById(currentUser.uid);
+        _users = model;
+        notifyListeners();
+      } catch (_) {
+        _users = UserModel(
+          id: currentUser.uid,
+          name: currentUser.displayName ?? currentUser.email?.split('@').first ?? 'User',
+          contact: '',
+          email: currentUser.email ?? '',
+        );
+        notifyListeners();
+      }
+    }
+  }
 
   bool _loading = false;
   bool get loading => _loading;
@@ -99,7 +121,15 @@ class UserViewModel extends ChangeNotifier {
       try {
         final model = await _userRepo.getUserById(uid);
         _users = model;
-      } catch (_) {}
+      } catch (_) {
+        final authUser = FirebaseAuth.instance.currentUser;
+        _users = UserModel(
+          id: uid,
+          name: authUser?.displayName ?? authUser?.email?.split('@').first ?? 'User',
+          contact: '',
+          email: authUser?.email ?? email,
+        );
+      }
       return true;
     } catch (e) {
       setError(_cleanErrorMessage(e));

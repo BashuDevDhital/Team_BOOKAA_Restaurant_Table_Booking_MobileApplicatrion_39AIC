@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-/// Colors used only by this screen.
+
 class _C {
   static const cream = Color(0xFFFFFAF3);
   static const ink = Color(0xFF1B1B1F);
@@ -12,15 +12,15 @@ class _C {
   static const noteBg = Color(0xFFFFF1E0);
 }
 
-/// "Booking details" screen: one booking with its date, time, guests and ID.
+
 class BookingDetailsScreen extends StatelessWidget {
   final String restaurant;
   final String address;
   final DateTime date;
-  final String time; // e.g. '7:00 PM'
+  final String time;
   final int guests;
-  final String bookingId; // e.g. 'BK-1024'
-  final String status; // e.g. 'Confirmed'
+  final String bookingId;
+  final String status;
 
   const BookingDetailsScreen({
     super.key,

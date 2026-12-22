@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:google_generative_ai/google_generative_ai.dart';
-import '../../../app_theme.dart';
+import 'package:provider/provider.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:boo_kaa/app_theme.dart';
+import 'package:boo_kaa/viewmodel/user_view_model.dart';
 
 enum SenderType { ai, user }
 
@@ -47,7 +51,7 @@ class AiRecommendationScreen extends StatefulWidget {
 
   const AiRecommendationScreen({
     super.key,
-    this.userName = 'Aayush',
+    this.userName = '',
   });
 
   @override
@@ -128,16 +132,44 @@ class _AiRecommendationScreenState extends State<AiRecommendationScreen> {
     'Fine Dining & Celebrations',
   ];
 
+  String get _activeUserName {
+    try {
+      final vm = Provider.of<UserViewModel>(context, listen: false);
+      if (vm.users?.name != null && vm.users!.name.isNotEmpty) {
+        return vm.users!.name;
+      }
+    } catch (_) {}
+    final authUser = FirebaseAuth.instance.currentUser;
+    if (authUser?.displayName != null && authUser!.displayName!.isNotEmpty) {
+      return authUser.displayName!;
+    }
+    if (authUser?.email != null) {
+      return authUser!.email!.split('@').first;
+    }
+    return (widget.userName.isNotEmpty && widget.userName != 'Aayush' && widget.userName != 'User') ? widget.userName : 'Guest';
+  }
+
   @override
   void initState() {
     super.initState();
     _messages = [
       AiChatMessage(
         id: '1',
-        text: 'Namaste, ${widget.userName}! I am your Boo-KAA AI assistant. How may I help you discover a table or recommend a restaurant today?',
+        text: 'Namaste, $_activeUserName! I am your Boo-KAA AI assistant. How may I help you discover a table or recommend a restaurant today?',
         sender: SenderType.ai,
       ),
     ];
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        setState(() {
+          _messages[0] = AiChatMessage(
+            id: '1',
+            text: 'Namaste, $_activeUserName! I am your Boo-KAA AI assistant. How may I help you discover a table or recommend a restaurant today?',
+            sender: SenderType.ai,
+          );
+        });
+      }
+    });
     _initializeGemini();
   }
 
@@ -150,6 +182,12 @@ class _AiRecommendationScreenState extends State<AiRecommendationScreen> {
       final model = GenerativeModel(
         model: 'gemini-1.5-flash',
         apiKey: _geminiApiKey,
+        systemInstruction: Content.text(
+          'You are Boo-KAA AI, an expert, polite, and helpful local dining concierge and table booking assistant in Kathmandu, Nepal. '
+          'Your goal is to help users discover restaurants, check pricing, and find the perfect spot based on their mood, budget, and location. '
+          'Always greet users warmly (e.g. Namaste). Never invent restaurants, prices, or locations not present in the provided database. '
+          'When recommending a restaurant, state its exact name clearly.'
+        ),
       );
       _chatSession = model.startChat();
       _isInitialized = true;
@@ -177,37 +215,79 @@ class _AiRecommendationScreenState extends State<AiRecommendationScreen> {
     String aiResponseText = '';
     RestaurantRecommendation? matchedRec;
 
+    String customerContext = '';
     try {
-      if (_isInitialized && _chatSession != null) {
-        final prompt = 'User ${widget.userName} asks: "$text". '
-            'You are Boo-KAA AI restaurant assistant in Kathmandu. Respond naturally and helpfully. '
-            'Available restaurants: '
-            '${_restaurantDatabase.map((r) => "${r['name']} (${r['cuisine']}, ${r['location']}, ${r['price']}, Rating: ${r['rating']})").join('; ')}. '
-            'If recommending a restaurant, mention its exact name.';
-            
-        final response = await _chatSession!.sendMessage(Content.text(prompt));
-        aiResponseText = response.text ?? '';
+      final vm = Provider.of<UserViewModel>(context, listen: false);
+      if (vm.users != null) {
+        customerContext = 'Customer Profile Name: ${vm.users!.name}, Email: ${vm.users!.email}. ';
       }
-    } catch (_) {
-      aiResponseText = '';
+    } catch (_) {}
+
+    // Fetch live restaurants from Firestore + default mock database
+    List<Map<String, dynamic>> allRestaurants = List.from(_restaurantDatabase);
+    try {
+      final snapshot = await FirebaseFirestore.instance.collection('restaurants').get();
+      for (var doc in snapshot.docs) {
+        final data = doc.data();
+        allRestaurants.add({
+          'id': data['id'] ?? doc.id,
+          'name': data['name'] ?? 'Restaurant',
+          'cuisine': data['cuisine'] ?? 'Dining',
+          'location': data['location'] ?? 'Kathmandu',
+          'distance': '1.5 km',
+          'rating': (data['rating'] as num?)?.toDouble() ?? 4.8,
+          'reviewCount': (data['reviewCount'] as num?)?.toInt() ?? 10,
+          'imagePath': data['imagePath'] ?? 'assets/images/restaurant_1.jpg',
+          'price': data['price'] ?? 'Approx. Rs. 1,000/person',
+          'numericPrice': (data['numericPrice'] as num?)?.toInt() ?? 1000,
+          'tags': List<String>.from(data['tags'] ?? ['Top Rated']),
+        });
+      }
+    } catch (_) {}
+
+    final extractedBudget = _extractBudget(text);
+    List<Map<String, dynamic>> filteredRestaurants = allRestaurants;
+    
+    if (extractedBudget != null) {
+      filteredRestaurants = allRestaurants.where((r) => (r['numericPrice'] as int) <= extractedBudget).toList();
+      if (filteredRestaurants.isEmpty) {
+        aiResponseText = 'I checked our live database, but currently we do not have any restaurants under NPR $extractedBudget. Our most budget-friendly option starts at NPR 750 (Bao Basera).';
+      }
     }
 
     if (aiResponseText.isEmpty) {
-      aiResponseText = _generateIntelligentFallbackResponse(text);
+      try {
+        if (_isInitialized && _chatSession != null) {
+          final prompt = '$customerContext User $_activeUserName asks: "$text". '
+              'Strictly respect any budget limits mentioned by the user. '
+              'Here is the matching database of available restaurants: '
+              '${filteredRestaurants.map((r) => "${r['name']} | Cuisine: ${r['cuisine']} | Location: ${r['location']} | Price: ${r['price']} | Rating: ${r['rating']}★ | Tags: ${(r['tags'] as List).join(', ')}").join('\n')}. '
+              'Provide a personalized, engaging recommendation or answer based on this data. Mention the exact restaurant name if recommending one.';
+              
+          final response = await _chatSession!.sendMessage(Content.text(prompt));
+          aiResponseText = response.text ?? '';
+        }
+      } catch (_) {
+        aiResponseText = '';
+      }
     }
 
-    for (var r in _restaurantDatabase) {
+    if (aiResponseText.isEmpty) {
+      aiResponseText = _generateIntelligentFallbackResponse(text, extractedBudget);
+    }
+
+    for (var r in filteredRestaurants) {
       final rName = r['name'].toString();
       if (aiResponseText.toLowerCase().contains(rName.toLowerCase()) ||
-          _matchesIntent(text, r)) {
+          _matchesIntent(text, r, extractedBudget)) {
         matchedRec = RestaurantRecommendation(
-          id: r['id'],
+          id: r['id'].toString(),
           name: rName,
           cuisineAndDistance: '${r['cuisine']} • ${r['location']} • ${r['distance']}',
-          rating: r['rating'],
-          reviewCount: r['reviewCount'],
-          imagePath: r['imagePath'],
-          priceEstimate: r['price'],
+          rating: (r['rating'] as num).toDouble(),
+          reviewCount: (r['reviewCount'] as num).toInt(),
+          imagePath: r['imagePath'].toString(),
+          priceEstimate: r['price'].toString(),
           matchReason: 'Matched based on your query: "$text"',
           tags: List<String>.from(r['tags']),
         );
@@ -229,8 +309,28 @@ class _AiRecommendationScreenState extends State<AiRecommendationScreen> {
     _scrollToBottom();
   }
 
-  bool _matchesIntent(String query, Map<String, dynamic> restaurant) {
+  int? _extractBudget(String query) {
+    final regExp = RegExp(r'(?:rs\.?|npr|rs)\s*(\d[\d,]*)', caseSensitive: false);
+    final match = regExp.firstMatch(query);
+    if (match != null) {
+      final numStr = match.group(1)?.replaceAll(',', '');
+      if (numStr != null) {
+        return int.tryParse(numStr);
+      }
+    }
+    final numbers = RegExp(r'\b\d{3,5}\b').allMatches(query);
+    for (var n in numbers) {
+      final val = int.tryParse(n.group(0) ?? '');
+      if (val != null) return val;
+    }
+    return null;
+  }
+
+  bool _matchesIntent(String query, Map<String, dynamic> restaurant, int? budget) {
     final q = query.toLowerCase();
+    if (budget != null) {
+      return (restaurant['numericPrice'] as int) <= budget;
+    }
     if (q.contains('1,000') || q.contains('1000') || q.contains('budget') || q.contains('cheap')) {
       return (restaurant['numericPrice'] as int) <= 1000;
     }
@@ -246,11 +346,15 @@ class _AiRecommendationScreenState extends State<AiRecommendationScreen> {
     return false;
   }
 
-  String _generateIntelligentFallbackResponse(String query) {
+  String _generateIntelligentFallbackResponse(String query, int? budget) {
     final q = query.toLowerCase();
     
     if (q.contains('hello') || q.contains('hi') || q.contains('namaste') || q.contains('hey')) {
-      return 'Hello, ${widget.userName}! How may I help you find a great place to eat today? You can ask me for budget spots, date night restaurants, or group meetups.';
+      return 'Hello, $_activeUserName! How may I help you find a great place to eat today? You can ask me for budget spots, date night restaurants, or group meetups.';
+    }
+
+    if (budget != null) {
+      return 'Here are the best dining options in Kathmandu within your strict budget of NPR $budget/person:';
     }
     
     if (q.contains('1000') || q.contains('1,000') || q.contains('budget') || q.contains('cheap')) {
@@ -401,7 +505,7 @@ class _AiRecommendationScreenState extends State<AiRecommendationScreen> {
                 style: AppTheme.dmSans(fontSize: 15, fontWeight: FontWeight.w700, color: AppColors.textCharcoal),
               ),
               Text(
-                'Personalized for ${widget.userName}',
+                'Personalized for $_activeUserName',
                 style: AppTheme.dmSans(fontSize: 11, fontWeight: FontWeight.w400, color: AppColors.mutedGray),
               ),
             ],

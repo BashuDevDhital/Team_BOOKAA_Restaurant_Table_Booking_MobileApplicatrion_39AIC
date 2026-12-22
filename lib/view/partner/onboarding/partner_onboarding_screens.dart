@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import '../../../app_theme.dart';
 import '../widgets/partner_widgets.dart';
 import '../../../model/partner/partner_models.dart';
@@ -660,7 +662,7 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
         _photos.length >= 3;
   }
 
-  void _handleSubmit() {
+  void _handleSubmit() async {
     if (!_canSubmit) return;
 
     final app = PartnerSession.instance.currentApplication;
@@ -672,6 +674,33 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
     app.status = ApplicationStatus.pending;
     app.submittedAt = DateTime.now();
 
+    try {
+      final docId = FirebaseAuth.instance.currentUser?.uid ?? FirebaseFirestore.instance.collection('restaurants').doc().id;
+      await FirebaseFirestore.instance.collection('restaurants').doc(docId).set({
+        'id': docId,
+        'name': app.name.isNotEmpty ? app.name : 'New Restaurant',
+        'cuisine': app.category.isNotEmpty ? app.category : 'Dining',
+        'location': app.city.isNotEmpty ? app.city : 'Kathmandu',
+        'address': app.address,
+        'description': app.description,
+        'rating': 4.8,
+        'reviewCount': 1,
+        'imagePath': app.restaurantPhotos.isNotEmpty ? app.restaurantPhotos.first : 'assets/images/restaurant_1.jpg',
+        'price': 'Approx. Rs. 1,000/person',
+        'numericPrice': 1000,
+        'matchReason': app.description.isNotEmpty ? app.description : 'Great local dining spot',
+        'tags': [app.category, app.city, 'Top Rated'],
+        'availableTables': 5,
+        'email': app.businessEmail,
+        'phone': app.contactNumber,
+        'status': 'pending',
+        'createdAt': FieldValue.serverTimestamp(),
+      }, SetOptions(merge: true));
+    } catch (e) {
+      debugPrint("Error saving partner restaurant to Firestore: $e");
+    }
+
+    if (!mounted) return;
     Navigator.pushReplacement(
       context,
       MaterialPageRoute(
@@ -1370,16 +1399,30 @@ class _ApplicationStatusScreenState extends State<ApplicationStatusScreen> {
           },
         );
       case ApplicationStatus.pending:
-        return SecondaryButton(
-          label: 'Check status again',
-          onPressed: () {
-            ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
-                content: Text('Status refreshed: Still under review.'),
-                backgroundColor: AppColors.darkCard,
-              ),
-            );
-          },
+        return Column(
+          children: [
+            PrimaryButton(
+              label: 'Simulate Admin Approval (Open Dashboard)',
+              onPressed: () {
+                setState(() {
+                  _activeStatus = ApplicationStatus.approved;
+                  PartnerSession.instance.currentApplication.status = ApplicationStatus.approved;
+                });
+              },
+            ),
+            const SizedBox(height: 12),
+            SecondaryButton(
+              label: 'Check status again',
+              onPressed: () {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text('Status refreshed: Still under review.'),
+                    backgroundColor: AppColors.darkCard,
+                  ),
+                );
+              },
+            ),
+          ],
         );
     }
   }

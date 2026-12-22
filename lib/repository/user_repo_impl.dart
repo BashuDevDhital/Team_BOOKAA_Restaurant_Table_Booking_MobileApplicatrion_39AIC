@@ -15,6 +15,13 @@ class UserRepoImpl implements UserRepo {
       throw Exception("User ID is required to save user data.");
     }
     model.id = uid;
+
+    try {
+      if (auth.currentUser != null && model.name.isNotEmpty) {
+        await auth.currentUser!.updateDisplayName(model.name);
+      }
+    } catch (_) {}
+
     debugPrint("Firestore addUser: docId=$uid, data=${model.toMap()}");
     try {
       await firestore.collection("users").doc(uid).set(model.toMap());
@@ -39,6 +46,11 @@ class UserRepoImpl implements UserRepo {
       throw Exception("User ID is required to update user data.");
     }
     model.id = uid;
+    try {
+      if (auth.currentUser != null && model.name.isNotEmpty) {
+        await auth.currentUser!.updateDisplayName(model.name);
+      }
+    } catch (_) {}
     return await firestore.collection("users").doc(uid).update(model.toMap());
   }
 
