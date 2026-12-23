@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:boo_kaa/view/customer/profile/book_table_screen.dart';
 import 'dart:async';
 
@@ -357,14 +358,6 @@ class _ExploreScreenState extends State<ExploreScreen> {
           (timer) {
         if (!_controller.hasClients) return;
         if (_scroll.hasClients && _scroll.offset > 120) return;
-
-        final nextIndex = (_index + 1) % restaurants.length;
-
-        _controller.animateToPage(
-          nextIndex,
-          duration: const Duration(milliseconds: 600),
-          curve: Curves.easeInOut,
-        );
       },
     );
   }
@@ -379,65 +372,106 @@ class _ExploreScreenState extends State<ExploreScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final r = restaurants[_index];
-    return Column(
-      children: [
-        Expanded(
-          child: SingleChildScrollView(
-            controller: _scroll,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                _hero(),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 20, 20, 16),
-                  child: AnimatedSwitcher(
-                    duration: const Duration(milliseconds: 250),
-                    child: KeyedSubtree(
-                      key: ValueKey(_index),
-                      child: _details(context, r),
+    return StreamBuilder<QuerySnapshot>(
+      stream: FirebaseFirestore.instance.collection('restaurants').snapshots(),
+      builder: (context, snapshot) {
+        List<Restaurant> displayRestaurants = List.from(restaurants);
+
+        if (snapshot.hasData && snapshot.data!.docs.isNotEmpty) {
+          final firestoreRestaurants = snapshot.data!.docs.map((doc) {
+            final data = doc.data() as Map<String, dynamic>;
+            return Restaurant(
+              name: data['name'] ?? 'Restaurant',
+              tag: '${data['cuisine'] ?? 'DINING'} · PARTNER RESTAURANT',
+              cuisine: data['cuisine'] ?? 'Dining',
+              area: data['location'] ?? 'Kathmandu',
+              address: data['address'] ?? 'Kathmandu',
+              hours: 'Open today · 10:00 AM – 10:00 PM',
+              tagline: data['tagline'] ?? 'Great food & ambiance',
+              speciality: data['speciality'] ?? 'Special dishes',
+              description: data['description'] ?? 'Welcome to our restaurant.',
+              imageAsset: data['imageAsset'] ?? 'assets/images/img.png',
+              tint: const Color(0xFFC2410C),
+              specials: [
+                MenuItem('Chef Special', 'Freshly prepared daily', 15.00, 'assets/images/img_7.png'),
+              ],
+              menu: [
+                MenuSection('Mains', [
+                  MenuItem('House Special', 'Chef recommendation', 12.00, 'assets/images/img_8.png'),
+                ]),
+              ],
+            );
+          }).toList();
+
+          displayRestaurants = [...firestoreRestaurants, ...restaurants];
+        }
+
+        if (_index >= displayRestaurants.length) {
+          _index = 0;
+        }
+
+        final r = displayRestaurants[_index];
+
+        return Column(
+          children: [
+            Expanded(
+              child: SingleChildScrollView(
+                controller: _scroll,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _hero(displayRestaurants),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(20, 20, 20, 16),
+                      child: AnimatedSwitcher(
+                        duration: const Duration(milliseconds: 250),
+                        child: KeyedSubtree(
+                          key: ValueKey(_index),
+                          child: _details(context, r),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 4, 20, 16),
+              child: SizedBox(
+                width: double.infinity,
+                height: 52,
+                child: ElevatedButton(
+                  onPressed: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => BookTableScreen(
+                        restaurant: r.name,
+                        subtitle: '${r.cuisine} · ${r.area}',
+                        imageAsset: r.imageAsset,
+                      ),
                     ),
                   ),
-                ),
-              ],
-            ),
-          ),
-        ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(20, 4, 20, 16),
-          child: SizedBox(
-            width: double.infinity,
-            height: 52,
-            child: ElevatedButton(
-              onPressed: () => Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (_) => BookTableScreen(
-                    restaurant: r.name,
-                    subtitle: '${r.cuisine} · ${r.area}',
-                    imageAsset: r.imageAsset,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: _C.accent,
+                    foregroundColor: Colors.white,
+                    elevation: 0,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    textStyle:
+                    const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
                   ),
+                  child: const Text('Book a table'),
                 ),
               ),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: _C.accent,
-                foregroundColor: Colors.white,
-                elevation: 0,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(14),
-                ),
-                textStyle:
-                const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
-              ),
-              child: const Text('Book a table'),
             ),
-          ),
-        ),
-      ],
+          ],
+        );
+      },
     );
   }
 
-  Widget _hero() {
+  Widget _hero(List<Restaurant> displayRestaurants) {
     return ClipRRect(
       borderRadius: const BorderRadius.vertical(bottom: Radius.circular(28)),
       child: SizedBox(
@@ -448,9 +482,9 @@ class _ExploreScreenState extends State<ExploreScreen> {
           children: [
             PageView.builder(
               controller: _controller,
-              itemCount: restaurants.length,
+              itemCount: displayRestaurants.length,
               onPageChanged: (i) => setState(() => _index = i),
-              itemBuilder: (_, i) => _slideImage(restaurants[i]),
+              itemBuilder: (_, i) => _slideImage(displayRestaurants[i]),
             ),
             Positioned(
               top: 14,
@@ -475,7 +509,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
               right: 14,
               child: IgnorePointer(
                 child: _chip(Text(
-                  '${_index + 1} / ${restaurants.length}',
+                  '${_index + 1} / ${displayRestaurants.length}',
                   style: const TextStyle(
                       color: Colors.white,
                       fontSize: 12,
@@ -491,7 +525,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: List.generate(
-                    restaurants.length,
+                    displayRestaurants.length,
                         (i) => AnimatedContainer(
                       duration: const Duration(milliseconds: 200),
                       width: i == _index ? 22 : 8,
