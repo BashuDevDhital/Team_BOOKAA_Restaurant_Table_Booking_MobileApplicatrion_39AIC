@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
-import 'Dashboard/auth_screens.dart';
-import 'Partner/partner_auth_screens.dart';
-import 'Widgets/app_theme.dart';
+import 'customer_authentication/auth_screens.dart';
+import 'partner/partner_login_screen.dart';
+import 'partner/partner_signup_screen.dart';
+import '../../app_theme.dart';
 
 enum AccountTypeMode { register, login }
 enum SelectedAccountType { customer, partner }
@@ -40,7 +41,7 @@ class _AccountTypeScreenState extends State<AccountTypeScreen> {
       if (widget.mode == AccountTypeMode.register) {
         Navigator.push(
           context,
-          MaterialPageRoute(builder: (context) => const PartnerRegisterScreen()),
+          MaterialPageRoute(builder: (context) => const PartnerSignupScreen()),
         );
       } else {
         Navigator.push(
@@ -153,7 +154,7 @@ class _AccountTypeScreenState extends State<AccountTypeScreen> {
 
                     const SizedBox(height: 40),
 
-                    // Primary Continue Button
+
                     PrimaryButton(
                       label: 'Continue',
                       onPressed: _selectedType != null ? _handleContinue : () {},
