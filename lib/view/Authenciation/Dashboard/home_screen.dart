@@ -1,9 +1,11 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import '../Profile/bookings_page.dart';
 import '../Profile/profile_screen.dart';
 import '../Widgets/app_theme.dart';
 import 'ai_recommendation_screen.dart';
 import 'explore_screen.dart';
+import 'home_skeleton.dart';
 
 // =============================================================================
 // RESTAURANT DATA MODEL
@@ -107,6 +109,32 @@ class _HomeScreenState extends State<HomeScreen> {
     ),
   ];
 
+  bool _loading = true;
+  Timer? _loadingTimer;
+
+  @override
+  void initState() {
+    super.initState();
+    _startLoadingTimer();
+  }
+
+  void _startLoadingTimer() {
+    _loadingTimer?.cancel();
+    setState(() => _loading = true);
+
+    _loadingTimer = Timer(const Duration(milliseconds: 900), () {
+      if (mounted) {
+        setState(() => _loading = false);
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _loadingTimer?.cancel();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -115,7 +143,12 @@ class _HomeScreenState extends State<HomeScreen> {
         child: IndexedStack(
           index: _selectedIndex,
           children: [
-            _buildHomeBody(),
+            AnimatedSwitcher(
+              duration: const Duration(milliseconds: 350),
+              child: _loading
+                  ? const HomeSkeleton(key: ValueKey('home_skeleton'))
+                  : _buildHomeBody(),
+            ),
             const ExploreScreen(),
             BookingsPage(
               initialBookings: _userBookings,
@@ -125,7 +158,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 });
               },
             ),
-            ProfileScreen(isActive: _selectedIndex == 3),
+            const ProfileScreen(),
           ],
         ),
       ),
