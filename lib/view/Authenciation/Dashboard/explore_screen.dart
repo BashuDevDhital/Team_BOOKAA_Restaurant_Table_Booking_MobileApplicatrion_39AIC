@@ -6,7 +6,6 @@ import 'dart:async';
 const String currency = '\$';
 
 class _C {
-  static const cream = Color(0xFFFFFAF3);
   static const ink = Color(0xFF1B1B1F);
   static const muted = Color(0xFF6B6B76);
   static const accent = Color(0xFFC2410C);

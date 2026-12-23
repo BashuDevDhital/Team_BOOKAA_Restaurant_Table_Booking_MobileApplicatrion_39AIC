@@ -720,3 +720,152 @@ class _CuisineBottomSheetState extends State<CuisineBottomSheet> {
     );
   }
 }
+
+/// DietaryBottomSheet: Multi-select FilterChips for selecting dietary preferences & allergies.
+class DietaryBottomSheet extends StatefulWidget {
+  final Set<String> initialSelected;
+  final ValueChanged<Set<String>> onSave;
+
+  const DietaryBottomSheet({
+    super.key,
+    required this.initialSelected,
+    required this.onSave,
+  });
+
+  @override
+  State<DietaryBottomSheet> createState() => _DietaryBottomSheetState();
+}
+
+class _DietaryBottomSheetState extends State<DietaryBottomSheet> {
+  static const List<String> _allDietaryOptions = [
+    'Vegan',
+    'Halal',
+    'Gluten-free',
+    'Dairy-free',
+    'Nut allergy',
+    'Seafood allergy',
+  ];
+
+  late Set<String> _selected;
+
+  @override
+  void initState() {
+    super.initState();
+    _selected = Set.from(widget.initialSelected);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: EdgeInsets.only(
+        top: 24,
+        left: 24,
+        right: 24,
+        bottom: MediaQuery.of(context).viewInsets.bottom + 24,
+      ),
+      decoration: const BoxDecoration(
+        color: AppColors.bgCream,
+        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Center(
+            child: Container(
+              width: 40,
+              height: 4,
+              decoration: BoxDecoration(
+                color: AppColors.inputBorder,
+                borderRadius: BorderRadius.circular(2),
+              ),
+            ),
+          ),
+          const SizedBox(height: 20),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                'Dietary and allergies',
+                style: AppTheme.dmSans(
+                  fontSize: 20,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.textCharcoal,
+                ),
+              ),
+              if (_selected.isNotEmpty)
+                GestureDetector(
+                  onTap: () {
+                    HapticFeedback.selectionClick();
+                    setState(() => _selected.clear());
+                  },
+                  child: Text(
+                    'Clear all',
+                    style: AppTheme.inter(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.burntOrange,
+                    ),
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(height: 4),
+          Text(
+            'Boo-KAA AI will avoid suggesting places that don\'t match these.',
+            style: AppTheme.inter(
+              fontSize: 13,
+              color: AppColors.mutedGray,
+            ),
+          ),
+          const SizedBox(height: 20),
+          Wrap(
+            spacing: 8,
+            runSpacing: 10,
+            children: _allDietaryOptions.map((option) {
+              final isSelected = _selected.contains(option);
+              return FilterChip(
+                label: Text(
+                  option,
+                  style: AppTheme.inter(
+                    fontSize: 14,
+                    fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                    color: AppColors.textCharcoal,
+                  ),
+                ),
+                selected: isSelected,
+                selectedColor: AppColors.primaryOrange,
+                backgroundColor: AppColors.white,
+                side: BorderSide(
+                  color: isSelected ? AppColors.primaryOrange : AppColors.inputBorder,
+                  width: 1,
+                ),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                onSelected: (selected) {
+                  HapticFeedback.selectionClick();
+                  setState(() {
+                    if (selected) {
+                      _selected.add(option);
+                    } else {
+                      _selected.remove(option);
+                    }
+                  });
+                },
+              );
+            }).toList(),
+          ),
+          const SizedBox(height: 28),
+          PrimaryButton(
+            label: 'Save Preferences (${_selected.length})',
+            onPressed: () {
+              widget.onSave(_selected);
+              Navigator.pop(context);
+            },
+          ),
+        ],
+      ),
+    );
+  }
+}

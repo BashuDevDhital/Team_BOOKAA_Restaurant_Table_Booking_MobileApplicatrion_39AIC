@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -10,6 +11,7 @@ import 'edit_profile_page.dart';
 import 'help_support_page.dart';
 import 'join_queue_sheet.dart';
 import 'payment_methods_page.dart';
+import 'profile_skeleton.dart';
 import '../Widgets/profile_widgets.dart';
 import 'queue_service.dart';
 import 'queue_status_card.dart';
@@ -17,7 +19,12 @@ import 'reviews_page.dart';
 import 'saved_page.dart';
 
 class ProfileScreen extends StatefulWidget {
-  const ProfileScreen({super.key});
+  final bool isActive;
+
+  const ProfileScreen({
+    super.key,
+    this.isActive = true,
+  });
 
   @override
   State<ProfileScreen> createState() => _ProfileScreenState();
@@ -44,6 +51,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   bool _isVegetarianFriendly = false;
   RangeValues _budgetRange = const RangeValues(500, 2500);
   List<String> _favoriteCuisines = ['Nepali', 'Newari', 'Asian'];
+  Set<String> _dietary = {};
 
   // Notifications State
   bool _tableReadyAlerts = true;
@@ -57,15 +65,44 @@ class _ProfileScreenState extends State<ProfileScreen> {
   // Queue State Tracking
   int? _lastQueuePosition;
 
+  // Loading State
+  bool _loading = true;
+  Timer? _loadingTimer;
+
   @override
   void initState() {
     super.initState();
     _initData();
     QueueService.instance.current.addListener(_onQueueChanged);
+
+    if (widget.isActive) {
+      _startLoadingTimer();
+    }
+  }
+
+  @override
+  void didUpdateWidget(covariant ProfileScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.isActive && !oldWidget.isActive) {
+      _startLoadingTimer();
+    }
+  }
+
+  void _startLoadingTimer() {
+    _loadingTimer?.cancel();
+    setState(() => _loading = true);
+
+    // Mock delay to simulate network fetch (will be replaced by real API response later)
+    _loadingTimer = Timer(const Duration(milliseconds: 900), () {
+      if (mounted) {
+        setState(() => _loading = false);
+      }
+    });
   }
 
   @override
   void dispose() {
+    _loadingTimer?.cancel();
     QueueService.instance.current.removeListener(_onQueueChanged);
     super.dispose();
   }
@@ -438,6 +475,26 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
+  void _openDietaryModal() {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (ctx) => DietaryBottomSheet(
+        initialSelected: _dietary,
+        onSave: (newSelection) {
+          setState(() {
+            _dietary = newSelection;
+            if (_dietary.contains('Vegan')) {
+              _isVegetarianFriendly = true;
+            }
+          });
+          _showSnackBar('Dietary preferences updated');
+        },
+      ),
+    );
+  }
+
   void _openLanguageModal() {
     showModalBottomSheet(
       context: context,
@@ -556,6 +613,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   Widget build(BuildContext context) {
     final budgetText = 'Rs. ${_budgetRange.start.round()} - ${_budgetRange.end.round()}';
     final cuisineText = _favoriteCuisines.isEmpty ? 'None selected' : _favoriteCuisines.join(', ');
+    final dietaryText = _dietary.isEmpty ? 'None' : _dietary.join(', ');
 
     // Live counts
     final bookingsCount = _sampleBookings.where((b) => b.status != BookingStatus.cancelled).length;
@@ -565,9 +623,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
     return Scaffold(
       backgroundColor: AppColors.bgCream,
       body: SafeArea(
-        child: SingleChildScrollView(
-          physics: const BouncingScrollPhysics(),
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+        child: AnimatedSwitcher(
+          duration: const Duration(milliseconds: 350),
+          child: _loading
+              ? const ProfileSkeleton(key: ValueKey('skeleton'))
+              : SingleChildScrollView(
+                  key: const ValueKey('content'),
+                  physics: const BouncingScrollPhysics(),
+                  padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
           child: TweenAnimationBuilder<double>(
             duration: const Duration(milliseconds: 400),
             tween: Tween<double>(begin: 0.0, end: 1.0),
@@ -714,8 +777,17 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         valueText: cuisineText.length > 20
                             ? '${cuisineText.substring(0, 18)}...'
                             : cuisineText,
-                        showDivider: false,
+                        showDivider: true,
                         onTap: _openCuisineModal,
+                      ),
+                      PreferenceTile(
+                        icon: Icons.health_and_safety_outlined,
+                        title: 'Dietary and allergies',
+                        valueText: dietaryText.length > 20
+                            ? '${dietaryText.substring(0, 18)}...'
+                            : dietaryText,
+                        showDivider: false,
+                        onTap: _openDietaryModal,
                       ),
                     ],
                   ),
@@ -887,6 +959,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           ),
         ),
       ),
-    );
+    ),
+  );
   }
 }

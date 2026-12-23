@@ -125,7 +125,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 });
               },
             ),
-            const ProfileScreen(),
+            ProfileScreen(isActive: _selectedIndex == 3),
           ],
         ),
       ),
@@ -237,51 +237,6 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
 
           const SizedBox(height: 24),
-        ],
-      ),
-    );
-  }
-
-  /// Placeholder widget for non-home tabs
-  Widget _buildPlaceholderTab(String tabName) {
-    return Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            padding: const EdgeInsets.all(20),
-            decoration: BoxDecoration(
-              color: AppColors.softCreamCard,
-              shape: BoxShape.circle,
-            ),
-            child: Icon(
-              tabName == 'Explore'
-                  ? Icons.explore_outlined
-                  : tabName == 'My Bookings'
-                      ? Icons.bookmark_border_rounded
-                      : Icons.person_outline_rounded,
-              size: 44,
-              color: AppColors.primaryOrange,
-            ),
-          ),
-          const SizedBox(height: 16),
-          Text(
-            tabName,
-            style: AppTheme.dmSans(
-              fontSize: 22,
-              fontWeight: FontWeight.w700,
-              color: AppColors.textCharcoal,
-            ),
-          ),
-          const SizedBox(height: 6),
-          Text(
-            'Coming soon',
-            style: AppTheme.dmSans(
-              fontSize: 15,
-              fontWeight: FontWeight.w400,
-              color: AppColors.mutedGray,
-            ),
-          ),
         ],
       ),
     );
