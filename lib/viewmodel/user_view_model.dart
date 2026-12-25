@@ -1,34 +1,11 @@
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import '../model/user_model.dart';
-import '../repository/user_repo.dart';
+import '../Repository/user_repo.dart';
 
 class UserViewModel extends ChangeNotifier {
   final UserRepo _userRepo;
 
-  UserViewModel({required UserRepo userRepo}) : _userRepo = userRepo {
-    _initCurrentUser();
-  }
-
-  Future<void> _initCurrentUser() async {
-    final currentUser = FirebaseAuth.instance.currentUser;
-    if (currentUser != null) {
-      _userId = currentUser.uid;
-      try {
-        final model = await _userRepo.getUserById(currentUser.uid);
-        _users = model;
-        notifyListeners();
-      } catch (_) {
-        _users = UserModel(
-          id: currentUser.uid,
-          name: currentUser.displayName ?? currentUser.email?.split('@').first ?? 'User',
-          contact: '',
-          email: currentUser.email ?? '',
-        );
-        notifyListeners();
-      }
-    }
-  }
+  UserViewModel({required UserRepo userRepo}) : _userRepo = userRepo;
 
   bool _loading = false;
   bool get loading => _loading;
@@ -60,32 +37,6 @@ class UserViewModel extends ChangeNotifier {
   UserModel? _users;
   UserModel? get users => _users;
 
-  String _cleanErrorMessage(dynamic e) {
-    if (e is FirebaseAuthException) {
-      switch (e.code) {
-        case 'email-already-in-use':
-          return 'This email address is already registered. Please log in.';
-        case 'invalid-email':
-          return 'The email address is invalid.';
-        case 'operation-not-allowed':
-          return 'Email/password accounts are not enabled in Firebase Console.';
-        case 'weak-password':
-          return 'The password is too weak.';
-        case 'user-not-found':
-          return 'No user found with this email.';
-        case 'wrong-password':
-          return 'Incorrect password.';
-        case 'invalid-credential':
-          return 'Invalid email or password.';
-        default:
-          return e.message ?? e.toString();
-      }
-    } else if (e is FirebaseException) {
-      return e.message ?? e.toString();
-    }
-    return e.toString().replaceAll('Exception: ', '');
-  }
-
   Future<void> getUserById(String id) async {
     setLoading(true);
     setError(null);
@@ -93,7 +44,7 @@ class UserViewModel extends ChangeNotifier {
       final model = await _userRepo.getUserById(id);
       _users = model;
     } catch (e) {
-      setError(_cleanErrorMessage(e));
+      setError(e.toString().replaceAll("Exception: ", ""));
     } finally {
       setLoading(false);
     }
@@ -106,7 +57,7 @@ class UserViewModel extends ChangeNotifier {
       final model = await _userRepo.getAllUser();
       _allUsers = model;
     } catch (e) {
-      setError(_cleanErrorMessage(e));
+      setError(e.toString().replaceAll("Exception: ", ""));
     } finally {
       setLoading(false);
     }
@@ -121,18 +72,10 @@ class UserViewModel extends ChangeNotifier {
       try {
         final model = await _userRepo.getUserById(uid);
         _users = model;
-      } catch (_) {
-        final authUser = FirebaseAuth.instance.currentUser;
-        _users = UserModel(
-          id: uid,
-          name: authUser?.displayName ?? authUser?.email?.split('@').first ?? 'User',
-          contact: '',
-          email: authUser?.email ?? email,
-        );
-      }
+      } catch (_) {}
       return true;
     } catch (e) {
-      setError(_cleanErrorMessage(e));
+      setError(e.toString().replaceAll("Exception: ", ""));
       return false;
     } finally {
       setLoading(false);
@@ -147,7 +90,7 @@ class UserViewModel extends ChangeNotifier {
       setUserId(uid);
       return true;
     } catch (e) {
-      setError(_cleanErrorMessage(e));
+      setError(e.toString().replaceAll("Exception: ", ""));
       return false;
     } finally {
       setLoading(false);
@@ -161,7 +104,7 @@ class UserViewModel extends ChangeNotifier {
       await _userRepo.forgetPassword(email);
       return true;
     } catch (e) {
-      setError(_cleanErrorMessage(e));
+      setError(e.toString().replaceAll("Exception: ", ""));
       return false;
     } finally {
       setLoading(false);
@@ -177,7 +120,7 @@ class UserViewModel extends ChangeNotifier {
       _userId = null;
       return true;
     } catch (e) {
-      setError(_cleanErrorMessage(e));
+      setError(e.toString().replaceAll("Exception: ", ""));
       return false;
     } finally {
       setLoading(false);
@@ -192,7 +135,7 @@ class UserViewModel extends ChangeNotifier {
       _users = model;
       return true;
     } catch (e) {
-      setError(_cleanErrorMessage(e));
+      setError(e.toString().replaceAll("Exception: ", ""));
       return false;
     } finally {
       setLoading(false);
@@ -207,7 +150,7 @@ class UserViewModel extends ChangeNotifier {
       _users = model;
       return true;
     } catch (e) {
-      setError(_cleanErrorMessage(e));
+      setError(e.toString().replaceAll("Exception: ", ""));
       return false;
     } finally {
       setLoading(false);
@@ -222,7 +165,7 @@ class UserViewModel extends ChangeNotifier {
       _users = null;
       return true;
     } catch (e) {
-      setError(_cleanErrorMessage(e));
+      setError(e.toString().replaceAll("Exception: ", ""));
       return false;
     } finally {
       setLoading(false);
