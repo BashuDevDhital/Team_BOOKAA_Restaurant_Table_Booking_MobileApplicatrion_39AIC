@@ -1,11 +1,9 @@
 import 'dart:async';
 import 'package:flutter/foundation.dart';
-import '../../model/partner/menu_item.dart';
-import '../../model/partner/restaurant_table.dart';
-import '../../Repository/partner/menu_repository.dart';
-import '../../Repository/partner/table_repository.dart';
-
-enum ViewState { idle, loading, success, error }
+import 'package:boo_kaa/model/partner/menu_item.dart';
+import 'package:boo_kaa/model/partner/restaurant_table.dart';
+import 'package:boo_kaa/Repository/partner/menu_repository.dart';
+import 'package:boo_kaa/Repository/partner/table_repository.dart';
 
 class ProfileViewModel extends ChangeNotifier {
   final TableRepository _tableRepository;
@@ -17,8 +15,21 @@ class ProfileViewModel extends ChangeNotifier {
   List<RestaurantTable> _tables = [];
   List<MenuItem> _menuItems = [];
 
-  ViewState _state = ViewState.loading;
-  String? _errorMessage;
+  bool _loading = true;
+  bool get loading => _loading;
+
+  void setLoading(bool value) {
+    _loading = value;
+    notifyListeners();
+  }
+
+  String? _error;
+  String? get error => _error;
+
+  void setError(String? value) {
+    _error = value;
+    notifyListeners();
+  }
 
   ProfileViewModel({
     required TableRepository tableRepository,
@@ -35,26 +46,21 @@ class ProfileViewModel extends ChangeNotifier {
   int get totalSeats => _tables.fold(0, (sum, t) => sum + t.seats);
   int get menuItemCount => _menuItems.length;
 
-  ViewState get state => _state;
-  String? get errorMessage => _errorMessage;
-
   void _subscribe() {
-    _state = ViewState.loading;
-    _errorMessage = null;
-    notifyListeners();
+    setLoading(true);
+    setError(null);
 
     _tablesSubscription?.cancel();
     _tablesSubscription = _tableRepository.watchTables().listen(
       (list) {
         _tables = List<RestaurantTable>.from(list)
           ..sort((a, b) => a.number.compareTo(b.number));
-        _state = ViewState.success;
-        notifyListeners();
+        setError(null);
+        setLoading(false);
       },
       onError: (e) {
-        _state = ViewState.error;
-        _errorMessage = e.toString().replaceAll('Exception: ', '');
-        notifyListeners();
+        setError(e.toString().replaceAll('Exception: ', ''));
+        setLoading(false);
       },
     );
 
@@ -64,13 +70,12 @@ class ProfileViewModel extends ChangeNotifier {
         _menuItems = List<MenuItem>.from(list)
           ..sort((a, b) =>
               a.name.toLowerCase().compareTo(b.name.toLowerCase()));
-        _state = ViewState.success;
-        notifyListeners();
+        setError(null);
+        setLoading(false);
       },
       onError: (e) {
-        _state = ViewState.error;
-        _errorMessage = e.toString().replaceAll('Exception: ', '');
-        notifyListeners();
+        setError(e.toString().replaceAll('Exception: ', ''));
+        setLoading(false);
       },
     );
   }

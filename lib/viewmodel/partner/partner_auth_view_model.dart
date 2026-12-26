@@ -1,8 +1,7 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
-import '../../model/partner/restaurant_account.dart';
+import '../../model/partner/restaurant_account.dart' show ContactType, RestaurantAccount;
 import '../../Repository/partner/partner_auth_repository.dart';
-
-enum ViewState { idle, loading, success, error }
 
 class PartnerAuthViewModel extends ChangeNotifier {
   final PartnerAuthRepository _repository;
@@ -13,27 +12,26 @@ class PartnerAuthViewModel extends ChangeNotifier {
   RestaurantAccount? _currentAccount;
   RestaurantAccount? get currentAccount => _currentAccount;
 
-  ViewState _state = ViewState.idle;
-  ViewState get state => _state;
+  bool _loading = false;
+  bool get loading => _loading;
 
-  String? _errorMessage;
-  String? get errorMessage => _errorMessage;
+  void setLoading(bool value) {
+    _loading = value;
+    notifyListeners();
+  }
 
-  void _setState(ViewState newState, [String? errorMsg]) {
-    _state = newState;
-    _errorMessage = errorMsg;
+  String? _error = "";
+  String? get error => _error;
+
+  void setError(String? value) {
+    _error = value;
     notifyListeners();
   }
 
   void clearError() {
-    if (_errorMessage != null || _state == ViewState.error) {
-      _state = ViewState.idle;
-      _errorMessage = null;
-      notifyListeners();
-    }
+    _error = null;
+    notifyListeners();
   }
-
-  // --- Validation Helpers ---
 
   String? validateName(String? value) {
     if (value == null || value.trim().isEmpty) {
@@ -90,51 +88,53 @@ class PartnerAuthViewModel extends ChangeNotifier {
     return null;
   }
 
+  String? validateConfirmPassword(String? password, String? confirmPassword) {
+    if (confirmPassword == null || confirmPassword.isEmpty) {
+      return 'Please confirm your password';
+    }
+    if (password != confirmPassword) {
+      return 'Passwords do not match';
+    }
+    return null;
+  }
+
   // --- Auth Actions ---
 
   Future<bool> signUp({
-    required String name,
-    required String address,
-    required String contact,
-    required TimeOfDay opensAt,
-    required TimeOfDay closesAt,
+    required String email,
     required String password,
+    required String confirmPassword,
   }) async {
-    final nameErr = validateName(name);
-    final addrErr = validateAddress(address);
-    final contactErr = validateContact(contact);
-    final hoursErr = validateOpeningHours(opensAt, closesAt);
+    final contactErr = validateContact(email);
     final passErr = validatePassword(password);
+    final confirmErr = validateConfirmPassword(password, confirmPassword);
 
-    if (nameErr != null ||
-        addrErr != null ||
-        contactErr != null ||
-        hoursErr != null ||
-        passErr != null) {
-      _setState(ViewState.error, 'Please fix the errors in the form.');
+    if (contactErr != null || passErr != null || confirmErr != null) {
+      setError('Please fix the errors in the form.');
       return false;
     }
 
-    final contactType = parseContactType(contact)!;
+    final contactType = parseContactType(email)!;
 
-    _setState(ViewState.loading);
+    setLoading(true);
+    setError(null);
     try {
       final account = await _repository.signUp(
-        name: name,
-        address: address,
-        contact: contact,
+        contact: email,
         contactType: contactType,
-        opensAt: opensAt,
-        closesAt: closesAt,
         password: password,
       );
       _currentAccount = account;
-      _setState(ViewState.success);
       return true;
     } catch (e) {
-      final msg = e.toString().replaceAll('Exception: ', '');
-      _setState(ViewState.error, msg);
+      if (e is FirebaseAuthException) {
+        setError(e.message ?? e.toString());
+      } else {
+        setError(e.toString().replaceAll('Exception: ', ''));
+      }
       return false;
+    } finally {
+      setLoading(false);
     }
   }
 
@@ -146,23 +146,52 @@ class PartnerAuthViewModel extends ChangeNotifier {
     final passErr = password.isEmpty ? 'Password is required' : null;
 
     if (contactErr != null || passErr != null) {
-      _setState(ViewState.error, contactErr ?? passErr);
+      setError(contactErr ?? passErr);
       return false;
     }
 
-    _setState(ViewState.loading);
+    setLoading(true);
+    setError(null);
     try {
       final account = await _repository.logIn(
         contact: contact,
         password: password,
       );
       _currentAccount = account;
-      _setState(ViewState.success);
       return true;
     } catch (e) {
-      final msg = e.toString().replaceAll('Exception: ', '');
-      _setState(ViewState.error, msg);
+      if (e is FirebaseAuthException) {
+        setError(e.message ?? e.toString());
+      } else {
+        setError(e.toString().replaceAll('Exception: ', ''));
+      }
       return false;
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  Future<bool> forgetPassword(String email) async {
+    final contactErr = validateContact(email);
+    if (contactErr != null) {
+      setError('Please enter a valid email address.');
+      return false;
+    }
+
+    setLoading(true);
+    setError(null);
+    try {
+      await _repository.forgetPassword(email);
+      return true;
+    } catch (e) {
+      if (e is FirebaseAuthException) {
+        setError(e.message ?? e.toString());
+      } else {
+        setError(e.toString().replaceAll('Exception: ', ''));
+      }
+      return false;
+    } finally {
+      setLoading(false);
     }
   }
 
@@ -183,13 +212,14 @@ class PartnerAuthViewModel extends ChangeNotifier {
         addrErr != null ||
         contactErr != null ||
         hoursErr != null) {
-      _setState(ViewState.error, 'Please fix the errors in the form.');
+      setError('Please fix the errors in the form.');
       return false;
     }
 
     final contactType = parseContactType(contact)!;
 
-    _setState(ViewState.loading);
+    setLoading(true);
+    setError(null);
     try {
       final base = _currentAccount ??
           RestaurantAccount(
@@ -215,12 +245,16 @@ class PartnerAuthViewModel extends ChangeNotifier {
 
       final result = await _repository.updateAccount(updated);
       _currentAccount = result;
-      _setState(ViewState.success);
       return true;
     } catch (e) {
-      final msg = e.toString().replaceAll('Exception: ', '');
-      _setState(ViewState.error, msg);
+      if (e is FirebaseAuthException) {
+        setError(e.message ?? e.toString());
+      } else {
+        setError(e.toString().replaceAll('Exception: ', ''));
+      }
       return false;
+    } finally {
+      setLoading(false);
     }
   }
 
@@ -236,14 +270,19 @@ class PartnerAuthViewModel extends ChangeNotifier {
   }
 
   Future<void> logOut() async {
-    _setState(ViewState.loading);
+    setLoading(true);
+    setError(null);
     try {
       await _repository.logOut();
       _currentAccount = null;
-      _setState(ViewState.idle);
     } catch (e) {
-      final msg = e.toString().replaceAll('Exception: ', '');
-      _setState(ViewState.error, msg);
+      if (e is FirebaseAuthException) {
+        setError(e.message ?? e.toString());
+      } else {
+        setError(e.toString().replaceAll('Exception: ', ''));
+      }
+    } finally {
+      setLoading(false);
     }
   }
 }

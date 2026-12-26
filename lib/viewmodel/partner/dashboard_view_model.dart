@@ -3,8 +3,6 @@ import 'package:flutter/foundation.dart';
 import '../../model/partner/table_overview.dart';
 import '../../Repository/partner/table_repository.dart';
 
-enum ViewState { idle, loading, success, error }
-
 class DashboardViewModel extends ChangeNotifier {
   final TableRepository _repository;
   StreamSubscription<List<TableOverview>>? _subscription;
@@ -12,8 +10,21 @@ class DashboardViewModel extends ChangeNotifier {
   List<TableOverview> _tables = [];
   TableOverview? _selectedTable;
 
-  ViewState _state = ViewState.loading;
-  String? _errorMessage;
+  bool _loading = true;
+  bool get loading => _loading;
+
+  void setLoading(bool value) {
+    _loading = value;
+    notifyListeners();
+  }
+
+  String? _error;
+  String? get error => _error;
+
+  void setError(String? value) {
+    _error = value;
+    notifyListeners();
+  }
 
   DashboardViewModel({required TableRepository repository})
       : _repository = repository {
@@ -22,36 +33,31 @@ class DashboardViewModel extends ChangeNotifier {
 
   List<TableOverview> get tables => _tables;
   TableOverview? get selectedTable => _selectedTable;
-  ViewState get state => _state;
-  String? get errorMessage => _errorMessage;
 
   int get freeCount => _tables.where((t) => !t.isReserved).length;
   int get reservedCount => _tables.where((t) => t.isReserved).length;
   int get queueCount => _tables.fold(0, (sum, t) => sum + t.queueCount);
 
   void _subscribe() {
-    _state = ViewState.loading;
-    _errorMessage = null;
-    notifyListeners();
+    setLoading(true);
+    setError(null);
 
     _subscription?.cancel();
     _subscription = _repository.watchOverview().listen(
       (overviewList) {
         _tables = List<TableOverview>.from(overviewList)
           ..sort((a, b) => a.table.number.compareTo(b.table.number));
-        _state = ViewState.success;
-        _errorMessage = null;
         if (_selectedTable != null) {
           final updated =
               _tables.where((t) => t.table.id == _selectedTable!.table.id);
           _selectedTable = updated.isNotEmpty ? updated.first : null;
         }
-        notifyListeners();
+        setError(null);
+        setLoading(false);
       },
-      onError: (error) {
-        _state = ViewState.error;
-        _errorMessage = error.toString().replaceAll('Exception: ', '');
-        notifyListeners();
+      onError: (e) {
+        setError(e.toString().replaceAll('Exception: ', ''));
+        setLoading(false);
       },
     );
   }
@@ -103,13 +109,10 @@ class DashboardViewModel extends ChangeNotifier {
       final list = await _repository.getOverview();
       _tables = List<TableOverview>.from(list)
         ..sort((a, b) => a.table.number.compareTo(b.table.number));
-      _state = ViewState.success;
-      _errorMessage = null;
+      setError(null);
       notifyListeners();
     } catch (e) {
-      _state = ViewState.error;
-      _errorMessage = e.toString().replaceAll('Exception: ', '');
-      notifyListeners();
+      setError(e.toString().replaceAll('Exception: ', ''));
     }
   }
 

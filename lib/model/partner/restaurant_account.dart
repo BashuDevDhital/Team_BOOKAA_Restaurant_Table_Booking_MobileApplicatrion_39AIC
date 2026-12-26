@@ -24,6 +24,47 @@ class RestaurantAccount {
     this.photoPath,
   });
 
+  Map<String, dynamic> toMap() {
+    return {
+      'id': id,
+      'name': name,
+      'address': address,
+      'contact': contact,
+      'contactType': contactType.name,
+      'opensAt': {'hour': opensAt.hour, 'minute': opensAt.minute},
+      'closesAt': {'hour': closesAt.hour, 'minute': closesAt.minute},
+      'photoPath': photoPath,
+    };
+  }
+
+  factory RestaurantAccount.fromMap(Map<String, dynamic> map) {
+    ContactType type = ContactType.email;
+    if (map['contactType'] == 'phone') {
+      type = ContactType.phone;
+    }
+
+    TimeOfDay parseTime(dynamic timeData, TimeOfDay fallback) {
+      if (timeData is Map) {
+        return TimeOfDay(
+          hour: (timeData['hour'] as num?)?.toInt() ?? fallback.hour,
+          minute: (timeData['minute'] as num?)?.toInt() ?? fallback.minute,
+        );
+      }
+      return fallback;
+    }
+
+    return RestaurantAccount(
+      id: map['id'] as String? ?? '',
+      name: map['name'] as String? ?? '',
+      address: map['address'] as String? ?? '',
+      contact: map['contact'] as String? ?? '',
+      contactType: type,
+      opensAt: parseTime(map['opensAt'], const TimeOfDay(hour: 10, minute: 0)),
+      closesAt: parseTime(map['closesAt'], const TimeOfDay(hour: 22, minute: 0)),
+      photoPath: map['photoPath'] as String?,
+    );
+  }
+
   RestaurantAccount copyWith({
     String? id,
     String? name,

@@ -3,8 +3,6 @@ import 'package:flutter/foundation.dart';
 import '../../model/partner/pre_order.dart';
 import '../../Repository/partner/order_repository.dart';
 
-enum ViewState { idle, loading, success, error }
-
 class OrdersViewModel extends ChangeNotifier {
   final OrderRepository _repository;
   StreamSubscription<List<PreOrder>>? _subscription;
@@ -12,8 +10,21 @@ class OrdersViewModel extends ChangeNotifier {
   List<PreOrder> _preOrders = [];
   String? _expandedOrderId;
 
-  ViewState _state = ViewState.loading;
-  String? _errorMessage;
+  bool _loading = true;
+  bool get loading => _loading;
+
+  void setLoading(bool value) {
+    _loading = value;
+    notifyListeners();
+  }
+
+  String? _error;
+  String? get error => _error;
+
+  void setError(String? value) {
+    _error = value;
+    notifyListeners();
+  }
 
   OrdersViewModel({required OrderRepository repository})
       : _repository = repository {
@@ -22,8 +33,6 @@ class OrdersViewModel extends ChangeNotifier {
 
   List<PreOrder> get preOrders => _preOrders;
   String? get expandedOrderId => _expandedOrderId;
-  ViewState get state => _state;
-  String? get errorMessage => _errorMessage;
 
   void toggleExpanded(String orderId) {
     if (_expandedOrderId == orderId) {
@@ -35,26 +44,23 @@ class OrdersViewModel extends ChangeNotifier {
   }
 
   void _subscribe() {
-    _state = ViewState.loading;
-    _errorMessage = null;
-    notifyListeners();
+    setLoading(true);
+    setError(null);
 
     _subscription?.cancel();
     _subscription = _repository.watchPreOrders().listen(
       (orders) {
         _preOrders = orders;
-        _state = ViewState.success;
-        _errorMessage = null;
         if (_expandedOrderId != null &&
             !_preOrders.any((o) => o.id == _expandedOrderId)) {
           _expandedOrderId = null;
         }
-        notifyListeners();
+        setError(null);
+        setLoading(false);
       },
-      onError: (error) {
-        _state = ViewState.error;
-        _errorMessage = error.toString().replaceAll('Exception: ', '');
-        notifyListeners();
+      onError: (e) {
+        setError(e.toString().replaceAll('Exception: ', ''));
+        setLoading(false);
       },
     );
   }
@@ -63,13 +69,10 @@ class OrdersViewModel extends ChangeNotifier {
     try {
       final list = await _repository.getPreOrders();
       _preOrders = list;
-      _state = ViewState.success;
-      _errorMessage = null;
+      setError(null);
       notifyListeners();
     } catch (e) {
-      _state = ViewState.error;
-      _errorMessage = e.toString().replaceAll('Exception: ', '');
-      notifyListeners();
+      setError(e.toString().replaceAll('Exception: ', ''));
     }
   }
 

@@ -59,7 +59,7 @@ class OrdersScreen extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: 16),
-                if (ordersVm.state == ViewState.loading &&
+                if (ordersVm.loading &&
                     ordersVm.preOrders.isEmpty) ...[
                   const SizedBox(height: 80),
                   const Center(
@@ -68,7 +68,8 @@ class OrdersScreen extends StatelessWidget {
                           AppColors.primaryOrange),
                     ),
                   ),
-                ] else if (ordersVm.state == ViewState.error &&
+                ] else if (ordersVm.error != null &&
+                    ordersVm.error!.isNotEmpty &&
                     ordersVm.preOrders.isEmpty) ...[
                   const SizedBox(height: 60),
                   Center(
@@ -76,7 +77,7 @@ class OrdersScreen extends StatelessWidget {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Text(
-                          ordersVm.errorMessage ?? 'Failed to load pre-orders.',
+                          ordersVm.error ?? 'Failed to load pre-orders.',
                           style: AppTheme.dmSans(
                             fontSize: 14,
                             fontWeight: FontWeight.w500,

@@ -3,8 +3,7 @@ import 'package:provider/provider.dart';
 import '../../../app_theme.dart';
 import '../../../model/partner/table_overview.dart';
 import '../../../viewmodel/partner/dashboard_view_model.dart';
-import '../../../viewmodel/partner/partner_auth_view_model.dart'
-    hide ViewState;
+import '../../../viewmodel/partner/partner_auth_view_model.dart';
 import 'add_table_sheet.dart';
 import 'table_card.dart';
 
@@ -251,7 +250,7 @@ class DashboardScreen extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: 28),
-                if (dashVm.state == ViewState.loading &&
+                if (dashVm.loading &&
                     dashVm.tables.isEmpty) ...[
                   const SizedBox(height: 60),
                   const Center(
@@ -260,7 +259,8 @@ class DashboardScreen extends StatelessWidget {
                           AppColors.primaryOrange),
                     ),
                   ),
-                ] else if (dashVm.state == ViewState.error &&
+                ] else if (dashVm.error != null &&
+                    dashVm.error!.isNotEmpty &&
                     dashVm.tables.isEmpty) ...[
                   const SizedBox(height: 40),
                   Center(
@@ -268,7 +268,7 @@ class DashboardScreen extends StatelessWidget {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Text(
-                          dashVm.errorMessage ?? 'Failed to load tables.',
+                          dashVm.error ?? 'Failed to load tables.',
                           style: AppTheme.dmSans(
                             fontSize: 14,
                             fontWeight: FontWeight.w500,

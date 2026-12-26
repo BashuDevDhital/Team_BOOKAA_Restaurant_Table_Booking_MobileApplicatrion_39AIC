@@ -37,12 +37,12 @@ class MockPartnerAuthRepository implements PartnerAuthRepository {
 
   @override
   Future<RestaurantAccount> signUp({
-    required String name,
-    required String address,
+    String? name,
+    String? address,
     required String contact,
-    required ContactType contactType,
-    required TimeOfDay opensAt,
-    required TimeOfDay closesAt,
+    ContactType contactType = ContactType.email,
+    TimeOfDay opensAt = const TimeOfDay(hour: 10, minute: 0),
+    TimeOfDay closesAt = const TimeOfDay(hour: 22, minute: 0),
     required String password,
   }) async {
     // TODO: Replace 400ms delay with actual network request to backend
@@ -59,8 +59,8 @@ class MockPartnerAuthRepository implements PartnerAuthRepository {
 
     final newAccount = RestaurantAccount(
       id: 'rest_${DateTime.now().millisecondsSinceEpoch}',
-      name: name.trim(),
-      address: address.trim(),
+      name: (name != null && name.trim().isNotEmpty) ? name.trim() : 'New Restaurant',
+      address: address?.trim() ?? '',
       contact: contact.trim(),
       contactType: contactType,
       opensAt: opensAt,
@@ -95,6 +95,11 @@ class MockPartnerAuthRepository implements PartnerAuthRepository {
 
     _currentAccount = account;
     return account;
+  }
+
+  @override
+  Future<void> forgetPassword(String email) async {
+    await Future.delayed(const Duration(milliseconds: 300));
   }
 
   @override

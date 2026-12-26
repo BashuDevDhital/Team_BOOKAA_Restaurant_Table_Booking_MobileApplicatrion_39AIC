@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:fluttertoast/fluttertoast.dart';
 import 'package:provider/provider.dart';
 import '../../../app_theme.dart';
 import '../../../viewmodel/partner/partner_auth_view_model.dart';
@@ -60,10 +61,124 @@ class _PartnerLoginScreenState extends State<PartnerLoginScreen> {
     }
   }
 
+  Future<void> _handleForgotPassword() async {
+    final vm = context.read<PartnerAuthViewModel>();
+    vm.clearError();
+
+    final initialEmail = _contactController.text.trim();
+    final resetEmailController = TextEditingController(text: initialEmail);
+
+    final email = await showDialog<String>(
+      context: context,
+      builder: (context) {
+        String? dialogError;
+        return StatefulBuilder(
+          builder: (context, setDialogState) {
+            return AlertDialog(
+              backgroundColor: AppColors.bgCream,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16),
+              ),
+              title: Text(
+                'Reset Password',
+                style: AppTheme.inter(
+                  fontSize: 20,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.textCharcoal,
+                ),
+              ),
+              content: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Enter your restaurant email address to receive a password reset link.',
+                    style: AppTheme.inter(
+                      fontSize: 14,
+                      color: AppColors.mutedGray,
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  AppTextField(
+                    label: 'Email address',
+                    hint: 'you@example.com',
+                    controller: resetEmailController,
+                    keyboardType: TextInputType.emailAddress,
+                    errorText: dialogError,
+                    onChanged: (_) {
+                      if (dialogError != null) {
+                        setDialogState(() => dialogError = null);
+                      }
+                    },
+                  ),
+                ],
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(context),
+                  child: Text(
+                    'Cancel',
+                    style: AppTheme.inter(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.mutedGray,
+                    ),
+                  ),
+                ),
+                ElevatedButton(
+                  onPressed: () {
+                    final inputEmail = resetEmailController.text.trim();
+                    final err = vm.validateContact(inputEmail);
+                    if (err != null) {
+                      setDialogState(() => dialogError = err);
+                      return;
+                    }
+                    Navigator.pop(context, inputEmail);
+                  },
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.burntOrange,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                  ),
+                  child: Text(
+                    'Send Link',
+                    style: AppTheme.inter(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w700,
+                      color: Colors.white,
+                    ),
+                  ),
+                ),
+              ],
+            );
+          },
+        );
+      },
+    );
+
+    if (email == null || email.isEmpty) return;
+
+    final success = await vm.forgetPassword(email);
+
+    if (!mounted) return;
+
+    if (success) {
+      Fluttertoast.showToast(
+        msg: 'Password reset link sent to $email',
+        toastLength: Toast.LENGTH_LONG,
+        gravity: ToastGravity.BOTTOM,
+        backgroundColor: AppColors.textCharcoal,
+        textColor: Colors.white,
+        fontSize: 14.0,
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final vm = context.watch<PartnerAuthViewModel>();
-    final isLoading = vm.state == ViewState.loading;
+    final isLoading = vm.loading;
 
     return Scaffold(
       backgroundColor: AppColors.bgCream,
@@ -126,7 +241,7 @@ class _PartnerLoginScreenState extends State<PartnerLoginScreen> {
                     const SizedBox(height: 28),
 
                     // Global ViewModel error banner if any
-                    if (vm.errorMessage != null && vm.state == ViewState.error) ...[
+                    if (vm.error != null && vm.error!.isNotEmpty) ...[
                       Container(
                         width: double.infinity,
                         padding: const EdgeInsets.all(12),
@@ -136,7 +251,7 @@ class _PartnerLoginScreenState extends State<PartnerLoginScreen> {
                           border: Border.all(color: AppColors.errorRed, width: 1),
                         ),
                         child: Text(
-                          vm.errorMessage!,
+                          vm.error!,
                           style: AppTheme.inter(
                             fontSize: 13,
                             fontWeight: FontWeight.w500,
@@ -191,7 +306,30 @@ class _PartnerLoginScreenState extends State<PartnerLoginScreen> {
                       ),
                     ),
 
-                    const SizedBox(height: 28),
+                    const SizedBox(height: 10),
+
+                    // Forgot Password link
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: TextButton(
+                        onPressed: _handleForgotPassword,
+                        style: TextButton.styleFrom(
+                          padding: EdgeInsets.zero,
+                          minimumSize: Size.zero,
+                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        ),
+                        child: Text(
+                          'Forgot password?',
+                          style: AppTheme.inter(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.burntOrange,
+                          ),
+                        ),
+                      ),
+                    ),
+
+                    const SizedBox(height: 24),
 
                     // Log in Button
                     PrimaryButton(

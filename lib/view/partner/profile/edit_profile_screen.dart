@@ -132,7 +132,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   @override
   Widget build(BuildContext context) {
     final vm = context.watch<PartnerAuthViewModel>();
-    final isLoading = vm.state == ViewState.loading;
+    final isLoading = vm.loading;
 
     return Scaffold(
       backgroundColor: AppColors.bgCream,
@@ -178,8 +178,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                       ),
                     ),
                     const SizedBox(height: 24),
-                    if (vm.errorMessage != null &&
-                        vm.state == ViewState.error) ...[
+                    if (vm.error != null &&
+                        vm.error!.isNotEmpty) ...[
                       Container(
                         width: double.infinity,
                         padding: const EdgeInsets.all(12),
@@ -190,7 +190,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                               Border.all(color: AppColors.errorRed, width: 1),
                         ),
                         child: Text(
-                          vm.errorMessage!,
+                          vm.error!,
                           style: AppTheme.inter(
                             fontSize: 13,
                             fontWeight: FontWeight.w500,
