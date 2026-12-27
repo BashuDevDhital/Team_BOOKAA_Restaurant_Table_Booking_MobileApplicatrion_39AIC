@@ -3,8 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:provider/provider.dart';
 import '../../../app_theme.dart';
-import '../../../model/user_model.dart';
-import '../../../viewmodel/user_view_model.dart';
+import '../../../model/customer/user_model.dart';
+import '../../../viewmodel/customer/user_view_model.dart';
 import '../account_type_screen.dart';
 import '../../customer/dashboard/home_screen.dart';
 

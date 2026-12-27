@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import '../model/user_model.dart';
-import '../Repository/user_repo.dart';
+import '../../model/customer/user_model.dart';
+import '../../Repository/customer/user_repo.dart';
 
 class UserViewModel extends ChangeNotifier {
   final UserRepo _userRepo;

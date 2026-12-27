@@ -1,6 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import '../model/user_model.dart';
+import '../../model/customer/user_model.dart';
 import 'user_repo.dart';
 
 class UserRepoImpl implements UserRepo {

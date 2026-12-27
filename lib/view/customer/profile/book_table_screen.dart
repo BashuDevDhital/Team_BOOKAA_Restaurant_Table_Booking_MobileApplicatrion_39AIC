@@ -1,5 +1,6 @@
-import 'package:flutter/material.dart';
 import 'dart:async';
+import 'dart:io';
+import 'package:flutter/material.dart';
 import '../dashboard/explore_screen.dart';
 import '../dashboard/booking_confirmed_screen.dart';
 
@@ -19,9 +20,9 @@ class BookTableScreen extends StatefulWidget {
 
   const BookTableScreen({
     super.key,
-    this.restaurant = 'The Olive Room',
-    this.subtitle = 'Italian · City Centre',
-    this.imageAsset = 'assets/images/img.png',
+    this.restaurant = 'The Rosemary Kitchen',
+    this.subtitle = 'French · Old Quarter',
+    this.imageAsset = 'assets/images/img_5.png',
   });
 
   @override
@@ -47,13 +48,13 @@ class _BookTableScreenState extends State<BookTableScreen> {
   int _guests = 2;
   int _timeIndex = 2;
 
-  Restaurant get _current => restaurants[_restaurantIndex];
+  Restaurant get _current => defaultRestaurants[_restaurantIndex];
 
   @override
   void initState() {
     super.initState();
 
-    final start = restaurants.indexWhere((r) => r.name == widget.restaurant);
+    final start = defaultRestaurants.indexWhere((r) => r.name == widget.restaurant);
     _restaurantIndex = start == -1 ? 0 : start;
     _pageController = PageController(initialPage: _restaurantIndex);
     _startAutoSlide();
@@ -67,7 +68,7 @@ class _BookTableScreenState extends State<BookTableScreen> {
     _autoSlideTimer?.cancel();
     _autoSlideTimer = Timer.periodic(const Duration(seconds: 3), (timer) {
       if (!_pageController.hasClients) return;
-      final next = (_restaurantIndex + 1) % restaurants.length;
+      final next = (_restaurantIndex + 1) % defaultRestaurants.length;
       _pageController.animateToPage(
         next,
         duration: const Duration(milliseconds: 500),
@@ -96,6 +97,7 @@ class _BookTableScreenState extends State<BookTableScreen> {
   void _confirm() {
     final r = _current;
     final bookingId = 'BK-${1000 + DateTime.now().millisecondsSinceEpoch % 9000}';
+    final photo = r.images.isNotEmpty ? r.images.first : 'assets/images/img_5.png';
 
     Navigator.pushReplacement(
       context,
@@ -103,13 +105,50 @@ class _BookTableScreenState extends State<BookTableScreen> {
         builder: (_) => BookingConfirmedScreen(
           restaurant: r.name,
           address: r.address,
-          imageAsset: r.imageAsset,
+          imageAsset: photo,
           date: _selectedDate,
           time: _times[_timeIndex],
           guests: _guests,
           bookingId: bookingId,
         ),
       ),
+    );
+  }
+
+  Widget _buildImage(String imgPath) {
+    if (imgPath.startsWith('http://') || imgPath.startsWith('https://')) {
+      return Image.network(
+        imgPath,
+        width: double.infinity,
+        height: double.infinity,
+        fit: BoxFit.cover,
+        errorBuilder: (_, __, ___) => _imageError(),
+      );
+    }
+    final file = File(imgPath);
+    if (file.existsSync()) {
+      return Image.file(
+        file,
+        width: double.infinity,
+        height: double.infinity,
+        fit: BoxFit.cover,
+        errorBuilder: (_, __, ___) => _imageError(),
+      );
+    }
+    return Image.asset(
+      imgPath,
+      width: double.infinity,
+      height: double.infinity,
+      fit: BoxFit.cover,
+      errorBuilder: (_, __, ___) => _imageError(),
+    );
+  }
+
+  Widget _imageError() {
+    return Container(
+      color: Colors.grey.shade200,
+      alignment: Alignment.center,
+      child: const Icon(Icons.restaurant, color: _C.accent, size: 36),
     );
   }
 
@@ -204,22 +243,12 @@ class _BookTableScreenState extends State<BookTableScreen> {
             onPointerDown: (_) => _startAutoSlide(),
             child: PageView.builder(
               controller: _pageController,
-              itemCount: restaurants.length,
+              itemCount: defaultRestaurants.length,
               onPageChanged: (i) => setState(() => _restaurantIndex = i),
               itemBuilder: (context, i) {
-                return Image.asset(
-                  restaurants[i].imageAsset,
-                  width: double.infinity,
-                  height: double.infinity,
-                  fit: BoxFit.cover,
-                  errorBuilder: (context, error, stackTrace) {
-                    return Container(
-                      color: Colors.grey.shade200,
-                      alignment: Alignment.center,
-                      child: const Text('Image not found'),
-                    );
-                  },
-                );
+                final photos = defaultRestaurants[i].images;
+                final img = photos.isNotEmpty ? photos.first : 'assets/images/img_5.png';
+                return _buildImage(img);
               },
             ),
           ),
@@ -228,15 +257,14 @@ class _BookTableScreenState extends State<BookTableScreen> {
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: List.generate(
-            restaurants.length,
-                (i) => AnimatedContainer(
+            defaultRestaurants.length,
+            (i) => AnimatedContainer(
               duration: const Duration(milliseconds: 250),
               margin: const EdgeInsets.symmetric(horizontal: 4),
               width: _restaurantIndex == i ? 20 : 8,
               height: 8,
               decoration: BoxDecoration(
-                color:
-                _restaurantIndex == i ? _C.accent : Colors.grey.shade300,
+                color: _restaurantIndex == i ? _C.accent : Colors.grey.shade300,
                 borderRadius: BorderRadius.circular(10),
               ),
             ),
@@ -248,6 +276,7 @@ class _BookTableScreenState extends State<BookTableScreen> {
 
   Widget _restaurantRow() {
     final r = _current;
+    final photo = r.images.isNotEmpty ? r.images.first : 'assets/images/img_5.png';
     return Row(
       children: [
         ClipRRect(
@@ -255,17 +284,7 @@ class _BookTableScreenState extends State<BookTableScreen> {
           child: SizedBox(
             width: 56,
             height: 56,
-            child: Image.asset(
-              r.imageAsset,
-              fit: BoxFit.cover,
-              errorBuilder: (context, error, stackTrace) => const DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: [Color(0xFF7A8F6E), Color(0xFF2F4A3A)],
-                  ),
-                ),
-              ),
-            ),
+            child: _buildImage(photo),
           ),
         ),
         const SizedBox(width: 12),
@@ -291,10 +310,10 @@ class _BookTableScreenState extends State<BookTableScreen> {
   }
 
   Widget _sectionTitle(String text) => Text(
-    text,
-    style: const TextStyle(
-        fontSize: 16, fontWeight: FontWeight.w600, color: _C.ink),
-  );
+        text,
+        style: const TextStyle(
+            fontSize: 16, fontWeight: FontWeight.w600, color: _C.ink),
+      );
 
   Widget _dateSection() {
     final d = _selectedDate;
@@ -379,7 +398,7 @@ class _BookTableScreenState extends State<BookTableScreen> {
               IconButton(
                 tooltip: 'Fewer guests',
                 onPressed:
-                _guests > 1 ? () => setState(() => _guests--) : null,
+                    _guests > 1 ? () => setState(() => _guests--) : null,
                 icon: const Icon(Icons.remove, size: 20),
                 color: _C.ink,
               ),
@@ -397,7 +416,7 @@ class _BookTableScreenState extends State<BookTableScreen> {
               IconButton(
                 tooltip: 'More guests',
                 onPressed:
-                _guests < 10 ? () => setState(() => _guests++) : null,
+                    _guests < 10 ? () => setState(() => _guests++) : null,
                 icon: const Icon(Icons.add, size: 20),
                 color: _C.ink,
               ),

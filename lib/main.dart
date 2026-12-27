@@ -4,9 +4,9 @@ import 'package:firebase_core/firebase_core.dart';
 
 import 'firebase_options.dart';
 
-import 'Repository/user_repo.dart';
-import 'Repository/user_repo_impl.dart';
-import 'viewmodel/user_view_model.dart';
+import 'Repository/customer/user_repo.dart';
+import 'Repository/customer/user_repo_impl.dart';
+import 'viewmodel/customer/user_view_model.dart';
 
 import 'Repository/partner/partner_auth_repository.dart';
 import 'Repository/partner/partner_auth_repository_impl.dart';

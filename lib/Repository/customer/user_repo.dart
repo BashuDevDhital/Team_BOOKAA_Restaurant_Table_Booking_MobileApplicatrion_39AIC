@@ -1,4 +1,4 @@
-import '../model/user_model.dart';
+import 'package:boo_kaa/model/customer/user_model.dart';
 
 abstract class UserRepo {
   Future<String> login(String email, String password);

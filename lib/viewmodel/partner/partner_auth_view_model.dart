@@ -201,7 +201,12 @@ class PartnerAuthViewModel extends ChangeNotifier {
     required String contact,
     required TimeOfDay opensAt,
     required TimeOfDay closesAt,
+    String? cuisine,
+    String? tagline,
+    String? description,
+    String? speciality,
     String? photoPath,
+    List<String>? photos,
   }) async {
     final nameErr = validateName(name);
     final addrErr = validateAddress(address);
@@ -225,22 +230,32 @@ class PartnerAuthViewModel extends ChangeNotifier {
           RestaurantAccount(
             id: 'rest_${DateTime.now().millisecondsSinceEpoch}',
             name: name,
+            cuisine: cuisine ?? 'CASUAL DINING',
             address: address,
             contact: contact,
             contactType: contactType,
             opensAt: opensAt,
             closesAt: closesAt,
+            tagline: tagline ?? '',
+            description: description ?? '',
+            speciality: speciality ?? '',
             photoPath: photoPath,
+            photos: photos ?? [],
           );
 
       final updated = base.copyWith(
         name: name,
+        cuisine: cuisine ?? base.cuisine,
         address: address,
         contact: contact,
         contactType: contactType,
         opensAt: opensAt,
         closesAt: closesAt,
+        tagline: tagline ?? base.tagline,
+        description: description ?? base.description,
+        speciality: speciality ?? base.speciality,
         photoPath: photoPath ?? base.photoPath,
+        photos: photos ?? base.photos,
       );
 
       final result = await _repository.updateAccount(updated);
