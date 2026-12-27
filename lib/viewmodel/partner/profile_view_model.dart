@@ -108,7 +108,13 @@ class ProfileViewModel extends ChangeNotifier {
     }
   }
 
-  Future<String?> addMenuItem(String nameStr, String priceStr) async {
+  Future<String?> addMenuItem(
+    String nameStr,
+    String priceStr, {
+    String descriptionStr = '',
+    String? photoPath,
+    bool isChefSpecial = false,
+  }) async {
     final nameTrimmed = nameStr.trim();
     final priceTrimmed = priceStr.trim();
 
@@ -125,7 +131,13 @@ class ProfileViewModel extends ChangeNotifier {
     }
 
     try {
-      await _menuRepository.addItem(nameTrimmed, price);
+      await _menuRepository.addItem(
+        nameTrimmed,
+        price,
+        description: descriptionStr,
+        photoPath: photoPath,
+        isChefSpecial: isChefSpecial,
+      );
       return null;
     } catch (e) {
       return e.toString().replaceAll('Exception: ', '');

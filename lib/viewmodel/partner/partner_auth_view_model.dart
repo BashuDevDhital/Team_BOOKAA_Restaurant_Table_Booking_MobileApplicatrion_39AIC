@@ -201,6 +201,7 @@ class PartnerAuthViewModel extends ChangeNotifier {
     required String contact,
     required TimeOfDay opensAt,
     required TimeOfDay closesAt,
+    String? category,
     String? cuisine,
     String? tagline,
     String? description,
@@ -230,6 +231,7 @@ class PartnerAuthViewModel extends ChangeNotifier {
           RestaurantAccount(
             id: 'rest_${DateTime.now().millisecondsSinceEpoch}',
             name: name,
+            category: category ?? 'Fine Dining',
             cuisine: cuisine ?? 'CASUAL DINING',
             address: address,
             contact: contact,
@@ -245,6 +247,7 @@ class PartnerAuthViewModel extends ChangeNotifier {
 
       final updated = base.copyWith(
         name: name,
+        category: category ?? base.category,
         cuisine: cuisine ?? base.cuisine,
         address: address,
         contact: contact,

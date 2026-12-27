@@ -102,13 +102,13 @@ class Restaurant {
       return 'Open today · $opens – $closes';
     }
 
-    final name = map['name'] as String? ?? 'Restaurant';
-    final cuisine = map['cuisine'] as String? ?? 'FRENCH · BISTRO';
-    final address = map['address'] as String? ?? 'City Centre';
-    final tagline = map['tagline'] as String? ?? 'A wonderful dining experience';
+    final name = map['name'] as String? ?? 'Thapa Restaurant';
+    final cuisine = map['cuisine'] as String? ?? 'NEPALI · AUTHENTIC CUISINE';
+    final address = map['address'] as String? ?? 'Thamel Marg, Ward 26, Kathmandu';
+    final tagline = map['tagline'] as String? ?? 'Authentic Nepali & Continental Flavours';
     final description = map['description'] as String? ??
-        'Candlelit tables, a short wine list and slow-cooked classics. A romantic choice for dinner.';
-    final speciality = map['speciality'] as String? ?? 'Classic, slow-cooked signature dishes';
+        'Experience authentic Nepali hospitality, traditional Thakali thali, and delicious continental dishes in Kathmandu.';
+    final speciality = map['speciality'] as String? ?? 'Traditional Thakali Thali & Momo Specials';
 
     return Restaurant(
       id: doc.id,
@@ -122,23 +122,24 @@ class Restaurant {
       speciality: speciality,
       description: description,
       images: parsePhotos(map['photos']),
-      tint: const Color(0xFF6B4E71),
+      tint: const Color(0xFFC2410C),
       specials: const [
-        MenuItem('Truffle Tagliatelle', 'Fresh pasta, black truffle', 1850.0, 'assets/images/img_7.png'),
-        MenuItem('Wood-fired Margherita', 'San Marzano, fior di latte', 1400.0, 'assets/images/img_8.png'),
-        MenuItem('Tiramisu', 'Classic, made daily', 750.0, 'assets/images/img_9.png'),
+        MenuItem('Special Thakali Thali Set', 'Local rice, mutton curry, lentil, ghee, pickles', 650.0, 'assets/images/img_12.png'),
+        MenuItem('Steamed Chicken Momo', 'Handmade dumplings with spicy tomato chutney', 250.0, 'assets/images/img_14.png'),
+        MenuItem('Nepali Masala Chiya', 'Spiced milk tea made fresh', 80.0, 'assets/images/img_18.png'),
       ],
       menu: const [
         MenuSection('Starters', [
-          MenuItem('French Onion Soup', 'Gruyère croûton', 950.0, 'assets/images/img_14.png'),
-          MenuItem('Burrata & Tomato', 'Creamy burrata, heirloom tomato, basil', 900.0, 'assets/images/img_9.png'),
+          MenuItem('Steamed Chicken Momo', 'Handmade dumplings with spicy tomato chutney', 250.0, 'assets/images/img_14.png'),
+          MenuItem('Choila & Bara Set', 'Spiced grilled meat with traditional Newari bara', 350.0, 'assets/images/img_9.png'),
         ]),
         MenuSection('Mains', [
-          MenuItem('Coq au Vin', 'Red wine, mushrooms, lardons', 2100.0, 'assets/images/img_12.png'),
-          MenuItem('Steak Frites', 'Peppercorn sauce', 2600.0, 'assets/images/img_19.png'),
+          MenuItem('Special Thakali Thali Set', 'Local rice, mutton curry, lentil, ghee, pickles', 650.0, 'assets/images/img_12.png'),
+          MenuItem('Chicken Sekuwa Platter', 'Charcoal grilled marinated chicken skewers', 450.0, 'assets/images/img_19.png'),
         ]),
-        MenuSection('Desserts', [
-          MenuItem('Crème Brûlée', 'Vanilla bean', 750.0, 'assets/images/img_18.png'),
+        MenuSection('Desserts & Drinks', [
+          MenuItem('Nepali Masala Chiya', 'Spiced milk tea made fresh', 80.0, 'assets/images/img_18.png'),
+          MenuItem('Juju Dhau', 'King curd from Bhaktapur', 150.0, 'assets/images/img_21.png'),
         ]),
       ],
     );
@@ -147,72 +148,40 @@ class Restaurant {
 
 const List<Restaurant> defaultRestaurants = [
   Restaurant(
-    id: 'demo_1',
-    name: 'The Rosemary Kitchen',
-    tag: 'FRENCH · BISTRO',
-    cuisine: 'French',
-    area: 'Old Quarter',
-    address: '9 Hill Street, Old Quarter',
-    hours: 'Open today · 5:00 PM – 11:00 PM',
-    tagline: 'A corner of Paris',
-    speciality: 'Classic, slow-cooked French bistro dishes',
+    id: 'thapa_rest_01',
+    name: 'Thapa Restaurant',
+    tag: 'NEPALI · AUTHENTIC CUISINE',
+    cuisine: 'Nepali',
+    area: 'Thamel, Kathmandu',
+    address: 'Thamel Marg, Ward 26, Kathmandu',
+    hours: 'Open today · 10:00 AM – 10:00 PM',
+    tagline: 'Authentic Nepali & Continental Flavours',
+    speciality: 'Traditional Thakali Thali & Momo Specials',
     description:
-        'Candlelit tables, a short wine list and slow-cooked French classics. A romantic choice for dinner.',
-    tint: Color(0xFF6B4E71),
+        'Experience authentic Nepali hospitality, traditional Thakali thali, and delicious continental dishes in Kathmandu.',
+    tint: Color(0xFFC2410C),
     images: [
       'assets/images/img_5.png',
       'assets/images/img.png',
       'assets/images/img_2.png',
-      'assets/images/img_3.png',
-      'assets/images/img_4.png',
     ],
     specials: [
-      MenuItem('Coq au Vin', 'Red wine, mushrooms, lardons', 2100.0, 'assets/images/img_12.png'),
-      MenuItem('French Onion Soup', 'Gruyère croûton', 950.0, 'assets/images/img_14.png'),
-      MenuItem('Crème Brûlée', 'Vanilla bean', 750.0, 'assets/images/img_18.png'),
+      MenuItem('Special Thakali Thali Set', 'Local rice, mutton curry, lentil, ghee, pickles', 650.0, 'assets/images/img_12.png'),
+      MenuItem('Steamed Chicken Momo', 'Handmade dumplings with spicy tomato chutney', 250.0, 'assets/images/img_14.png'),
+      MenuItem('Nepali Masala Chiya', 'Spiced milk tea made fresh', 80.0, 'assets/images/img_18.png'),
     ],
     menu: [
       MenuSection('Starters', [
-        MenuItem('French Onion Soup', 'Gruyère croûton', 950.0, 'assets/images/img_14.png'),
-        MenuItem('Escargots', 'Garlic and parsley butter', 1100.0, 'assets/images/img_21.png'),
+        MenuItem('Steamed Chicken Momo', 'Handmade dumplings with spicy tomato chutney', 250.0, 'assets/images/img_14.png'),
+        MenuItem('Choila & Bara Set', 'Spiced grilled meat with traditional Newari bara', 350.0, 'assets/images/img_9.png'),
       ]),
       MenuSection('Mains', [
-        MenuItem('Coq au Vin', 'Red wine, mushrooms, lardons', 2100.0, 'assets/images/img_12.png'),
-        MenuItem('Steak Frites', 'Peppercorn sauce', 2600.0, 'assets/images/img_19.png'),
+        MenuItem('Special Thakali Thali Set', 'Local rice, mutton curry, lentil, ghee, pickles', 650.0, 'assets/images/img_12.png'),
+        MenuItem('Chicken Sekuwa Platter', 'Charcoal grilled marinated chicken skewers', 450.0, 'assets/images/img_19.png'),
       ]),
-      MenuSection('Desserts', [
-        MenuItem('Crème Brûlée', 'Vanilla bean', 750.0, 'assets/images/img_18.png'),
-      ]),
-    ],
-  ),
-  Restaurant(
-    id: 'demo_2',
-    name: 'The Olive Room',
-    tag: 'ITALIAN · CASUAL DINING',
-    cuisine: 'Italian',
-    area: 'City Centre',
-    address: '24 Park Street, City Centre',
-    hours: 'Open today · 12:00 PM – 10:00 PM',
-    tagline: 'A little taste of Italy',
-    speciality: 'Handmade pasta & wood-fired pizza',
-    description:
-        'Seasonal Italian plates, warm interiors and good company. A welcoming spot for your next lunch or catch-up.',
-    tint: Color(0xFF5B6E4F),
-    images: [
-      'assets/images/img.png',
-      'assets/images/img_7.png',
-      'assets/images/img_8.png',
-    ],
-    specials: [
-      MenuItem('Truffle Tagliatelle', 'Fresh pasta, black truffle', 1850.0, 'assets/images/img_7.png'),
-      MenuItem('Wood-fired Margherita', 'San Marzano, fior di latte', 1400.0, 'assets/images/img_8.png'),
-    ],
-    menu: [
-      MenuSection('Starters', [
-        MenuItem('Burrata & Tomato', 'Creamy burrata, heirloom tomato, basil', 900.0, 'assets/images/img_9.png'),
-      ]),
-      MenuSection('Mains', [
-        MenuItem('Truffle Tagliatelle', 'Fresh pasta, black truffle', 1850.0, 'assets/images/img_7.png'),
+      MenuSection('Desserts & Drinks', [
+        MenuItem('Nepali Masala Chiya', 'Spiced milk tea made fresh', 80.0, 'assets/images/img_18.png'),
+        MenuItem('Juju Dhau', 'King curd from Bhaktapur', 150.0, 'assets/images/img_21.png'),
       ]),
     ],
   ),
@@ -351,9 +320,11 @@ class _ExploreScreenState extends State<ExploreScreen> {
                     context,
                     MaterialPageRoute(
                       builder: (_) => BookTableScreen(
+                        restaurantId: currentRestaurant.id,
                         restaurant: currentRestaurant.name,
                         subtitle: '${currentRestaurant.cuisine} · ${currentRestaurant.area}',
                         imageAsset: photos.first,
+                        photos: photos,
                       ),
                     ),
                   ),
@@ -680,21 +651,51 @@ class _FoodImage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(10),
-      child: Image.asset(
-        item.imageAsset,
+    final imgPath = item.imageAsset;
+    Widget child;
+
+    if (imgPath.startsWith('http://') || imgPath.startsWith('https://')) {
+      child = Image.network(
+        imgPath,
         height: size,
         width: width ?? size,
         fit: BoxFit.cover,
-        errorBuilder: (context, error, stackTrace) => Container(
+        errorBuilder: (_, __, ___) => _errorPlaceholder(),
+      );
+    } else {
+      final file = File(imgPath);
+      if (file.existsSync()) {
+        child = Image.file(
+          file,
           height: size,
           width: width ?? size,
-          alignment: Alignment.center,
-          color: _C.badge,
-          child: Icon(Icons.restaurant, size: size * 0.4, color: _C.accent),
-        ),
-      ),
+          fit: BoxFit.cover,
+          errorBuilder: (_, __, ___) => _errorPlaceholder(),
+        );
+      } else {
+        child = Image.asset(
+          imgPath,
+          height: size,
+          width: width ?? size,
+          fit: BoxFit.cover,
+          errorBuilder: (_, __, ___) => _errorPlaceholder(),
+        );
+      }
+    }
+
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(10),
+      child: child,
+    );
+  }
+
+  Widget _errorPlaceholder() {
+    return Container(
+      height: size,
+      width: width ?? size,
+      alignment: Alignment.center,
+      color: _C.badge,
+      child: Icon(Icons.restaurant, size: size * 0.4, color: _C.accent),
     );
   }
 }

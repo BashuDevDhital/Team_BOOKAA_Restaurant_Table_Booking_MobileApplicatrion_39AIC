@@ -2,10 +2,19 @@ import 'package:flutter/material.dart';
 
 enum ContactType { email, phone }
 
+const List<String> restaurantCategories = [
+  'Fine Dining',
+  'Cafes',
+  'Family Dining',
+  'Fast Food',
+  'Celebrations',
+];
+
 @immutable
 class RestaurantAccount {
   final String id;
   final String name;
+  final String category;
   final String cuisine;
   final String address;
   final String contact;
@@ -21,6 +30,7 @@ class RestaurantAccount {
   const RestaurantAccount({
     required this.id,
     required this.name,
+    this.category = 'Fine Dining',
     this.cuisine = 'CASUAL DINING',
     required this.address,
     required this.contact,
@@ -38,6 +48,7 @@ class RestaurantAccount {
     return {
       'id': id,
       'name': name,
+      'category': category,
       'cuisine': cuisine,
       'address': address,
       'contact': contact,
@@ -78,6 +89,7 @@ class RestaurantAccount {
     return RestaurantAccount(
       id: map['id'] as String? ?? '',
       name: map['name'] as String? ?? '',
+      category: map['category'] as String? ?? 'Fine Dining',
       cuisine: map['cuisine'] as String? ?? 'CASUAL DINING',
       address: map['address'] as String? ?? '',
       contact: map['contact'] as String? ?? '',
@@ -95,6 +107,7 @@ class RestaurantAccount {
   RestaurantAccount copyWith({
     String? id,
     String? name,
+    String? category,
     String? cuisine,
     String? address,
     String? contact,
@@ -110,6 +123,7 @@ class RestaurantAccount {
     return RestaurantAccount(
       id: id ?? this.id,
       name: name ?? this.name,
+      category: category ?? this.category,
       cuisine: cuisine ?? this.cuisine,
       address: address ?? this.address,
       contact: contact ?? this.contact,
@@ -131,6 +145,7 @@ class RestaurantAccount {
           runtimeType == other.runtimeType &&
           id == other.id &&
           name == other.name &&
+          category == other.category &&
           cuisine == other.cuisine &&
           address == other.address &&
           contact == other.contact &&
@@ -146,6 +161,7 @@ class RestaurantAccount {
   int get hashCode =>
       id.hashCode ^
       name.hashCode ^
+      category.hashCode ^
       cuisine.hashCode ^
       address.hashCode ^
       contact.hashCode ^

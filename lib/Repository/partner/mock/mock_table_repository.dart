@@ -18,77 +18,7 @@ class MockTableRepository implements TableRepository {
   }
 
   void _initMockData() {
-    final now = DateTime.now();
-
-    _tables.addAll([
-      const RestaurantTable(id: 't1', number: 1, seats: 2),
-      const RestaurantTable(id: 't2', number: 2, seats: 2),
-      const RestaurantTable(id: 't3', number: 3, seats: 4),
-      const RestaurantTable(id: 't4', number: 4, seats: 4),
-      const RestaurantTable(id: 't5', number: 5, seats: 4),
-      const RestaurantTable(id: 't6', number: 6, seats: 6),
-      const RestaurantTable(id: 't7', number: 7, seats: 6),
-      const RestaurantTable(id: 't8', number: 8, seats: 8),
-    ]);
-
-    _reservations.addAll([
-      TableReservation(
-        id: 'res_1',
-        tableId: 't3',
-        customerName: 'Aayush Shrestha',
-        guests: 4,
-        time: now.add(const Duration(minutes: 30)),
-        hasPreOrder: true,
-      ),
-      TableReservation(
-        id: 'res_2',
-        tableId: 't3',
-        customerName: 'Rojina Karki',
-        guests: 2,
-        time: now.add(const Duration(hours: 3)),
-        hasPreOrder: false,
-      ),
-      TableReservation(
-        id: 'res_3',
-        tableId: 't5',
-        customerName: 'Sita Gurung',
-        guests: 2,
-        time: now.add(const Duration(minutes: 90)),
-        hasPreOrder: false,
-      ),
-      TableReservation(
-        id: 'res_4',
-        tableId: 't6',
-        customerName: 'Bishal Nepal',
-        guests: 6,
-        time: now.add(const Duration(minutes: 60)),
-        hasPreOrder: true,
-      ),
-    ]);
-
-    _queue.addAll([
-      QueueEntry(
-        id: 'q_1',
-        tableId: 't3',
-        customerName: 'Prakash Thapa',
-        partySize: 3,
-        joinedAt: now.subtract(const Duration(minutes: 12)),
-      ),
-      QueueEntry(
-        id: 'q_2',
-        tableId: 't3',
-        customerName: 'Rojina Karki',
-        partySize: 2,
-        joinedAt: now.subtract(const Duration(minutes: 5)),
-      ),
-      QueueEntry(
-        id: 'q_3',
-        tableId: 't6',
-        customerName: 'Anil Maharjan',
-        partySize: 4,
-        joinedAt: now.subtract(const Duration(minutes: 8)),
-      ),
-    ]);
+    // Empty list: Tables are added dynamically by the partner
   }
 
   List<TableOverview> _buildOverview() {

@@ -11,7 +11,7 @@ import 'viewmodel/customer/user_view_model.dart';
 import 'Repository/partner/partner_auth_repository.dart';
 import 'Repository/partner/partner_auth_repository_impl.dart';
 import 'Repository/partner/table_repository.dart';
-import 'Repository/partner/mock/mock_table_repository.dart';
+import 'Repository/partner/table_repository_impl.dart';
 import 'Repository/partner/order_repository.dart';
 import 'Repository/partner/mock/mock_order_repository.dart';
 import 'Repository/partner/menu_repository.dart';
@@ -56,7 +56,7 @@ class BooKaaApp extends StatelessWidget {
           create: (_) => PartnerAuthRepositoryImpl(),
         ),
         Provider<TableRepository>(
-          create: (_) => MockTableRepository(),
+          create: (_) => TableRepositoryImpl(),
         ),
         Provider<OrderRepository>(
           create: (context) => MockOrderRepository(

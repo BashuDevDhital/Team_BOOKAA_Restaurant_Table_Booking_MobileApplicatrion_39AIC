@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
 import '../../../app_theme.dart';
+import '../../../model/partner/restaurant_account.dart';
 import '../../../viewmodel/partner/partner_auth_view_model.dart';
 
 class EditProfileScreen extends StatefulWidget {
@@ -24,6 +25,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   late TimeOfDay _opensAt;
   late TimeOfDay _closesAt;
   late List<String> _photos;
+  late String _selectedCategory;
 
   final ImagePicker _picker = ImagePicker();
 
@@ -37,6 +39,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     super.initState();
     final account = context.read<PartnerAuthViewModel>().currentAccount;
     _nameController = TextEditingController(text: account?.name ?? '');
+    _selectedCategory = account?.category ?? 'Fine Dining';
     _cuisineController = TextEditingController(text: account?.cuisine ?? 'FRENCH · BISTRO');
     _addressController = TextEditingController(text: account?.address ?? '');
     _contactController = TextEditingController(text: account?.contact ?? '');
@@ -164,6 +167,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
 
     final success = await vm.updateAccount(
       name: name,
+      category: _selectedCategory,
       cuisine: _cuisineController.text.trim(),
       address: address,
       contact: contact,
@@ -253,7 +257,62 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                       const SizedBox(height: 16),
                     ],
 
-                    // --- 1. Restaurant Gallery Photos Section ---
+                    // --- 1. Restaurant Category Selection ---
+                    Text(
+                      'Restaurant Category (Home Page Mood)',
+                      style: AppTheme.inter(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.textCharcoal,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      'Select one category so customers can filter your restaurant on the Home Page.',
+                      style: AppTheme.inter(
+                        fontSize: 12,
+                        color: AppColors.mutedGray,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 10,
+                      children: restaurantCategories.map((cat) {
+                        final isSelected = _selectedCategory == cat;
+                        return ChoiceChip(
+                          label: Text(
+                            cat,
+                            style: AppTheme.inter(
+                              fontSize: 13,
+                              fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                              color: isSelected ? Colors.white : AppColors.textCharcoal,
+                            ),
+                          ),
+                          selected: isSelected,
+                          selectedColor: AppColors.burntOrange,
+                          backgroundColor: AppColors.white,
+                          side: BorderSide(
+                            color: isSelected ? AppColors.burntOrange : AppColors.inputBorder,
+                            width: 1,
+                          ),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                          onSelected: (selected) {
+                            if (selected) {
+                              setState(() {
+                                _selectedCategory = cat;
+                              });
+                            }
+                          },
+                        );
+                      }).toList(),
+                    ),
+
+                    const SizedBox(height: 24),
+
+                    // --- 2. Restaurant Gallery Photos Section ---
                     Text(
                       'Restaurant Photos (Sliding Banner)',
                       style: AppTheme.inter(
@@ -373,7 +432,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
 
                     const SizedBox(height: 24),
 
-                    // --- 2. Restaurant Basic Info ---
+                    // --- 3. Restaurant Basic Info ---
                     AppTextField(
                       label: 'Restaurant name',
                       hint: 'e.g. The Rosemary Kitchen',
@@ -555,7 +614,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
 
                     const SizedBox(height: 18),
 
-                    // --- 3. Extra Details for Explore Page ---
+                    // --- 4. Extra Details for Explore Page ---
                     AppTextField(
                       label: 'Headline / Tagline',
                       hint: 'e.g. A corner of Paris',
