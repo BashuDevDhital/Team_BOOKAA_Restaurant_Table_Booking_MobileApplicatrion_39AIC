@@ -1,9 +1,10 @@
-import 'package:flutter/material.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:boo_kaa/view/customer/profile/book_table_screen.dart';
 import 'dart:async';
+import 'dart:io';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/material.dart';
+import 'package:boo_kaa/view/customer/profile/book_table_screen.dart';
 
-const String currency = '\$';
+const String currency = 'Rs. ';
 
 class _C {
   static const ink = Color(0xFF1B1B1F);
@@ -31,6 +32,7 @@ class MenuSection {
 }
 
 class Restaurant {
+  final String id;
   final String name;
   final String tag;
   final String cuisine;
@@ -40,12 +42,13 @@ class Restaurant {
   final String tagline;
   final String speciality;
   final String description;
-  final String imageAsset;
+  final List<String> images;
   final Color tint;
   final List<MenuItem> specials;
   final List<MenuSection> menu;
 
   const Restaurant({
+    required this.id,
     required this.name,
     required this.tag,
     required this.cuisine,
@@ -55,281 +58,130 @@ class Restaurant {
     required this.tagline,
     required this.speciality,
     required this.description,
-    required this.imageAsset,
+    required this.images,
     required this.tint,
     required this.specials,
     required this.menu,
   });
+
+  factory Restaurant.fromFirestoreDoc(DocumentSnapshot doc) {
+    final map = doc.data() as Map<String, dynamic>? ?? {};
+
+    List<String> parsePhotos(dynamic data) {
+      if (data is List) {
+        final list = data.map((e) => e.toString()).where((e) => e.isNotEmpty).toList();
+        if (list.isNotEmpty) return list;
+      }
+      final single = map['photoPath'] as String?;
+      if (single != null && single.isNotEmpty) {
+        return [single];
+      }
+      return ['assets/images/img_5.png'];
+    }
+
+    String formatTime(int h, int m) {
+      final period = h >= 12 ? 'PM' : 'AM';
+      final hour = h > 12 ? h - 12 : (h == 0 ? 12 : h);
+      final min = m.toString().padLeft(2, '0');
+      return '$hour:$min $period';
+    }
+
+    String parseTimeStr(dynamic opensData, dynamic closesData) {
+      String opens = '10:00 AM';
+      String closes = '10:00 PM';
+      if (opensData is Map) {
+        final h = (opensData['hour'] as num?)?.toInt() ?? 10;
+        final m = (opensData['minute'] as num?)?.toInt() ?? 0;
+        opens = formatTime(h, m);
+      }
+      if (closesData is Map) {
+        final h = (closesData['hour'] as num?)?.toInt() ?? 22;
+        final m = (closesData['minute'] as num?)?.toInt() ?? 0;
+        closes = formatTime(h, m);
+      }
+      return 'Open today · $opens – $closes';
+    }
+
+    final name = map['name'] as String? ?? 'Thapa Restaurant';
+    final cuisine = map['cuisine'] as String? ?? 'NEPALI · AUTHENTIC CUISINE';
+    final address = map['address'] as String? ?? 'Thamel Marg, Ward 26, Kathmandu';
+    final tagline = map['tagline'] as String? ?? 'Authentic Nepali & Continental Flavours';
+    final description = map['description'] as String? ??
+        'Experience authentic Nepali hospitality, traditional Thakali thali, and delicious continental dishes in Kathmandu.';
+    final speciality = map['speciality'] as String? ?? 'Traditional Thakali Thali & Momo Specials';
+
+    return Restaurant(
+      id: doc.id,
+      name: name,
+      tag: cuisine.toUpperCase(),
+      cuisine: cuisine,
+      area: address.contains(',') ? address.split(',').last.trim() : address,
+      address: address,
+      hours: parseTimeStr(map['opensAt'], map['closesAt']),
+      tagline: tagline,
+      speciality: speciality,
+      description: description,
+      images: parsePhotos(map['photos']),
+      tint: const Color(0xFFC2410C),
+      specials: const [
+        MenuItem('Special Thakali Thali Set', 'Local rice, mutton curry, lentil, ghee, pickles', 650.0, 'assets/images/img_12.png'),
+        MenuItem('Steamed Chicken Momo', 'Handmade dumplings with spicy tomato chutney', 250.0, 'assets/images/img_14.png'),
+        MenuItem('Nepali Masala Chiya', 'Spiced milk tea made fresh', 80.0, 'assets/images/img_18.png'),
+      ],
+      menu: const [
+        MenuSection('Starters', [
+          MenuItem('Steamed Chicken Momo', 'Handmade dumplings with spicy tomato chutney', 250.0, 'assets/images/img_14.png'),
+          MenuItem('Choila & Bara Set', 'Spiced grilled meat with traditional Newari bara', 350.0, 'assets/images/img_9.png'),
+        ]),
+        MenuSection('Mains', [
+          MenuItem('Special Thakali Thali Set', 'Local rice, mutton curry, lentil, ghee, pickles', 650.0, 'assets/images/img_12.png'),
+          MenuItem('Chicken Sekuwa Platter', 'Charcoal grilled marinated chicken skewers', 450.0, 'assets/images/img_19.png'),
+        ]),
+        MenuSection('Desserts & Drinks', [
+          MenuItem('Nepali Masala Chiya', 'Spiced milk tea made fresh', 80.0, 'assets/images/img_18.png'),
+          MenuItem('Juju Dhau', 'King curd from Bhaktapur', 150.0, 'assets/images/img_21.png'),
+        ]),
+      ],
+    );
+  }
 }
 
-const List<Restaurant> restaurants = [
+const List<Restaurant> defaultRestaurants = [
   Restaurant(
-    name: 'The Olive Room',
-    tag: 'ITALIAN · CASUAL DINING',
-    cuisine: 'Italian',
-    area: 'City Centre',
-    address: '24 Park Street, City Centre',
-    hours: 'Open today · 12:00 PM – 10:00 PM',
-    tagline: 'A little taste of Italy',
-    speciality: 'Handmade pasta & wood-fired pizza',
+    id: 'thapa_rest_01',
+    name: 'Thapa Restaurant',
+    tag: 'NEPALI · AUTHENTIC CUISINE',
+    cuisine: 'Nepali',
+    area: 'Thamel, Kathmandu',
+    address: 'Thamel Marg, Ward 26, Kathmandu',
+    hours: 'Open today · 10:00 AM – 10:00 PM',
+    tagline: 'Authentic Nepali & Continental Flavours',
+    speciality: 'Traditional Thakali Thali & Momo Specials',
     description:
-    'Seasonal Italian plates, warm interiors and good company. A welcoming '
-        'spot for your next lunch, catch-up or evening out.',
-    tint: Color(0xFF5B6E4F),
-    imageAsset: 'assets/images/img.png',
+        'Experience authentic Nepali hospitality, traditional Thakali thali, and delicious continental dishes in Kathmandu.',
+    tint: Color(0xFFC2410C),
+    images: [
+      'assets/images/img_5.png',
+      'assets/images/img.png',
+      'assets/images/img_2.png',
+    ],
     specials: [
-      MenuItem('Truffle Tagliatelle', 'Fresh pasta, black truffle', 18.50,
-          'assets/images/img_7.png'),
-      MenuItem('Wood-fired Margherita', 'San Marzano, fior di latte', 14.00,
-          'assets/images/img_8.png'),
-      MenuItem('Tiramisu', 'Classic, made daily', 7.50,
-          'assets/images/img_9.png'),
+      MenuItem('Special Thakali Thali Set', 'Local rice, mutton curry, lentil, ghee, pickles', 650.0, 'assets/images/img_12.png'),
+      MenuItem('Steamed Chicken Momo', 'Handmade dumplings with spicy tomato chutney', 250.0, 'assets/images/img_14.png'),
+      MenuItem('Nepali Masala Chiya', 'Spiced milk tea made fresh', 80.0, 'assets/images/img_18.png'),
     ],
     menu: [
       MenuSection('Starters', [
-        MenuItem('Burrata & Tomato', 'Creamy burrata, heirloom tomato, basil',
-            9.00, 'assets/images/img_9.png'),
-        MenuItem('Bruschetta', 'Grilled sourdough, garlic, olive oil', 7.00,
-            'assets/images/img_8.png'),
+        MenuItem('Steamed Chicken Momo', 'Handmade dumplings with spicy tomato chutney', 250.0, 'assets/images/img_14.png'),
+        MenuItem('Choila & Bara Set', 'Spiced grilled meat with traditional Newari bara', 350.0, 'assets/images/img_9.png'),
       ]),
       MenuSection('Mains', [
-        MenuItem('Truffle Tagliatelle', 'Fresh pasta, black truffle', 18.50,
-            'assets/images/img_7.png'),
-        MenuItem('Osso Buco', 'Slow-braised veal, saffron risotto', 24.00,
-            'assets/images/img_18.png'),
-        MenuItem('Wood-fired Margherita', 'San Marzano, fior di latte', 14.00,
-            'assets/images/img_8.png'),
+        MenuItem('Special Thakali Thali Set', 'Local rice, mutton curry, lentil, ghee, pickles', 650.0, 'assets/images/img_12.png'),
+        MenuItem('Chicken Sekuwa Platter', 'Charcoal grilled marinated chicken skewers', 450.0, 'assets/images/img_19.png'),
       ]),
-      MenuSection('Desserts', [
-        MenuItem('Tiramisu', 'Classic, made daily', 7.50,
-            'assets/images/img_9.png'),
-        MenuItem('Panna Cotta', 'Vanilla, seasonal berries', 6.50,
-            'assets/images/img_15.png'),
-      ]),
-    ],
-  ),
-  Restaurant(
-    name: 'The Basil Garden',
-    tag: 'PLANT-BASED · GARDEN DINING',
-    cuisine: 'Plant-based',
-    area: 'Old Town',
-    address: '12 Garden Lane, Old Town',
-    hours: 'Open today · 11:00 AM – 9:30 PM',
-    tagline: 'Fresh, green and seasonal',
-    speciality: 'Seasonal plant-based cooking',
-    description:
-    'A bright courtyard restaurant where the menu follows the seasons. '
-        'Vegetables, herbs and grains take the lead in every dish.',
-    tint: Color(0xFF3F7D4E),
-    imageAsset: 'assets/images/img_2.png',
-    specials: [
-      MenuItem('Pesto Gnocchi', 'Basil pesto, pine nuts', 14.50,
-          'assets/images/img_10.png'),
-      MenuItem('Roasted Beet Salad', 'Goat cheese, walnuts', 11.00,
-          'assets/images/img_11.png'),
-      MenuItem('Mushroom Risotto', 'Wild mushrooms, thyme', 15.50,
-          'assets/images/img_12.png'),
-    ],
-    menu: [
-      MenuSection('Small plates', [
-        MenuItem('Whipped Feta & Herbs', 'Warm flatbread', 8.00,
-            'assets/images/img_18.png'),
-        MenuItem('Grilled Sweetcorn', 'Chilli butter, lime', 7.00,
-            'assets/images/img_19.png'),
-      ]),
-      MenuSection('Mains', [
-        MenuItem('Pesto Gnocchi', 'Basil pesto, pine nuts', 14.50,
-            'assets/images/img_10.png'),
-        MenuItem('Mushroom Risotto', 'Wild mushrooms, thyme', 15.50,
-            'assets/images/img_12.png'),
-        MenuItem('Harvest Bowl', 'Grains, roasted veg, tahini', 13.50,
-            'assets/images/img_15.png'),
-      ]),
-      MenuSection('Desserts', [
-        MenuItem('Lemon & Basil Sorbet', 'Light and fresh', 5.50,
-            'assets/images/img_21.png'),
-        MenuItem('Chocolate Avocado Mousse', 'Dairy-free', 6.50,
-            'assets/images/img_9.png'),
-      ]),
-    ],
-  ),
-  Restaurant(
-    name: 'The Copper Spoon',
-    tag: 'BRITISH · MODERN COMFORT FOOD',
-    cuisine: 'British',
-    area: 'Market Square',
-    address: '5 Market Square',
-    hours: 'Open today · 10:00 AM – 10:30 PM',
-    tagline: 'Comfort food, done properly',
-    speciality: 'Sunday roast & hearty comfort food',
-    description:
-    'Generous, honest British cooking in a cosy room with an open kitchen. '
-        'Perfect for long lunches and cold evenings.',
-    tint: Color(0xFF8A5A2F),
-    imageAsset: 'assets/images/img_3.png',
-    specials: [
-      MenuItem('Sunday Roast', 'Roast beef, Yorkshire pudding', 19.50,
-          'assets/images/img_13.png'),
-      MenuItem('Fish & Chips', 'Beer-battered cod, mushy peas', 16.00,
-          'assets/images/img_14.png'),
-      MenuItem('Sticky Toffee Pudding', 'Toffee sauce, vanilla ice cream', 7.00,
-          'assets/images/img_15.png'),
-    ],
-    menu: [
-      MenuSection('Starters', [
-        MenuItem('Tomato Soup', 'Cheddar toastie soldiers', 7.50,
-            'assets/images/img_16.png'),
-        MenuItem('Scotch Egg', 'Piccalilli', 8.00,
-            'assets/images/img_17.png'),
-      ]),
-      MenuSection('Mains', [
-        MenuItem('Sunday Roast', 'Roast beef, Yorkshire pudding', 19.50,
-            'assets/images/img_13.png'),
-        MenuItem('Fish & Chips', 'Beer-battered cod, mushy peas', 16.00,
-            'assets/images/img_14.png'),
-        MenuItem('Steak & Ale Pie', 'Mash, gravy, greens', 17.50,
-            'assets/images/img_15.png'),
-      ]),
-      MenuSection('Desserts', [
-        MenuItem('Sticky Toffee Pudding', 'Toffee sauce, vanilla ice cream',
-            7.00, 'assets/images/img_9.png'),
-        MenuItem('Apple Crumble', 'Custard', 6.50,
-            'assets/images/img_21.png'),
-      ]),
-    ],
-  ),
-  Restaurant(
-    name: 'The Golden Fig',
-    tag: 'MEDITERRANEAN · MEZZE & GRILL',
-    cuisine: 'Mediterranean',
-    area: 'Harbour Road',
-    address: '31 Harbour Road',
-    hours: 'Open today · 12:00 PM – 11:00 PM',
-    tagline: 'Sharing plates by the sea',
-    speciality: 'Mezze sharing plates & charcoal grill',
-    description:
-    'Colourful mezze, charcoal-grilled meats and warm bread, made for '
-        'sharing. A relaxed spot near the harbour.',
-    tint: Color(0xFFB07A1F),
-    imageAsset: 'assets/images/img_4.png',
-    specials: [
-      MenuItem('Mixed Mezze Platter', 'Hummus, falafel, dolmades', 18.00,
-          'assets/images/img_18.png'),
-      MenuItem('Lamb Souvlaki', 'Charcoal grilled, tzatziki', 19.50,
-          'assets/images/img_19.png'),
-      MenuItem('Baklava', 'Honey, pistachio, filo', 6.50,
-          'assets/images/img_20.png'),
-    ],
-    menu: [
-      MenuSection('Mezze', [
-        MenuItem('Hummus & Warm Pita', 'Olive oil, paprika', 6.50,
-            'assets/images/img_14.png'),
-        MenuItem('Falafel', 'Tahini, pickles', 7.50,
-            'assets/images/img_19.png'),
-        MenuItem('Grilled Halloumi', 'Honey, thyme', 8.00,
-            'assets/images/img_20.png'),
-      ]),
-      MenuSection('From the grill', [
-        MenuItem('Lamb Souvlaki', 'Charcoal grilled, tzatziki', 19.50,
-            'assets/images/img_19.png'),
-        MenuItem('Grilled Sea Bream', 'Lemon, oregano', 21.00,
-            'assets/images/img_17.png'),
-      ]),
-      MenuSection('Desserts', [
-        MenuItem('Baklava', 'Honey, pistachio, filo', 6.50,
-            'assets/images/img_20.png'),
-        MenuItem('Yoghurt & Honey', 'Walnuts', 5.50,
-            'assets/images/img_21.png'),
-      ]),
-    ],
-  ),
-  Restaurant(
-    name: 'The Rosemary Kitchen',
-    tag: 'FRENCH · BISTRO',
-    cuisine: 'French',
-    area: 'Old Quarter',
-    address: '9 Hill Street, Old Quarter',
-    hours: 'Open today · 5:00 PM – 11:00 PM',
-    tagline: 'A corner of Paris',
-    speciality: 'Classic, slow-cooked French bistro dishes',
-    description:
-    'Candlelit tables, a short wine list and slow-cooked French classics. '
-        'A romantic choice for dinner.',
-    tint: Color(0xFF6B4E71),
-    imageAsset: 'assets/images/img_5.png',
-    specials: [
-      MenuItem('Coq au Vin', 'Red wine, mushrooms, lardons', 21.00,
-          'assets/images/img_12.png'),
-      MenuItem('French Onion Soup', 'Gruyère croûton', 9.50,
-          'assets/images/img_14.png'),
-      MenuItem('Crème Brûlée', 'Vanilla bean', 7.50,
-          'assets/images/img_18.png'),
-    ],
-    menu: [
-      MenuSection('Starters', [
-        MenuItem('French Onion Soup', 'Gruyère croûton', 9.50,
-            'assets/images/img_14.png'),
-        MenuItem('Escargots', 'Garlic and parsley butter', 11.00,
-            'assets/images/img_21.png'),
-      ]),
-      MenuSection('Mains', [
-        MenuItem('Coq au Vin', 'Red wine, mushrooms, lardons', 21.00,
-            'assets/images/img_12.png'),
-        MenuItem('Steak Frites', 'Peppercorn sauce', 26.00,
-            'assets/images/img_19.png'),
-        MenuItem('Ratatouille Tart', 'Provençal vegetables', 16.00,
-            'assets/images/img_9.png'),
-      ]),
-      MenuSection('Desserts', [
-        MenuItem('Crème Brûlée', 'Vanilla bean', 7.50,
-            'assets/images/img_18.png'),
-        MenuItem('Tarte Tatin', 'Caramelised apple', 8.00,
-            'assets/images/img_21.png'),
-      ]),
-    ],
-  ),
-  Restaurant(
-    name: 'The Blue Lantern',
-    tag: 'ASIAN FUSION · NOODLES & DUMPLINGS',
-    cuisine: 'Asian fusion',
-    area: 'Night Market',
-    address: '16 Lantern Street, Night Market',
-    hours: 'Open today · 4:00 PM – 12:00 AM',
-    tagline: 'Street-food flavours after dark',
-    speciality: 'Noodles & dumplings, made to order',
-    description:
-    'A lively late-night spot under paper lanterns. Hand-pulled noodles, '
-        'steaming dumplings and bold street-food flavours.',
-    tint: Color(0xFF245A78),
-    imageAsset: 'assets/images/img_6.png',
-    specials: [
-      MenuItem('Dan Dan Noodles', 'Chilli oil, minced pork', 13.50,
-          'assets/images/img_7.png'),
-      MenuItem('Pork & Chive Dumplings', 'Pan-fried, black vinegar', 9.50,
-          'assets/images/img_14.png'),
-      MenuItem('Mango Sticky Rice', 'Coconut cream', 7.00,
-          'assets/images/img_16.png'),
-    ],
-    menu: [
-      MenuSection('Small plates', [
-        MenuItem('Pork & Chive Dumplings', 'Pan-fried, black vinegar', 9.50,
-            'assets/images/img_14.png'),
-        MenuItem('Crispy Spring Rolls', 'Sweet chilli dip', 7.50,
-            'assets/images/img_9.png'),
-      ]),
-      MenuSection('Noodles & rice', [
-        MenuItem('Dan Dan Noodles', 'Chilli oil, minced pork', 13.50,
-            'assets/images/img_7.png'),
-        MenuItem('Pad Thai', 'Prawns, peanuts, lime', 14.50,
-            'assets/images/img_18.png'),
-        MenuItem('Egg Fried Rice', 'Spring onion, soy', 9.00,
-            'assets/images/img_16.png'),
-      ]),
-      MenuSection('Desserts', [
-        MenuItem('Mango Sticky Rice', 'Coconut cream', 7.00,
-            'assets/images/img_16.png'),
-        MenuItem('Mochi Ice Cream', 'Three flavours', 6.50,
-            'assets/images/img_21.png'),
+      MenuSection('Desserts & Drinks', [
+        MenuItem('Nepali Masala Chiya', 'Spiced milk tea made fresh', 80.0, 'assets/images/img_18.png'),
+        MenuItem('Juju Dhau', 'King curd from Bhaktapur', 150.0, 'assets/images/img_21.png'),
       ]),
     ],
   ),
@@ -343,30 +195,32 @@ class ExploreScreen extends StatefulWidget {
 }
 
 class _ExploreScreenState extends State<ExploreScreen> {
-  final PageController _controller = PageController();
+  final PageController _heroController = PageController();
   final ScrollController _scroll = ScrollController();
-  int _index = 0;
+  int _restaurantIndex = 0;
+  int _photoIndex = 0;
 
   Timer? _autoSlideTimer;
 
   @override
   void initState() {
     super.initState();
+    _startAutoSlide();
+  }
 
-    _autoSlideTimer = Timer.periodic(
-      const Duration(seconds: 3),
-          (timer) {
-        if (!_controller.hasClients) return;
-        if (_scroll.hasClients && _scroll.offset > 120) return;
-      },
-    );
+  void _startAutoSlide() {
+    _autoSlideTimer?.cancel();
+    _autoSlideTimer = Timer.periodic(const Duration(seconds: 4), (timer) {
+      if (!_heroController.hasClients) return;
+      if (_scroll.hasClients && _scroll.offset > 120) return;
+    });
   }
 
   @override
   void dispose() {
     _autoSlideTimer?.cancel();
     _scroll.dispose();
-    _controller.dispose();
+    _heroController.dispose();
     super.dispose();
   }
 
@@ -375,59 +229,78 @@ class _ExploreScreenState extends State<ExploreScreen> {
     return StreamBuilder<QuerySnapshot>(
       stream: FirebaseFirestore.instance.collection('restaurants').snapshots(),
       builder: (context, snapshot) {
-        List<Restaurant> displayRestaurants = List.from(restaurants);
-
+        List<Restaurant> list = [];
         if (snapshot.hasData && snapshot.data!.docs.isNotEmpty) {
-          final firestoreRestaurants = snapshot.data!.docs.map((doc) {
-            final data = doc.data() as Map<String, dynamic>;
-            return Restaurant(
-              name: data['name'] ?? 'Restaurant',
-              tag: '${data['cuisine'] ?? 'DINING'} · PARTNER RESTAURANT',
-              cuisine: data['cuisine'] ?? 'Dining',
-              area: data['location'] ?? 'Kathmandu',
-              address: data['address'] ?? 'Kathmandu',
-              hours: 'Open today · 10:00 AM – 10:00 PM',
-              tagline: data['tagline'] ?? 'Great food & ambiance',
-              speciality: data['speciality'] ?? 'Special dishes',
-              description: data['description'] ?? 'Welcome to our restaurant.',
-              imageAsset: data['imageAsset'] ?? 'assets/images/img.png',
-              tint: const Color(0xFFC2410C),
-              specials: [
-                MenuItem('Chef Special', 'Freshly prepared daily', 15.00, 'assets/images/img_7.png'),
-              ],
-              menu: [
-                MenuSection('Mains', [
-                  MenuItem('House Special', 'Chef recommendation', 12.00, 'assets/images/img_8.png'),
-                ]),
-              ],
-            );
-          }).toList();
-
-          displayRestaurants = [...firestoreRestaurants, ...restaurants];
+          list = snapshot.data!.docs.map((doc) => Restaurant.fromFirestoreDoc(doc)).toList();
+        } else {
+          list = defaultRestaurants;
         }
 
-        if (_index >= displayRestaurants.length) {
-          _index = 0;
+        if (_restaurantIndex >= list.length) {
+          _restaurantIndex = 0;
         }
 
-        final r = displayRestaurants[_index];
+        final currentRestaurant = list[_restaurantIndex];
+        final photos = currentRestaurant.images.isNotEmpty
+            ? currentRestaurant.images
+            : ['assets/images/img_5.png'];
 
         return Column(
           children: [
+            if (list.length > 1)
+              Container(
+                height: 48,
+                color: Colors.white,
+                child: ListView.builder(
+                  scrollDirection: Axis.horizontal,
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                  itemCount: list.length,
+                  itemBuilder: (context, idx) {
+                    final selected = idx == _restaurantIndex;
+                    return GestureDetector(
+                      onTap: () {
+                        setState(() {
+                          _restaurantIndex = idx;
+                          _photoIndex = 0;
+                        });
+                        if (_heroController.hasClients) {
+                          _heroController.jumpToPage(0);
+                        }
+                      },
+                      child: Container(
+                        margin: const EdgeInsets.only(right: 8),
+                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                        decoration: BoxDecoration(
+                          color: selected ? _C.accent : _C.badge,
+                          borderRadius: BorderRadius.circular(16),
+                        ),
+                        child: Text(
+                          list[idx].name,
+                          style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w700,
+                            color: selected ? Colors.white : _C.accent,
+                          ),
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              ),
             Expanded(
               child: SingleChildScrollView(
                 controller: _scroll,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _hero(displayRestaurants),
+                    _hero(photos, currentRestaurant.tint),
                     Padding(
                       padding: const EdgeInsets.fromLTRB(20, 20, 20, 16),
                       child: AnimatedSwitcher(
                         duration: const Duration(milliseconds: 250),
                         child: KeyedSubtree(
-                          key: ValueKey(_index),
-                          child: _details(context, r),
+                          key: ValueKey('${currentRestaurant.id}_$_photoIndex'),
+                          child: _details(context, currentRestaurant),
                         ),
                       ),
                     ),
@@ -445,9 +318,11 @@ class _ExploreScreenState extends State<ExploreScreen> {
                     context,
                     MaterialPageRoute(
                       builder: (_) => BookTableScreen(
-                        restaurant: r.name,
-                        subtitle: '${r.cuisine} · ${r.area}',
-                        imageAsset: r.imageAsset,
+                        restaurantId: currentRestaurant.id,
+                        restaurant: currentRestaurant.name,
+                        subtitle: '${currentRestaurant.cuisine} · ${currentRestaurant.area}',
+                        imageAsset: photos.first,
+                        photos: photos,
                       ),
                     ),
                   ),
@@ -458,8 +333,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(14),
                     ),
-                    textStyle:
-                    const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+                    textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
                   ),
                   child: const Text('Book a table'),
                 ),
@@ -471,20 +345,20 @@ class _ExploreScreenState extends State<ExploreScreen> {
     );
   }
 
-  Widget _hero(List<Restaurant> displayRestaurants) {
+  Widget _hero(List<String> photos, Color tint) {
     return ClipRRect(
       borderRadius: const BorderRadius.vertical(bottom: Radius.circular(28)),
       child: SizedBox(
-        height: 250,
+        height: 260,
         width: double.infinity,
         child: Stack(
           fit: StackFit.expand,
           children: [
             PageView.builder(
-              controller: _controller,
-              itemCount: displayRestaurants.length,
-              onPageChanged: (i) => setState(() => _index = i),
-              itemBuilder: (_, i) => _slideImage(displayRestaurants[i]),
+              controller: _heroController,
+              itemCount: photos.length,
+              onPageChanged: (i) => setState(() => _photoIndex = i),
+              itemBuilder: (_, i) => _slideImage(photos[i], tint),
             ),
             Positioned(
               top: 14,
@@ -495,11 +369,14 @@ class _ExploreScreenState extends State<ExploreScreen> {
                   children: [
                     Icon(Icons.swipe, size: 14, color: Colors.white),
                     SizedBox(width: 6),
-                    Text('Swipe for more',
-                        style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600)),
+                    Text(
+                      'Swipe for more',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
                   ],
                 )),
               ),
@@ -509,11 +386,12 @@ class _ExploreScreenState extends State<ExploreScreen> {
               right: 14,
               child: IgnorePointer(
                 child: _chip(Text(
-                  '${_index + 1} / ${displayRestaurants.length}',
+                  '${_photoIndex + 1} / ${photos.length}',
                   style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600),
+                    color: Colors.white,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                  ),
                 )),
               ),
             ),
@@ -525,14 +403,14 @@ class _ExploreScreenState extends State<ExploreScreen> {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: List.generate(
-                    displayRestaurants.length,
-                        (i) => AnimatedContainer(
+                    photos.length,
+                    (i) => AnimatedContainer(
                       duration: const Duration(milliseconds: 200),
-                      width: i == _index ? 22 : 8,
+                      width: i == _photoIndex ? 22 : 8,
                       height: 8,
                       margin: const EdgeInsets.symmetric(horizontal: 3),
                       decoration: BoxDecoration(
-                        color: i == _index ? Colors.white : Colors.white54,
+                        color: i == _photoIndex ? Colors.white : Colors.white54,
                         borderRadius: BorderRadius.circular(4),
                       ),
                     ),
@@ -546,39 +424,68 @@ class _ExploreScreenState extends State<ExploreScreen> {
     );
   }
 
-  Widget _slideImage(Restaurant r) {
-    return Image.asset(
-      r.imageAsset,
-      fit: BoxFit.cover,
-      width: double.infinity,
-      height: double.infinity,
-      errorBuilder: (context, error, stackTrace) => DecoratedBox(
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            colors: [r.tint, Colors.black87],
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-          ),
+  Widget _slideImage(String imgPath, Color tint) {
+    if (imgPath.startsWith('http://') || imgPath.startsWith('https://')) {
+      return Image.network(
+        imgPath,
+        fit: BoxFit.cover,
+        width: double.infinity,
+        height: double.infinity,
+        errorBuilder: (context, error, stackTrace) => _fallbackGradient(tint),
+      );
+    }
+    final file = File(imgPath);
+    if (file.existsSync()) {
+      return Image.file(
+        file,
+        fit: BoxFit.cover,
+        width: double.infinity,
+        height: double.infinity,
+        errorBuilder: (context, error, stackTrace) => _fallbackGradient(tint),
+      );
+    }
+    if (imgPath.startsWith('assets/')) {
+      return Image.asset(
+        imgPath,
+        fit: BoxFit.cover,
+        width: double.infinity,
+        height: double.infinity,
+        errorBuilder: (context, error, stackTrace) => _fallbackGradient(tint),
+      );
+    }
+    return _fallbackGradient(tint);
+  }
+
+  Widget _fallbackGradient(Color tint) {
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          colors: [tint, Colors.black87],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
         ),
+      ),
+      child: const Center(
+        child: Icon(Icons.restaurant, size: 48, color: Colors.white70),
       ),
     );
   }
 
   Widget _chip(Widget child) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-    decoration: BoxDecoration(
-      color: Colors.black54,
-      borderRadius: BorderRadius.circular(99),
-    ),
-    child: child,
-  );
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+        decoration: BoxDecoration(
+          color: Colors.black54,
+          borderRadius: BorderRadius.circular(99),
+        ),
+        child: child,
+      );
 
   Widget _details(BuildContext context, Restaurant r) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          r.tag,
+          r.tag.toUpperCase(),
           style: const TextStyle(
             fontSize: 11,
             fontWeight: FontWeight.w700,
@@ -603,50 +510,60 @@ class _ExploreScreenState extends State<ExploreScreen> {
           padding: EdgeInsets.symmetric(vertical: 16),
           child: Divider(height: 1, color: _C.border),
         ),
-        Text(
-          r.tagline,
-          style: const TextStyle(
-            fontSize: 18,
+        if (r.tagline.isNotEmpty) ...[
+          Text(
+            r.tagline,
+            style: const TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.w600,
+              color: _C.ink,
+            ),
+          ),
+          const SizedBox(height: 8),
+        ],
+        if (r.description.isNotEmpty) ...[
+          Text(
+            r.description,
+            style: const TextStyle(fontSize: 14, height: 1.5, color: _C.muted),
+          ),
+          const SizedBox(height: 24),
+        ],
+        const Text(
+          "Chef's specials",
+          style: TextStyle(
+            fontSize: 17,
             fontWeight: FontWeight.w600,
             color: _C.ink,
           ),
         ),
-        const SizedBox(height: 8),
-        Text(
-          r.description,
-          style: const TextStyle(fontSize: 14, height: 1.5, color: _C.muted),
-        ),
-        const SizedBox(height: 24),
-        const Text(
-          "Chef's specials",
-          style: TextStyle(
-              fontSize: 17, fontWeight: FontWeight.w600, color: _C.ink),
-        ),
         const SizedBox(height: 10),
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-          decoration: BoxDecoration(
-            color: _C.badge,
-            borderRadius: BorderRadius.circular(12),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Icon(Icons.star_rounded, size: 18, color: _C.accent),
-              const SizedBox(width: 6),
-              Flexible(
-                child: Text(
-                  'Speciality: ${r.speciality}',
-                  style: const TextStyle(
+        if (r.speciality.isNotEmpty) ...[
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            decoration: BoxDecoration(
+              color: _C.badge,
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(Icons.star_rounded, size: 18, color: _C.accent),
+                const SizedBox(width: 6),
+                Flexible(
+                  child: Text(
+                    'Speciality: ${r.speciality}',
+                    style: const TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w600,
-                      color: _C.accent),
+                      color: _C.accent,
+                    ),
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
-        ),
-        const SizedBox(height: 12),
+          const SizedBox(height: 12),
+        ],
         SizedBox(
           height: 170,
           child: ListView.separated(
@@ -668,14 +585,14 @@ class _ExploreScreenState extends State<ExploreScreen> {
   }
 
   Widget _infoRow(IconData icon, String text, Color color) => Row(
-    children: [
-      Icon(icon, size: 18, color: _C.muted),
-      const SizedBox(width: 10),
-      Expanded(
-        child: Text(text, style: TextStyle(fontSize: 14, color: color)),
-      ),
-    ],
-  );
+        children: [
+          Icon(icon, size: 18, color: _C.muted),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(text, style: TextStyle(fontSize: 14, color: color)),
+          ),
+        ],
+      );
 }
 
 class _SpecialCard extends StatelessWidget {
@@ -732,21 +649,51 @@ class _FoodImage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(10),
-      child: Image.asset(
-        item.imageAsset,
+    final imgPath = item.imageAsset;
+    Widget child;
+
+    if (imgPath.startsWith('http://') || imgPath.startsWith('https://')) {
+      child = Image.network(
+        imgPath,
         height: size,
         width: width ?? size,
         fit: BoxFit.cover,
-        errorBuilder: (context, error, stackTrace) => Container(
+        errorBuilder: (_, __, ___) => _errorPlaceholder(),
+      );
+    } else {
+      final file = File(imgPath);
+      if (file.existsSync()) {
+        child = Image.file(
+          file,
           height: size,
           width: width ?? size,
-          alignment: Alignment.center,
-          color: _C.badge,
-          child: Icon(Icons.restaurant, size: size * 0.4, color: _C.accent),
-        ),
-      ),
+          fit: BoxFit.cover,
+          errorBuilder: (_, __, ___) => _errorPlaceholder(),
+        );
+      } else {
+        child = Image.asset(
+          imgPath,
+          height: size,
+          width: width ?? size,
+          fit: BoxFit.cover,
+          errorBuilder: (_, __, ___) => _errorPlaceholder(),
+        );
+      }
+    }
+
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(10),
+      child: child,
+    );
+  }
+
+  Widget _errorPlaceholder() {
+    return Container(
+      height: size,
+      width: width ?? size,
+      alignment: Alignment.center,
+      color: _C.badge,
+      child: Icon(Icons.restaurant, size: size * 0.4, color: _C.accent),
     );
   }
 }
@@ -764,7 +711,10 @@ class _MenuList extends StatelessWidget {
         const Text(
           'Explore the menu',
           style: TextStyle(
-              fontSize: 17, fontWeight: FontWeight.w600, color: _C.ink),
+            fontSize: 17,
+            fontWeight: FontWeight.w600,
+            color: _C.ink,
+          ),
         ),
         for (final section in restaurant.menu) ...[
           const SizedBox(height: 18),
@@ -809,7 +759,10 @@ class _MenuList extends StatelessWidget {
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
-                              fontSize: 12, height: 1.3, color: _C.muted),
+                            fontSize: 12,
+                            height: 1.3,
+                            color: _C.muted,
+                          ),
                         ),
                       ],
                     ),

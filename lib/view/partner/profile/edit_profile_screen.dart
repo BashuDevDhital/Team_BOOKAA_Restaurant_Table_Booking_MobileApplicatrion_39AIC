@@ -1,6 +1,9 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
 import '../../../app_theme.dart';
+import '../../../model/partner/restaurant_account.dart';
 import '../../../viewmodel/partner/partner_auth_view_model.dart';
 
 class EditProfileScreen extends StatefulWidget {
@@ -12,11 +15,19 @@ class EditProfileScreen extends StatefulWidget {
 
 class _EditProfileScreenState extends State<EditProfileScreen> {
   late TextEditingController _nameController;
+  late TextEditingController _cuisineController;
   late TextEditingController _addressController;
   late TextEditingController _contactController;
+  late TextEditingController _taglineController;
+  late TextEditingController _descriptionController;
+  late TextEditingController _specialityController;
 
   late TimeOfDay _opensAt;
   late TimeOfDay _closesAt;
+  late List<String> _photos;
+  late String _selectedCategory;
+
+  final ImagePicker _picker = ImagePicker();
 
   String? _nameError;
   String? _addressError;
@@ -28,18 +39,58 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     super.initState();
     final account = context.read<PartnerAuthViewModel>().currentAccount;
     _nameController = TextEditingController(text: account?.name ?? '');
+    _selectedCategory = account?.category ?? 'Fine Dining';
+    _cuisineController = TextEditingController(text: account?.cuisine ?? 'FRENCH · BISTRO');
     _addressController = TextEditingController(text: account?.address ?? '');
     _contactController = TextEditingController(text: account?.contact ?? '');
+    _taglineController = TextEditingController(text: account?.tagline ?? '');
+    _descriptionController = TextEditingController(text: account?.description ?? '');
+    _specialityController = TextEditingController(text: account?.speciality ?? '');
     _opensAt = account?.opensAt ?? const TimeOfDay(hour: 10, minute: 0);
     _closesAt = account?.closesAt ?? const TimeOfDay(hour: 22, minute: 0);
+    _photos = List<String>.from(account?.photos ?? []);
   }
 
   @override
   void dispose() {
     _nameController.dispose();
+    _cuisineController.dispose();
     _addressController.dispose();
     _contactController.dispose();
+    _taglineController.dispose();
+    _descriptionController.dispose();
+    _specialityController.dispose();
     super.dispose();
+  }
+
+  Future<void> _pickPhotos() async {
+    try {
+      final List<XFile> pickedList = await _picker.pickMultiImage();
+      if (pickedList.isNotEmpty) {
+        setState(() {
+          for (final xfile in pickedList) {
+            if (!_photos.contains(xfile.path)) {
+              _photos.add(xfile.path);
+            }
+          }
+        });
+      }
+    } catch (_) {
+      try {
+        final XFile? single = await _picker.pickImage(source: ImageSource.gallery);
+        if (single != null && !_photos.contains(single.path)) {
+          setState(() {
+            _photos.add(single.path);
+          });
+        }
+      } catch (_) {}
+    }
+  }
+
+  void _removePhoto(int index) {
+    setState(() {
+      _photos.removeAt(index);
+    });
   }
 
   Future<void> _selectOpensTime() async {
@@ -116,10 +167,17 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
 
     final success = await vm.updateAccount(
       name: name,
+      category: _selectedCategory,
+      cuisine: _cuisineController.text.trim(),
       address: address,
       contact: contact,
       opensAt: _opensAt,
       closesAt: _closesAt,
+      tagline: _taglineController.text.trim(),
+      description: _descriptionController.text.trim(),
+      speciality: _specialityController.text.trim(),
+      photoPath: _photos.isNotEmpty ? _photos.first : null,
+      photos: _photos,
     );
 
     if (!mounted) return;
@@ -132,7 +190,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   @override
   Widget build(BuildContext context) {
     final vm = context.watch<PartnerAuthViewModel>();
-    final isLoading = vm.state == ViewState.loading;
+    final isLoading = vm.loading;
 
     return Scaffold(
       backgroundColor: AppColors.bgCream,
@@ -171,26 +229,24 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      'Update your profile information visible to customers.',
+                      'Update photos and details visible to customers on the Explore page.',
                       style: AppTheme.inter(
                         fontSize: 14,
                         color: AppColors.mutedGray,
                       ),
                     ),
                     const SizedBox(height: 24),
-                    if (vm.errorMessage != null &&
-                        vm.state == ViewState.error) ...[
+                    if (vm.error != null && vm.error!.isNotEmpty) ...[
                       Container(
                         width: double.infinity,
                         padding: const EdgeInsets.all(12),
                         decoration: BoxDecoration(
                           color: AppColors.errorRed.withValues(alpha: 0.1),
                           borderRadius: BorderRadius.circular(12),
-                          border:
-                              Border.all(color: AppColors.errorRed, width: 1),
+                          border: Border.all(color: AppColors.errorRed, width: 1),
                         ),
                         child: Text(
-                          vm.errorMessage!,
+                          vm.error!,
                           style: AppTheme.inter(
                             fontSize: 13,
                             fontWeight: FontWeight.w500,
@@ -200,9 +256,186 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                       ),
                       const SizedBox(height: 16),
                     ],
+
+                    // --- 1. Restaurant Category Selection ---
+                    Text(
+                      'Restaurant Category (Home Page Mood)',
+                      style: AppTheme.inter(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.textCharcoal,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      'Select one category so customers can filter your restaurant on the Home Page.',
+                      style: AppTheme.inter(
+                        fontSize: 12,
+                        color: AppColors.mutedGray,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 10,
+                      children: restaurantCategories.map((cat) {
+                        final isSelected = _selectedCategory == cat;
+                        return ChoiceChip(
+                          label: Text(
+                            cat,
+                            style: AppTheme.inter(
+                              fontSize: 13,
+                              fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                              color: isSelected ? Colors.white : AppColors.textCharcoal,
+                            ),
+                          ),
+                          selected: isSelected,
+                          selectedColor: AppColors.burntOrange,
+                          backgroundColor: AppColors.white,
+                          side: BorderSide(
+                            color: isSelected ? AppColors.burntOrange : AppColors.inputBorder,
+                            width: 1,
+                          ),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                          onSelected: (selected) {
+                            if (selected) {
+                              setState(() {
+                                _selectedCategory = cat;
+                              });
+                            }
+                          },
+                        );
+                      }).toList(),
+                    ),
+
+                    const SizedBox(height: 24),
+
+                    // --- 2. Restaurant Gallery Photos Section ---
+                    Text(
+                      'Restaurant Photos (Sliding Banner)',
+                      style: AppTheme.inter(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.textCharcoal,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      'Upload 4-6 photos from gallery to display on the Customer Explore slider.',
+                      style: AppTheme.inter(
+                        fontSize: 12,
+                        color: AppColors.mutedGray,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    SizedBox(
+                      height: 110,
+                      child: ListView.separated(
+                        scrollDirection: Axis.horizontal,
+                        itemCount: _photos.length + 1,
+                        separatorBuilder: (context, index) => const SizedBox(width: 12),
+                        itemBuilder: (context, index) {
+                          if (index == 0) {
+                            return GestureDetector(
+                              onTap: _pickPhotos,
+                              child: Container(
+                                width: 110,
+                                height: 110,
+                                decoration: BoxDecoration(
+                                  color: AppColors.white,
+                                  borderRadius: BorderRadius.circular(16),
+                                  border: Border.all(
+                                    color: AppColors.burntOrange,
+                                    width: 1.5,
+                                  ),
+                                ),
+                                child: Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    const Icon(
+                                      Icons.add_a_photo_rounded,
+                                      color: AppColors.burntOrange,
+                                      size: 26,
+                                    ),
+                                    const SizedBox(height: 6),
+                                    Text(
+                                      'Add Photos',
+                                      style: AppTheme.inter(
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w700,
+                                        color: AppColors.burntOrange,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            );
+                          }
+                          final photoPath = _photos[index - 1];
+                          final isNetwork = photoPath.startsWith('http://') || photoPath.startsWith('https://');
+                          return Stack(
+                            children: [
+                              ClipRRect(
+                                borderRadius: BorderRadius.circular(16),
+                                child: isNetwork
+                                    ? Image.network(
+                                        photoPath,
+                                        width: 110,
+                                        height: 110,
+                                        fit: BoxFit.cover,
+                                        errorBuilder: (_, __, ___) => Container(
+                                          width: 110,
+                                          height: 110,
+                                          color: AppColors.softCreamCard,
+                                          child: const Icon(Icons.restaurant, color: AppColors.burntOrange),
+                                        ),
+                                      )
+                                    : Image.file(
+                                        File(photoPath),
+                                        width: 110,
+                                        height: 110,
+                                        fit: BoxFit.cover,
+                                        errorBuilder: (_, __, ___) => Container(
+                                          width: 110,
+                                          height: 110,
+                                          color: AppColors.softCreamCard,
+                                          child: const Icon(Icons.restaurant, color: AppColors.burntOrange),
+                                        ),
+                                      ),
+                              ),
+                              Positioned(
+                                top: 6,
+                                right: 6,
+                                child: GestureDetector(
+                                  onTap: () => _removePhoto(index - 1),
+                                  child: Container(
+                                    padding: const EdgeInsets.all(4),
+                                    decoration: BoxDecoration(
+                                      color: Colors.black.withValues(alpha: 0.7),
+                                      shape: BoxShape.circle,
+                                    ),
+                                    child: const Icon(
+                                      Icons.close,
+                                      size: 14,
+                                      color: Colors.white,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          );
+                        },
+                      ),
+                    ),
+
+                    const SizedBox(height: 24),
+
+                    // --- 3. Restaurant Basic Info ---
                     AppTextField(
                       label: 'Restaurant name',
-                      hint: 'e.g. Cloud Cafe',
+                      hint: 'e.g. The Rosemary Kitchen',
                       controller: _nameController,
                       errorText: _nameError,
                       onChanged: (_) {
@@ -213,8 +446,14 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                     ),
                     const SizedBox(height: 18),
                     AppTextField(
+                      label: 'Cuisine / Tag',
+                      hint: 'e.g. FRENCH · BISTRO or ITALIAN · CASUAL DINING',
+                      controller: _cuisineController,
+                    ),
+                    const SizedBox(height: 18),
+                    AppTextField(
                       label: 'Restaurant address',
-                      hint: 'e.g. Thamel Marg, Kathmandu',
+                      hint: 'e.g. 9 Hill Street, Old Quarter',
                       controller: _addressController,
                       errorText: _addressError,
                       onChanged: (_) {
@@ -268,8 +507,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                                     ),
                                   ),
                                   child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
+                                    crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
                                       Text(
                                         'Opens',
@@ -281,8 +519,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                                       ),
                                       const SizedBox(height: 4),
                                       Row(
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.spaceBetween,
+                                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                         children: [
                                           Text(
                                             _opensAt.format(context),
@@ -322,8 +559,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                                     ),
                                   ),
                                   child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
+                                    crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
                                       Text(
                                         'Closes',
@@ -335,8 +571,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                                       ),
                                       const SizedBox(height: 4),
                                       Row(
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.spaceBetween,
+                                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                         children: [
                                           Text(
                                             _closesAt.format(context),
@@ -376,6 +611,28 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                         ],
                       ],
                     ),
+
+                    const SizedBox(height: 18),
+
+                    // --- 4. Extra Details for Explore Page ---
+                    AppTextField(
+                      label: 'Headline / Tagline',
+                      hint: 'e.g. A corner of Paris',
+                      controller: _taglineController,
+                    ),
+                    const SizedBox(height: 18),
+                    AppTextField(
+                      label: 'Chef\'s Speciality',
+                      hint: 'e.g. Classic, slow-cooked French bistro dishes',
+                      controller: _specialityController,
+                    ),
+                    const SizedBox(height: 18),
+                    AppTextField(
+                      label: 'About / Description',
+                      hint: 'Candlelit tables, a short wine list and slow-cooked French classics...',
+                      controller: _descriptionController,
+                    ),
+
                     const SizedBox(height: 32),
                     PrimaryButton(
                       label: 'Save changes',

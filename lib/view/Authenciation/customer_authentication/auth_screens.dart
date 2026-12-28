@@ -3,8 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:provider/provider.dart';
 import '../../../app_theme.dart';
-import '../../../model/user_model.dart';
-import '../../../viewmodel/user_view_model.dart';
+import '../../../model/customer/user_model.dart';
+import '../../../viewmodel/customer/user_view_model.dart';
 import '../account_type_screen.dart';
 import '../../customer/dashboard/home_screen.dart';
 
@@ -247,37 +247,6 @@ class WelcomeScreen extends StatelessWidget {
                     },
                   ),
                   const SizedBox(height: 16),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Text(
-                        'Already have an account? ',
-                        style: AppTheme.inter(
-                          fontSize: 14,
-                          color: AppColors.textCharcoal,
-                        ),
-                      ),
-                      GestureDetector(
-                        onTap: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (context) => const LoginScreen(),
-                            ),
-                          );
-                        },
-                        child: Text(
-                          'Log in',
-                          style: AppTheme.inter(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w700,
-                            color: AppColors.burntOrange,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 12),
                 ],
               ),
             ),
