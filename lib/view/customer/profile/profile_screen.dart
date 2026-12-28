@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:boo_kaa/view/Authenciation/customer_authentication/auth_screens.dart';
 import 'package:boo_kaa/app_theme.dart';
 import 'package:boo_kaa/model/customer/user_model.dart';
@@ -24,13 +25,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
   final String _memberSince = 'Member since 2026';
   File? _profilePhotoFile;
 
-  late List<BookingItem> _sampleBookings;
-  late List<SavedRestaurant> _sampleSaved;
-  late List<ReviewItem> _sampleReviews;
+  List<BookingItem> _sampleBookings = [];
+  List<SavedRestaurant> _sampleSaved = [];
+  List<ReviewItem> _sampleReviews = [];
 
   bool _isVegetarianFriendly = false;
   RangeValues _budgetRange = const RangeValues(500, 2500);
-  List<String> _favoriteCuisines = ['Nepali', 'Newari', 'Asian'];
+  List<String> _favoriteCuisines = ['Nepali', 'Indian', 'Chinese'];
   int _defaultGroupSize = 2;
 
   bool _tableReadyAlerts = true;
@@ -43,7 +44,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
   @override
   void initState() {
     super.initState();
-    _initData();
+    _loadRealDatabaseData();
+
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       final vm = Provider.of<UserViewModel>(context, listen: false);
       if (vm.users == null) {
@@ -55,196 +57,102 @@ class _ProfileScreenState extends State<ProfileScreen> {
     });
   }
 
-  void _initData() {
-    _sampleBookings = [
-      BookingItem(
-        id: '1',
-        restaurantName: 'The Workshop Eatery',
-        location: 'Jhamsikhet, Lalitpur',
-        bookingId: 'BK-2407',
-        date: 'Nov 28, 2026',
-        time: '7:00 PM',
-        guests: 4,
-        status: BookingStatus.upcoming,
-      ),
-      BookingItem(
-        id: '2',
-        restaurantName: 'Toran Dining',
-        location: 'Dwarika\'s, Battisputali',
-        bookingId: 'BK-2408',
-        date: 'Dec 02, 2026',
-        time: '8:15 PM',
-        guests: 2,
-        status: BookingStatus.upcoming,
-      ),
-      BookingItem(
-        id: '3',
-        restaurantName: 'Roadhouse Cafe',
-        location: 'Thamel, Kathmandu',
-        bookingId: 'BK-2409',
-        date: 'Dec 05, 2026',
-        time: '6:30 PM',
-        guests: 6,
-        status: BookingStatus.upcoming,
-      ),
-      BookingItem(
-        id: '4',
-        restaurantName: 'Bao Basera',
-        location: 'Jhamsikhet, Lalitpur',
-        bookingId: 'BK-2390',
-        date: 'Nov 20, 2026',
-        time: '7:30 PM',
-        guests: 2,
-        status: BookingStatus.completed,
-      ),
-      BookingItem(
-        id: '5',
-        restaurantName: 'The Old House',
-        location: 'Durbar Marg, Kathmandu',
-        bookingId: 'BK-2385',
-        date: 'Nov 15, 2026',
-        time: '8:00 PM',
-        guests: 4,
-        status: BookingStatus.completed,
-      ),
-      BookingItem(
-        id: '6',
-        restaurantName: 'Kaiser Cafe',
-        location: 'Garden of Dreams, Thamel',
-        bookingId: 'BK-2371',
-        date: 'Nov 10, 2026',
-        time: '1:00 PM',
-        guests: 2,
-        status: BookingStatus.completed,
-      ),
-      BookingItem(
-        id: '7',
-        restaurantName: 'Krishnarpan',
-        location: 'Battisputali, Kathmandu',
-        bookingId: 'BK-2362',
-        date: 'Nov 02, 2026',
-        time: '7:00 PM',
-        guests: 5,
-        status: BookingStatus.completed,
-      ),
-      BookingItem(
-        id: '8',
-        restaurantName: 'Attic Bar',
-        location: 'Lazimpat, Kathmandu',
-        bookingId: 'BK-2350',
-        date: 'Oct 28, 2026',
-        time: '8:30 PM',
-        guests: 3,
-        status: BookingStatus.completed,
-      ),
-      BookingItem(
-        id: '9',
-        restaurantName: 'Fire and Ice Pizzeria',
-        location: 'Thamel, Kathmandu',
-        bookingId: 'BK-2340',
-        date: 'Oct 18, 2026',
-        time: '6:00 PM',
-        guests: 4,
-        status: BookingStatus.cancelled,
-      ),
-      BookingItem(
-        id: '10',
-        restaurantName: 'Mezze by Roadhouse',
-        location: 'Durbar Marg, Kathmandu',
-        bookingId: 'BK-2331',
-        date: 'Oct 12, 2026',
-        time: '7:30 PM',
-        guests: 2,
-        status: BookingStatus.cancelled,
-      ),
-    ];
+  Future<void> _loadRealDatabaseData() async {
+    try {
+      final user = FirebaseAuth.instance.currentUser;
+      final userId = user?.uid ?? '';
+      final userEmail = user?.email ?? '';
 
-    _sampleSaved = [
-      SavedRestaurant(
-        id: '1',
-        name: 'Bao Basera',
-        cuisine: 'Asian Fusion',
-        location: 'Jhamsikhet',
-        distance: '1.2 km',
-        rating: 4.8,
-        reviewCount: 142,
-        priceForTwo: 'Rs. 1,200 for two',
-        availabilityText: 'Tables available',
-        category: 'Fine Dining',
-      ),
-      SavedRestaurant(
-        id: '2',
-        name: 'Roadhouse Cafe',
-        cuisine: 'Italian & Pizza',
-        location: 'Thamel',
-        distance: '2.5 km',
-        rating: 4.7,
-        reviewCount: 210,
-        priceForTwo: 'Rs. 1,500 for two',
-        availabilityText: '3 tables left',
-        category: 'Cafes',
-      ),
-      SavedRestaurant(
-        id: '3',
-        name: 'The Old House',
-        cuisine: 'French & Continental',
-        location: 'Durbar Marg',
-        distance: '3.1 km',
-        rating: 4.9,
-        reviewCount: 98,
-        priceForTwo: 'Rs. 2,800 for two',
-        availabilityText: 'Tables available',
-        category: 'Fine Dining',
-      ),
-      SavedRestaurant(
-        id: '4',
-        name: 'Himalayan Java',
-        cuisine: 'Coffee & Bakery',
-        location: 'Patan Durbar',
-        distance: '0.8 km',
-        rating: 4.6,
-        reviewCount: 320,
-        priceForTwo: 'Rs. 800 for two',
-        availabilityText: 'Tables available',
-        category: 'Cafes',
-      ),
-      SavedRestaurant(
-        id: '5',
-        name: 'Bhojan Griha',
-        cuisine: 'Authentic Newari',
-        location: 'Dilli Bazar',
-        distance: '2.0 km',
-        rating: 4.8,
-        reviewCount: 180,
-        priceForTwo: 'Rs. 2,200 for two',
-        availabilityText: '2 tables left',
-        category: 'Family',
-      ),
-    ];
+      // 1. Fetch ONLY registered restaurants from Firestore database
+      final restSnapshot = await FirebaseFirestore.instance.collection('restaurants').get();
+      List<SavedRestaurant> realSaved = [];
 
-    _sampleReviews = [
-      ReviewItem(
-        id: '1',
-        restaurantName: 'Roadhouse Cafe',
-        date: '2 days ago',
-        rating: 5.0,
-        text: 'Best wood-fired pizza in Kathmandu! Great ambiance and polite staff.',
-      ),
-      ReviewItem(
-        id: '2',
-        restaurantName: 'Bao Basera',
-        date: '1 week ago',
-        rating: 4.5,
-        text: 'Delicious pork bao buns and ramen. Booking with Boo-KAA saved us 30 mins wait.',
-      ),
-      ReviewItem(
-        id: '3',
-        restaurantName: 'The Old House',
-        date: '2 weeks ago',
-        rating: 4.5,
-        text: 'Beautiful courtyards and exquisite French cuisine. Perfect anniversary dinner.',
-      ),
-    ];
+      if (restSnapshot.docs.isNotEmpty) {
+        realSaved = restSnapshot.docs.map((doc) {
+          final data = doc.data();
+          final name = data['name'] as String? ?? 'Registered Restaurant';
+          final cuisine = data['cuisine'] as String? ?? 'Nepali';
+          final address = data['address'] as String? ?? 'Kathmandu';
+          final category = data['category'] as String? ?? 'Fine Dining';
+          final area = address.contains(',') ? address.split(',').last.trim() : address;
+
+          return SavedRestaurant(
+            id: doc.id,
+            name: name,
+            cuisine: cuisine,
+            location: area,
+            distance: 'Near you',
+            rating: 4.8,
+            reviewCount: 142,
+            priceForTwo: 'Rs. 1,200 for two',
+            availabilityText: 'Tables available',
+            category: category,
+          );
+        }).toList();
+      }
+
+      // 2. Fetch real user bookings from Firestore database
+      List<BookingItem> realBookings = [];
+      if (userId.isNotEmpty || userEmail.isNotEmpty) {
+        final bookingSnapshot = await FirebaseFirestore.instance
+            .collection('bookings')
+            .where('userId', isEqualTo: userId.isNotEmpty ? userId : userEmail)
+            .get();
+
+        if (bookingSnapshot.docs.isNotEmpty) {
+          realBookings = bookingSnapshot.docs.map((doc) {
+            final data = doc.data();
+            final statusStr = (data['status'] as String? ?? 'upcoming').toLowerCase();
+            BookingStatus status = BookingStatus.upcoming;
+            if (statusStr == 'completed') status = BookingStatus.completed;
+            if (statusStr == 'cancelled') status = BookingStatus.cancelled;
+
+            return BookingItem(
+              id: doc.id,
+              restaurantName: data['restaurantName'] as String? ?? 'Registered Restaurant',
+              location: data['location'] as String? ?? 'Kathmandu',
+              bookingId: data['bookingId'] as String? ?? doc.id,
+              date: data['date'] as String? ?? 'Today',
+              time: data['time'] as String? ?? '07:00 PM',
+              guests: (data['guests'] as num?)?.toInt() ?? 2,
+              status: status,
+            );
+          }).toList();
+        }
+      }
+
+      // 3. Fetch real user reviews from Firestore database
+      List<ReviewItem> realReviews = [];
+      if (userId.isNotEmpty) {
+        final reviewSnapshot = await FirebaseFirestore.instance
+            .collection('reviews')
+            .where('userId', isEqualTo: userId)
+            .get();
+
+        if (reviewSnapshot.docs.isNotEmpty) {
+          realReviews = reviewSnapshot.docs.map((doc) {
+            final data = doc.data();
+            return ReviewItem(
+              id: doc.id,
+              restaurantName: data['restaurantName'] as String? ?? 'Registered Restaurant',
+              date: data['date'] as String? ?? 'Recent',
+              rating: (data['rating'] as num?)?.toDouble() ?? 5.0,
+              text: data['text'] as String? ?? '',
+            );
+          }).toList();
+        }
+      }
+
+      if (mounted) {
+        setState(() {
+          _sampleSaved = realSaved;
+          _sampleBookings = realBookings;
+          _sampleReviews = realReviews;
+        });
+      }
+    } catch (e) {
+      debugPrint('Error loading Firestore database data: $e');
+    }
   }
 
   void _showSnackBar(String message) {

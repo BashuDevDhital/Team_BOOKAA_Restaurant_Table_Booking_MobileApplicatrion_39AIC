@@ -453,7 +453,7 @@ class _ReviewEditBottomSheetState extends State<ReviewEditBottomSheet> {
     _selectedRating = widget.existingReview?.rating ?? 5.0;
     _textController = TextEditingController(text: widget.existingReview?.text ?? '');
     _restaurantController = TextEditingController(
-      text: widget.restaurantName ?? widget.existingReview?.restaurantName ?? 'Roadhouse Cafe',
+      text: widget.restaurantName ?? widget.existingReview?.restaurantName ?? '',
     );
   }
 
@@ -529,7 +529,7 @@ class _ReviewEditBottomSheetState extends State<ReviewEditBottomSheet> {
           if (widget.existingReview == null && widget.restaurantName == null) ...[
             AppTextField(
               label: 'Restaurant Name',
-              hint: 'e.g. Roadhouse Cafe',
+              hint: 'e.g. Thapa Restaurant',
               controller: _restaurantController,
             ),
             const SizedBox(height: 16),
