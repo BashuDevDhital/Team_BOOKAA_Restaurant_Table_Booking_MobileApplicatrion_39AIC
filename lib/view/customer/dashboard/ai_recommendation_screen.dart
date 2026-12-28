@@ -3,6 +3,7 @@ import 'package:google_generative_ai/google_generative_ai.dart';
 import 'package:provider/provider.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:shimmer/shimmer.dart';
 import 'package:boo_kaa/app_theme.dart';
 import 'package:boo_kaa/viewmodel/customer/user_view_model.dart';
 
@@ -428,27 +429,31 @@ class _AiRecommendationScreenState extends State<AiRecommendationScreen> {
                       child: const Icon(Icons.auto_awesome, color: AppColors.white, size: 16),
                     ),
                     const SizedBox(width: 10),
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                      decoration: BoxDecoration(
-                        color: AppColors.white,
-                        borderRadius: BorderRadius.circular(18),
-                        border: Border.all(color: AppColors.inputBorder, width: 1),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const SizedBox(
-                            width: 14,
-                            height: 14,
-                            child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.primaryOrange),
-                          ),
-                          const SizedBox(width: 10),
-                          Text(
-                            'Boo-KAA AI is thinking...',
-                            style: AppTheme.dmSans(fontSize: 13, color: AppColors.mutedGray),
-                          ),
-                        ],
+                    Shimmer.fromColors(
+                      baseColor: AppColors.textCharcoal,
+                      highlightColor: AppColors.primaryOrange,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                        decoration: BoxDecoration(
+                          color: AppColors.white,
+                          borderRadius: BorderRadius.circular(18),
+                          border: Border.all(color: AppColors.inputBorder, width: 1),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const SizedBox(
+                              width: 14,
+                              height: 14,
+                              child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.primaryOrange),
+                            ),
+                            const SizedBox(width: 10),
+                            Text(
+                              'Boo-KAA AI is thinking...',
+                              style: AppTheme.dmSans(fontSize: 13, color: AppColors.mutedGray),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ],

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../../app_theme.dart';
 import '../../../viewmodel/partner/orders_view_model.dart';
+import '../../widgets/shimmer_loading.dart';
 import 'pre_order_card.dart';
 
 class OrdersScreen extends StatelessWidget {
@@ -61,13 +62,8 @@ class OrdersScreen extends StatelessWidget {
                 const SizedBox(height: 16),
                 if (ordersVm.loading &&
                     ordersVm.preOrders.isEmpty) ...[
-                  const SizedBox(height: 80),
-                  const Center(
-                    child: CircularProgressIndicator(
-                      valueColor: AlwaysStoppedAnimation<Color>(
-                          AppColors.primaryOrange),
-                    ),
-                  ),
+                  const SizedBox(height: 16),
+                  const ShimmerCardLoading(imageHeight: 160, padding: EdgeInsets.zero),
                 ] else if (ordersVm.error != null &&
                     ordersVm.error!.isNotEmpty &&
                     ordersVm.preOrders.isEmpty) ...[

@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:boo_kaa/view/customer/profile/book_table_screen.dart';
+import '../../widgets/shimmer_loading.dart';
 
 const String currency = 'Rs. ';
 
@@ -229,6 +230,13 @@ class _ExploreScreenState extends State<ExploreScreen> {
     return StreamBuilder<QuerySnapshot>(
       stream: FirebaseFirestore.instance.collection('restaurants').snapshots(),
       builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return const Padding(
+            padding: EdgeInsets.symmetric(horizontal: 16, vertical: 24),
+            child: ShimmerCardLoading(imageHeight: 220, padding: EdgeInsets.zero),
+          );
+        }
+
         List<Restaurant> list = [];
         if (snapshot.hasData && snapshot.data!.docs.isNotEmpty) {
           list = snapshot.data!.docs.map((doc) => Restaurant.fromFirestoreDoc(doc)).toList();

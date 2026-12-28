@@ -4,6 +4,7 @@ import '../../../app_theme.dart';
 import '../../../model/partner/table_overview.dart';
 import '../../../viewmodel/partner/dashboard_view_model.dart';
 import '../../../viewmodel/partner/partner_auth_view_model.dart';
+import '../../widgets/shimmer_loading.dart';
 import 'add_table_sheet.dart';
 import 'table_card.dart';
 
@@ -252,13 +253,8 @@ class DashboardScreen extends StatelessWidget {
                 const SizedBox(height: 28),
                 if (dashVm.loading &&
                     dashVm.tables.isEmpty) ...[
-                  const SizedBox(height: 60),
-                  const Center(
-                    child: CircularProgressIndicator(
-                      valueColor: AlwaysStoppedAnimation<Color>(
-                          AppColors.primaryOrange),
-                    ),
-                  ),
+                  const SizedBox(height: 16),
+                  const ShimmerCardLoading(imageHeight: 140, padding: EdgeInsets.zero),
                 ] else if (dashVm.error != null &&
                     dashVm.error!.isNotEmpty &&
                     dashVm.tables.isEmpty) ...[
