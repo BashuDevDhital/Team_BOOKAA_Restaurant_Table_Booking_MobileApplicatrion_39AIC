@@ -287,7 +287,6 @@ class _ExploreScreenState extends State<ExploreScreen> {
                   },
                 ),
               ),
-
             Expanded(
               child: SingleChildScrollView(
                 controller: _scroll,
@@ -309,7 +308,6 @@ class _ExploreScreenState extends State<ExploreScreen> {
                 ),
               ),
             ),
-
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 4, 20, 16),
               child: SizedBox(
