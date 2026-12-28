@@ -9,6 +9,7 @@ import 'ai_recommendation_screen.dart';
 import 'explore_screen.dart';
 import 'package:boo_kaa/view/customer/profile/profile_screen.dart';
 import 'package:boo_kaa/view/customer/profile/bookings_page.dart';
+import 'package:boo_kaa/view/customer/profile/book_table_screen.dart';
 
 class RestaurantModel {
   final String id;
@@ -19,6 +20,9 @@ class RestaurantModel {
   final int reviewCount;
   final String imagePath;
   final String availabilityText;
+  final String address;
+  final String cuisine;
+  final List<String> photos;
   bool isFavorite;
 
   RestaurantModel({
@@ -30,6 +34,9 @@ class RestaurantModel {
     required this.reviewCount,
     required this.imagePath,
     required this.availabilityText,
+    this.address = '',
+    this.cuisine = '',
+    this.photos = const [],
     this.isFavorite = false,
   });
 }
@@ -50,6 +57,15 @@ class _HomeScreenState extends State<HomeScreen> {
   int _selectedIndex = 0;
   int _selectedMoodIndex = 2; // Default to Fine Dining (index 2)
 
+  final TextEditingController _searchController = TextEditingController();
+  String _searchQuery = '';
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
   static final List<RestaurantModel> _defaultThapa = [
     RestaurantModel(
       id: 'thapa_rest_01',
@@ -60,6 +76,9 @@ class _HomeScreenState extends State<HomeScreen> {
       reviewCount: 142,
       imagePath: 'assets/images/img_5.png',
       availabilityText: 'Tables available',
+      address: 'Thamel Marg, Ward 26, Kathmandu',
+      cuisine: 'Nepali',
+      photos: ['assets/images/img_5.png', 'assets/images/img.png'],
       isFavorite: false,
     ),
   ];
@@ -177,12 +196,18 @@ class _HomeScreenState extends State<HomeScreen> {
         if (snapshot.hasData && snapshot.data!.docs.isNotEmpty) {
           displayRestaurants = snapshot.data!.docs.map((doc) {
             final data = doc.data() as Map<String, dynamic>;
-            final photos = data['photos'] as List?;
+            final photosRaw = data['photos'] as List?;
+            List<String> photosList = [];
+            if (photosRaw != null && photosRaw.isNotEmpty) {
+              photosList = photosRaw.map((e) => e.toString()).toList();
+            }
+
             String photo = 'assets/images/img_5.png';
-            if (photos != null && photos.isNotEmpty) {
-              photo = photos.first.toString();
+            if (photosList.isNotEmpty) {
+              photo = photosList.first;
             } else if (data['photoPath'] != null && (data['photoPath'] as String).isNotEmpty) {
               photo = data['photoPath'] as String;
+              photosList = [photo];
             }
 
             final category = data['category'] as String? ?? 'Fine Dining';
@@ -199,6 +224,9 @@ class _HomeScreenState extends State<HomeScreen> {
               reviewCount: 142,
               imagePath: photo,
               availabilityText: 'Tables available',
+              address: address,
+              cuisine: cuisine,
+              photos: photosList,
               isFavorite: false,
             );
           }).toList();
@@ -212,6 +240,21 @@ class _HomeScreenState extends State<HomeScreen> {
           return r.category.trim().toLowerCase() == targetCategory.trim().toLowerCase();
         }).toList();
 
+        // Perform real-time dynamic search filter
+        final cleanQuery = _searchQuery.trim().toLowerCase();
+        final isSearching = cleanQuery.isNotEmpty;
+
+        final matchingRestaurants = isSearching
+            ? displayRestaurants.where((r) {
+                final nameMatch = r.name.toLowerCase().contains(cleanQuery);
+                final addressMatch = r.address.toLowerCase().contains(cleanQuery);
+                final cuisineMatch = r.cuisine.toLowerCase().contains(cleanQuery);
+                final categoryMatch = r.category.toLowerCase().contains(cleanQuery);
+                final summaryMatch = r.cuisineAndDistance.toLowerCase().contains(cleanQuery);
+                return nameMatch || addressMatch || cuisineMatch || categoryMatch || summaryMatch;
+              }).toList()
+            : <RestaurantModel>[];
+
         return SingleChildScrollView(
           physics: const BouncingScrollPhysics(),
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
@@ -222,28 +265,56 @@ class _HomeScreenState extends State<HomeScreen> {
               const SizedBox(height: 20),
               _GreetingSection(userName: activeUserName),
               const SizedBox(height: 20),
-              const _SearchBarWidget(),
-              const SizedBox(height: 20),
-              _AiBannerCard(userName: activeUserName),
-              const SizedBox(height: 28),
-              _MoodSection(
-                selectedIndex: _selectedMoodIndex,
-                onSelect: (index) {
+              _SearchBarWidget(
+                controller: _searchController,
+                searchQuery: _searchQuery,
+                onChanged: (val) {
                   setState(() {
-                    _selectedMoodIndex = index;
+                    _searchQuery = val;
+                  });
+                },
+                onClear: () {
+                  setState(() {
+                    _searchController.clear();
+                    _searchQuery = '';
                   });
                 },
               ),
-              const SizedBox(height: 28),
-              _AvailableNearYouSection(
-                restaurants: activeRestaurants,
-                selectedCategoryName: targetCategory,
-                onFavoriteToggle: (index) {
-                  setState(() {
-                    activeRestaurants[index].isFavorite = !activeRestaurants[index].isFavorite;
-                  });
-                },
-              ),
+              if (isSearching) ...[
+                const SizedBox(height: 24),
+                _SearchResultsSection(
+                  query: _searchQuery.trim(),
+                  matchingRestaurants: matchingRestaurants,
+                  onClearSearch: () {
+                    setState(() {
+                      _searchController.clear();
+                      _searchQuery = '';
+                    });
+                  },
+                ),
+              ] else ...[
+                const SizedBox(height: 20),
+                _AiBannerCard(userName: activeUserName),
+                const SizedBox(height: 28),
+                _MoodSection(
+                  selectedIndex: _selectedMoodIndex,
+                  onSelect: (index) {
+                    setState(() {
+                      _selectedMoodIndex = index;
+                    });
+                  },
+                ),
+                const SizedBox(height: 28),
+                _AvailableNearYouSection(
+                  restaurants: activeRestaurants,
+                  selectedCategoryName: targetCategory,
+                  onFavoriteToggle: (index) {
+                    setState(() {
+                      activeRestaurants[index].isFavorite = !activeRestaurants[index].isFavorite;
+                    });
+                  },
+                ),
+              ],
               const SizedBox(height: 24),
             ],
           ),
@@ -396,7 +467,17 @@ class _GreetingSection extends StatelessWidget {
 }
 
 class _SearchBarWidget extends StatelessWidget {
-  const _SearchBarWidget();
+  final TextEditingController controller;
+  final String searchQuery;
+  final ValueChanged<String> onChanged;
+  final VoidCallback onClear;
+
+  const _SearchBarWidget({
+    required this.controller,
+    required this.searchQuery,
+    required this.onChanged,
+    required this.onClear,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -425,15 +506,17 @@ class _SearchBarWidget extends StatelessWidget {
           const SizedBox(width: 10),
           Expanded(
             child: TextField(
+              controller: controller,
+              onChanged: onChanged,
               style: AppTheme.dmSans(
                 fontSize: 15,
                 fontWeight: FontWeight.w500,
                 color: AppColors.textCharcoal,
               ),
               decoration: InputDecoration(
-                hintText: 'Restaurant, cuisine or location',
+                hintText: 'Search by name, customer or address...',
                 hintStyle: AppTheme.dmSans(
-                  fontSize: 15,
+                  fontSize: 14,
                   fontWeight: FontWeight.w400,
                   color: AppColors.mutedGray,
                 ),
@@ -442,32 +525,390 @@ class _SearchBarWidget extends StatelessWidget {
               ),
             ),
           ),
-          Container(
-            width: 38,
-            height: 38,
-            decoration: BoxDecoration(
-              color: AppColors.softCreamCard,
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: IconButton(
-              padding: EdgeInsets.zero,
+          if (searchQuery.isNotEmpty)
+            IconButton(
               icon: const Icon(
-                Icons.tune_rounded,
-                color: AppColors.textCharcoal,
+                Icons.close_rounded,
+                color: AppColors.mutedGray,
                 size: 20,
               ),
-              onPressed: () {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text('Filter options coming soon!'),
-                    backgroundColor: AppColors.darkCard,
-                  ),
-                );
-              },
+              onPressed: onClear,
+            )
+          else
+            Container(
+              width: 38,
+              height: 38,
+              decoration: BoxDecoration(
+                color: AppColors.softCreamCard,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: IconButton(
+                padding: EdgeInsets.zero,
+                icon: const Icon(
+                  Icons.tune_rounded,
+                  color: AppColors.textCharcoal,
+                  size: 20,
+                ),
+                onPressed: () {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text('Filter options coming soon!'),
+                      backgroundColor: AppColors.darkCard,
+                    ),
+                  );
+                },
+              ),
             ),
-          ),
         ],
       ),
+    );
+  }
+}
+
+class _SearchResultsSection extends StatelessWidget {
+  final String query;
+  final List<RestaurantModel> matchingRestaurants;
+  final VoidCallback onClearSearch;
+
+  const _SearchResultsSection({
+    required this.query,
+    required this.matchingRestaurants,
+    required this.onClearSearch,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Search Results',
+                    style: AppTheme.dmSans(
+                      fontSize: 20,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.textCharcoal,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    'Matching "$query"',
+                    style: AppTheme.dmSans(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w500,
+                      color: AppColors.mutedGray,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            TextButton.icon(
+              onPressed: onClearSearch,
+              icon: const Icon(Icons.close_rounded, size: 16, color: AppColors.burntOrange),
+              label: Text(
+                'Clear',
+                style: AppTheme.dmSans(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.burntOrange,
+                ),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 16),
+        if (matchingRestaurants.isNotEmpty) ...[
+          Text(
+            'Restaurants & Locations (${matchingRestaurants.length})',
+            style: AppTheme.dmSans(
+              fontSize: 15,
+              fontWeight: FontWeight.w700,
+              color: AppColors.textCharcoal,
+            ),
+          ),
+          const SizedBox(height: 12),
+          ListView.separated(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            itemCount: matchingRestaurants.length,
+            separatorBuilder: (_, __) => const SizedBox(height: 14),
+            itemBuilder: (context, index) {
+              final r = matchingRestaurants[index];
+              return GestureDetector(
+                onTap: () {
+                  final photos = r.photos.isNotEmpty ? r.photos : [r.imagePath];
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => BookTableScreen(
+                        restaurantId: r.id,
+                        restaurant: r.name,
+                        subtitle: r.cuisineAndDistance,
+                        imageAsset: r.imagePath,
+                        photos: photos,
+                      ),
+                    ),
+                  );
+                },
+                child: Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: AppColors.white,
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(color: AppColors.inputBorder),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.03),
+                        blurRadius: 8,
+                        offset: const Offset(0, 3),
+                      ),
+                    ],
+                  ),
+                  child: Row(
+                    children: [
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(14),
+                        child: Image.asset(
+                          r.imagePath,
+                          width: 80,
+                          height: 80,
+                          fit: BoxFit.cover,
+                          errorBuilder: (_, __, ___) => Container(
+                            width: 80,
+                            height: 80,
+                            color: AppColors.softCreamCard,
+                            child: const Icon(Icons.restaurant, color: AppColors.burntOrange),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 14),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              r.name,
+                              style: AppTheme.dmSans(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w700,
+                                color: AppColors.textCharcoal,
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            Row(
+                              children: [
+                                const Icon(Icons.place_outlined, size: 14, color: AppColors.burntOrange),
+                                const SizedBox(width: 4),
+                                Expanded(
+                                  child: Text(
+                                    r.address.isNotEmpty ? r.address : r.cuisineAndDistance,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: AppTheme.dmSans(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w400,
+                                      color: AppColors.mutedGray,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 6),
+                            Row(
+                              children: [
+                                const Icon(Icons.star_rounded, size: 15, color: AppColors.primaryOrange),
+                                const SizedBox(width: 3),
+                                Text(
+                                  '${r.rating}',
+                                  style: AppTheme.dmSans(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w700,
+                                    color: AppColors.textCharcoal,
+                                  ),
+                                ),
+                                const SizedBox(width: 3),
+                                Text(
+                                  '(${r.reviewCount})',
+                                  style: AppTheme.dmSans(
+                                    fontSize: 12,
+                                    color: AppColors.mutedGray,
+                                  ),
+                                ),
+                                const Spacer(),
+                                Container(
+                                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                                  decoration: BoxDecoration(
+                                    color: AppColors.burntOrange.withValues(alpha: 0.1),
+                                    borderRadius: BorderRadius.circular(10),
+                                  ),
+                                  child: Text(
+                                    'Book Table',
+                                    style: AppTheme.dmSans(
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.w700,
+                                      color: AppColors.burntOrange,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            },
+          ),
+          const SizedBox(height: 20),
+        ],
+
+        // Search for matching customers in Firestore users collection
+        StreamBuilder<QuerySnapshot>(
+          stream: FirebaseFirestore.instance.collection('users').snapshots(),
+          builder: (context, userSnapshot) {
+            List<Map<String, String>> matchingUsers = [];
+            if (userSnapshot.hasData && userSnapshot.data!.docs.isNotEmpty) {
+              final q = query.toLowerCase();
+              for (final doc in userSnapshot.data!.docs) {
+                final data = doc.data() as Map<String, dynamic>;
+                final name = data['name'] as String? ?? '';
+                final email = data['email'] as String? ?? '';
+                final contact = data['contact'] as String? ?? '';
+                if (name.toLowerCase().contains(q) ||
+                    email.toLowerCase().contains(q) ||
+                    contact.toLowerCase().contains(q)) {
+                  matchingUsers.add({'name': name, 'email': email, 'contact': contact});
+                }
+              }
+            }
+
+            if (matchingUsers.isEmpty && matchingRestaurants.isEmpty) {
+              return Container(
+                width: double.infinity,
+                padding: const EdgeInsets.symmetric(vertical: 32, horizontal: 20),
+                decoration: BoxDecoration(
+                  color: AppColors.white,
+                  borderRadius: BorderRadius.circular(24),
+                  border: Border.all(color: AppColors.inputBorder),
+                ),
+                child: Column(
+                  children: [
+                    const Icon(
+                      Icons.search_off_rounded,
+                      size: 48,
+                      color: AppColors.mutedGray,
+                    ),
+                    const SizedBox(height: 12),
+                    Text(
+                      'No results found for "$query"',
+                      style: AppTheme.dmSans(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.textCharcoal,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      'Try searching by restaurant name, address (e.g. Thamel, Ward 26, Kathmandu), or customer name.',
+                      textAlign: TextAlign.center,
+                      style: AppTheme.dmSans(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w400,
+                        color: AppColors.mutedGray,
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            }
+
+            if (matchingUsers.isEmpty) return const SizedBox.shrink();
+
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Matching Customers (${matchingUsers.length})',
+                  style: AppTheme.dmSans(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.textCharcoal,
+                  ),
+                ),
+                const SizedBox(height: 10),
+                ListView.separated(
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  itemCount: matchingUsers.length,
+                  separatorBuilder: (_, __) => const SizedBox(height: 10),
+                  itemBuilder: (context, idx) {
+                    final u = matchingUsers[idx];
+                    return Container(
+                      padding: const EdgeInsets.all(14),
+                      decoration: BoxDecoration(
+                        color: AppColors.white,
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(color: AppColors.inputBorder),
+                      ),
+                      child: Row(
+                        children: [
+                          CircleAvatar(
+                            backgroundColor: AppColors.burntOrange,
+                            child: Text(
+                              u['name']!.isNotEmpty ? u['name']![0].toUpperCase() : 'C',
+                              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  u['name']!,
+                                  style: AppTheme.dmSans(
+                                    fontSize: 15,
+                                    fontWeight: FontWeight.w700,
+                                    color: AppColors.textCharcoal,
+                                  ),
+                                ),
+                                if (u['email']!.isNotEmpty)
+                                  Text(
+                                    u['email']!,
+                                    style: AppTheme.dmSans(
+                                      fontSize: 12,
+                                      color: AppColors.mutedGray,
+                                    ),
+                                  ),
+                                if (u['contact']!.isNotEmpty)
+                                  Text(
+                                    u['contact']!,
+                                    style: AppTheme.dmSans(
+                                      fontSize: 12,
+                                      color: AppColors.mutedGray,
+                                    ),
+                                  ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    );
+                  },
+                ),
+              ],
+            );
+          },
+        ),
+      ],
     );
   }
 }
@@ -842,10 +1283,17 @@ class _RestaurantCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return GestureDetector(
       onTap: () {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('${restaurant.name} selected'),
-            backgroundColor: AppColors.darkCard,
+        final photos = restaurant.photos.isNotEmpty ? restaurant.photos : [restaurant.imagePath];
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (_) => BookTableScreen(
+              restaurantId: restaurant.id,
+              restaurant: restaurant.name,
+              subtitle: restaurant.cuisineAndDistance,
+              imageAsset: restaurant.imagePath,
+              photos: photos,
+            ),
           ),
         );
       },
