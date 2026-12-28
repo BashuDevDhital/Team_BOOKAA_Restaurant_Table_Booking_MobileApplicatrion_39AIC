@@ -17,10 +17,10 @@ class BookingDetailsScreen extends StatelessWidget {
   final String restaurant;
   final String address;
   final DateTime date;
-  final String time; // e.g. '7:00 PM'
+  final String time;
   final int guests;
-  final String bookingId; // e.g. 'BK-1024'
-  final String status; // e.g. 'Confirmed'
+  final String bookingId;
+  final String status;
 
   const BookingDetailsScreen({
     super.key,

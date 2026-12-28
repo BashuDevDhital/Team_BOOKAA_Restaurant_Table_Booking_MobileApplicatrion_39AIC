@@ -1,13 +1,19 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
-import '../../../app_theme.dart';
+import 'package:provider/provider.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:boo_kaa/app_theme.dart';
+import 'package:boo_kaa/viewmodel/customer/user_view_model.dart';
 import 'ai_recommendation_screen.dart';
 import 'explore_screen.dart';
-import '../profile/profile_screen.dart';
-import '../profile/bookings_page.dart';
+import 'package:boo_kaa/view/customer/profile/profile_screen.dart';
+import 'package:boo_kaa/view/customer/profile/bookings_page.dart';
 
 class RestaurantModel {
   final String id;
   final String name;
+  final String category;
   final String cuisineAndDistance;
   final double rating;
   final int reviewCount;
@@ -18,6 +24,7 @@ class RestaurantModel {
   RestaurantModel({
     required this.id,
     required this.name,
+    required this.category,
     required this.cuisineAndDistance,
     required this.rating,
     required this.reviewCount,
@@ -32,7 +39,7 @@ class HomeScreen extends StatefulWidget {
 
   const HomeScreen({
     super.key,
-    this.userName = 'Aayush',
+    this.userName = '',
   });
 
   @override
@@ -41,36 +48,17 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   int _selectedIndex = 0;
-  int _selectedMoodIndex = 0;
+  int _selectedMoodIndex = 2; // Default to Fine Dining (index 2)
 
-  final List<RestaurantModel> _restaurants = [
+  static final List<RestaurantModel> _defaultThapa = [
     RestaurantModel(
-      id: '1',
-      name: 'Bao Basera',
-      cuisineAndDistance: 'Asian Fusion • Jhamsikhet • 1.2 km',
+      id: 'thapa_rest_01',
+      name: 'Thapa Restaurant',
+      category: 'Fine Dining',
+      cuisineAndDistance: 'Fine Dining • Nepali • Thamel',
       rating: 4.8,
       reviewCount: 142,
-      imagePath: 'assets/images/restaurant_1.jpg',
-      availabilityText: 'Tables available',
-      isFavorite: false,
-    ),
-    RestaurantModel(
-      id: '2',
-      name: 'Roadhouse Cafe',
-      cuisineAndDistance: 'Italian & Pizza • Thamel • 2.5 km',
-      rating: 4.7,
-      reviewCount: 210,
-      imagePath: 'assets/images/restaurant_2.jpg',
-      availabilityText: '3 tables left',
-      isFavorite: true,
-    ),
-    RestaurantModel(
-      id: '3',
-      name: 'The Old House',
-      cuisineAndDistance: 'French & Continental • Durbar Marg • 3.1 km',
-      rating: 4.9,
-      reviewCount: 98,
-      imagePath: 'assets/images/restaurant_3.jpg',
+      imagePath: 'assets/images/img_5.png',
       availabilityText: 'Tables available',
       isFavorite: false,
     ),
@@ -79,23 +67,13 @@ class _HomeScreenState extends State<HomeScreen> {
   List<BookingItem> _userBookings = [
     BookingItem(
       id: 'b1',
-      restaurantName: 'Bao Basera',
-      location: 'Jhamsikhet',
+      restaurantName: 'Thapa Restaurant',
+      location: 'Thamel, Kathmandu',
       bookingId: 'BK-1024',
-      date: 'Today, 24 Nov',
+      date: 'Today, 26 Dec',
       time: '07:00 PM',
       guests: 2,
       status: BookingStatus.upcoming,
-    ),
-    BookingItem(
-      id: 'b2',
-      restaurantName: 'Roadhouse Cafe',
-      location: 'Thamel',
-      bookingId: 'BK-0987',
-      date: '12 Oct 2026',
-      time: '08:15 PM',
-      guests: 4,
-      status: BookingStatus.completed,
     ),
   ];
 
@@ -179,40 +157,98 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Widget _buildHomeBody() {
-    return SingleChildScrollView(
-      physics: const BouncingScrollPhysics(),
-      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          _HeaderRow(userName: widget.userName),
-          const SizedBox(height: 20),
-          _GreetingSection(userName: widget.userName),
-          const SizedBox(height: 20),
-          const _SearchBarWidget(),
-          const SizedBox(height: 20),
-          const _AiBannerCard(),
-          const SizedBox(height: 28),
-          _MoodSection(
-            selectedIndex: _selectedMoodIndex,
-            onSelect: (index) {
-              setState(() {
-                _selectedMoodIndex = index;
-              });
-            },
+    final vm = context.watch<UserViewModel>();
+    final authUser = FirebaseAuth.instance.currentUser;
+    final authName = authUser?.displayName ?? (authUser?.email != null ? authUser!.email!.split('@').first : '');
+
+    final activeUserName = (vm.users?.name != null && vm.users!.name.isNotEmpty)
+        ? vm.users!.name
+        : (authName.isNotEmpty
+            ? authName
+            : (widget.userName.isNotEmpty && widget.userName != 'Aayush' && widget.userName != 'User'
+                ? widget.userName
+                : 'Guest'));
+
+    return StreamBuilder<QuerySnapshot>(
+      stream: FirebaseFirestore.instance.collection('restaurants').snapshots(),
+      builder: (context, snapshot) {
+        List<RestaurantModel> displayRestaurants = [];
+
+        if (snapshot.hasData && snapshot.data!.docs.isNotEmpty) {
+          displayRestaurants = snapshot.data!.docs.map((doc) {
+            final data = doc.data() as Map<String, dynamic>;
+            final photos = data['photos'] as List?;
+            String photo = 'assets/images/img_5.png';
+            if (photos != null && photos.isNotEmpty) {
+              photo = photos.first.toString();
+            } else if (data['photoPath'] != null && (data['photoPath'] as String).isNotEmpty) {
+              photo = data['photoPath'] as String;
+            }
+
+            final category = data['category'] as String? ?? 'Fine Dining';
+            final cuisine = data['cuisine'] as String? ?? 'Nepali';
+            final address = data['address'] as String? ?? 'Kathmandu';
+            final area = address.contains(',') ? address.split(',').last.trim() : address;
+
+            return RestaurantModel(
+              id: data['id'] ?? doc.id,
+              name: data['name'] ?? 'Restaurant',
+              category: category,
+              cuisineAndDistance: '$category • $cuisine • $area',
+              rating: 4.8,
+              reviewCount: 142,
+              imagePath: photo,
+              availabilityText: 'Tables available',
+              isFavorite: false,
+            );
+          }).toList();
+        } else {
+          displayRestaurants = _defaultThapa;
+        }
+
+        final targetCategory = _MoodSection._moods[_selectedMoodIndex]['categoryName'].toString();
+
+        final activeRestaurants = displayRestaurants.where((r) {
+          return r.category.trim().toLowerCase() == targetCategory.trim().toLowerCase();
+        }).toList();
+
+        return SingleChildScrollView(
+          physics: const BouncingScrollPhysics(),
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _HeaderRow(userName: activeUserName),
+              const SizedBox(height: 20),
+              _GreetingSection(userName: activeUserName),
+              const SizedBox(height: 20),
+              const _SearchBarWidget(),
+              const SizedBox(height: 20),
+              _AiBannerCard(userName: activeUserName),
+              const SizedBox(height: 28),
+              _MoodSection(
+                selectedIndex: _selectedMoodIndex,
+                onSelect: (index) {
+                  setState(() {
+                    _selectedMoodIndex = index;
+                  });
+                },
+              ),
+              const SizedBox(height: 28),
+              _AvailableNearYouSection(
+                restaurants: activeRestaurants,
+                selectedCategoryName: targetCategory,
+                onFavoriteToggle: (index) {
+                  setState(() {
+                    activeRestaurants[index].isFavorite = !activeRestaurants[index].isFavorite;
+                  });
+                },
+              ),
+              const SizedBox(height: 24),
+            ],
           ),
-          const SizedBox(height: 28),
-          _AvailableNearYouSection(
-            restaurants: _restaurants,
-            onFavoriteToggle: (index) {
-              setState(() {
-                _restaurants[index].isFavorite = !_restaurants[index].isFavorite;
-              });
-            },
-          ),
-          const SizedBox(height: 24),
-        ],
-      ),
+        );
+      },
     );
   }
 }
@@ -437,7 +473,9 @@ class _SearchBarWidget extends StatelessWidget {
 }
 
 class _AiBannerCard extends StatelessWidget {
-  const _AiBannerCard();
+  final String userName;
+
+  const _AiBannerCard({this.userName = 'Guest'});
 
   @override
   Widget build(BuildContext context) {
@@ -446,7 +484,7 @@ class _AiBannerCard extends StatelessWidget {
         Navigator.push(
           context,
           MaterialPageRoute(
-            builder: (context) => const AiRecommendationScreen(),
+            builder: (context) => AiRecommendationScreen(userName: userName),
           ),
         );
       },
@@ -538,26 +576,31 @@ class _MoodSection extends StatelessWidget {
   static const List<Map<String, dynamic>> _moods = [
     {
       'label': 'Cafes',
+      'categoryName': 'Cafes',
       'color': AppColors.moodPeach,
       'icon': Icons.coffee_outlined,
     },
     {
       'label': 'Family\nDining',
+      'categoryName': 'Family Dining',
       'color': AppColors.moodSage,
       'icon': Icons.roofing_outlined,
     },
     {
       'label': 'Fine\nDining',
+      'categoryName': 'Fine Dining',
       'color': AppColors.moodTaupe,
       'icon': Icons.auto_awesome_outlined,
     },
     {
       'label': 'Fast\nFood',
+      'categoryName': 'Fast Food',
       'color': AppColors.moodButter,
       'icon': Icons.ramen_dining_outlined,
     },
     {
       'label': 'Celebrations',
+      'categoryName': 'Celebrations',
       'color': AppColors.moodBlush,
       'icon': Icons.cake_outlined,
     },
@@ -639,10 +682,12 @@ class _MoodSection extends StatelessWidget {
 
 class _AvailableNearYouSection extends StatelessWidget {
   final List<RestaurantModel> restaurants;
+  final String selectedCategoryName;
   final ValueChanged<int> onFavoriteToggle;
 
   const _AvailableNearYouSection({
     required this.restaurants,
+    required this.selectedCategoryName,
     required this.onFavoriteToggle,
   });
 
@@ -655,61 +700,63 @@ class _AvailableNearYouSection extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Text(
-              'Available near you',
+              'Available near you ($selectedCategoryName)',
               style: AppTheme.dmSans(
-                fontSize: 20,
+                fontSize: 18,
                 fontWeight: FontWeight.w700,
                 color: AppColors.textCharcoal,
-              ),
-            ),
-            GestureDetector(
-              onTap: () {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text('All restaurants list coming soon!'),
-                    backgroundColor: AppColors.darkCard,
-                  ),
-                );
-              },
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    'See all',
-                    style: AppTheme.dmSans(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.burntOrange,
-                    ),
-                  ),
-                  const SizedBox(width: 2),
-                  const Icon(
-                    Icons.chevron_right_rounded,
-                    size: 18,
-                    color: AppColors.burntOrange,
-                  ),
-                ],
               ),
             ),
           ],
         ),
         const SizedBox(height: 14),
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          physics: const BouncingScrollPhysics(),
-          child: Row(
-            children: List.generate(restaurants.length, (index) {
-              final restaurant = restaurants[index];
-              return Padding(
-                padding: const EdgeInsets.only(right: 16),
-                child: _RestaurantCard(
-                  restaurant: restaurant,
-                  onFavoritePressed: () => onFavoriteToggle(index),
+        if (restaurants.isEmpty) ...[
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(20),
+            decoration: BoxDecoration(
+              color: AppColors.white,
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: AppColors.inputBorder),
+            ),
+            child: Column(
+              children: [
+                const Icon(
+                  Icons.restaurant_outlined,
+                  size: 36,
+                  color: AppColors.mutedGray,
                 ),
-              );
-            }),
+                const SizedBox(height: 8),
+                Text(
+                  'No restaurants under "$selectedCategoryName" yet.',
+                  style: AppTheme.inter(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.textCharcoal,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+              ],
+            ),
           ),
-        ),
+        ] else ...[
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            physics: const BouncingScrollPhysics(),
+            child: Row(
+              children: List.generate(restaurants.length, (index) {
+                final restaurant = restaurants[index];
+                return Padding(
+                  padding: const EdgeInsets.only(right: 16),
+                  child: _RestaurantCard(
+                    restaurant: restaurant,
+                    onFavoritePressed: () => onFavoriteToggle(index),
+                  ),
+                );
+              }),
+            ),
+          ),
+        ],
       ],
     );
   }
@@ -724,13 +771,80 @@ class _RestaurantCard extends StatelessWidget {
     required this.onFavoritePressed,
   });
 
+  Widget _buildImage(String imgPath) {
+    if (imgPath.startsWith('http://') || imgPath.startsWith('https://')) {
+      return Image.network(
+        imgPath,
+        width: 240,
+        height: 170,
+        fit: BoxFit.cover,
+        errorBuilder: (_, __, ___) => _imageError(),
+      );
+    }
+    final file = File(imgPath);
+    if (file.existsSync()) {
+      return Image.file(
+        file,
+        width: 240,
+        height: 170,
+        fit: BoxFit.cover,
+        errorBuilder: (_, __, ___) => _imageError(),
+      );
+    }
+    return Image.asset(
+      imgPath,
+      width: 240,
+      height: 170,
+      fit: BoxFit.cover,
+      errorBuilder: (_, __, ___) => _imageError(),
+    );
+  }
+
+  Widget _imageError() {
+    return Container(
+      width: 240,
+      height: 170,
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          colors: [
+            const Color(0xFF3A342D),
+            AppColors.darkCard,
+          ],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+      ),
+      child: Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(
+              Icons.restaurant_rounded,
+              size: 42,
+              color: AppColors.primaryOrange,
+            ),
+            const SizedBox(height: 6),
+            Text(
+              restaurant.name,
+              style: AppTheme.dmSans(
+                fontSize: 14,
+                fontWeight: FontWeight.w700,
+                color: AppColors.white,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
       onTap: () {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('${restaurant.name} booking coming soon!'),
+            content: Text('${restaurant.name} selected'),
             backgroundColor: AppColors.darkCard,
           ),
         );
@@ -751,49 +865,7 @@ class _RestaurantCard extends StatelessWidget {
                 children: [
                   ClipRRect(
                     borderRadius: BorderRadius.circular(24),
-                    child: Image.asset(
-                      restaurant.imagePath,
-                      width: 240,
-                      height: 170,
-                      fit: BoxFit.cover,
-                      errorBuilder: (context, error, stackTrace) {
-                        return Container(
-                          width: 240,
-                          height: 170,
-                          decoration: BoxDecoration(
-                            gradient: LinearGradient(
-                              colors: [
-                                const Color(0xFF3A342D),
-                                AppColors.darkCard,
-                              ],
-                              begin: Alignment.topLeft,
-                              end: Alignment.bottomRight,
-                            ),
-                          ),
-                          child: Center(
-                            child: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                const Icon(
-                                  Icons.restaurant_rounded,
-                                  size: 42,
-                                  color: AppColors.primaryOrange,
-                                ),
-                                const SizedBox(height: 6),
-                                Text(
-                                  restaurant.name,
-                                  style: AppTheme.dmSans(
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.w700,
-                                    color: AppColors.white,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        );
-                      },
-                    ),
+                    child: _buildImage(restaurant.imagePath),
                   ),
                   Positioned(
                     top: 12,

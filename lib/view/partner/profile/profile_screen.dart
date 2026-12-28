@@ -18,7 +18,6 @@ class ProfileScreen extends StatefulWidget {
 }
 
 class _ProfileScreenState extends State<ProfileScreen> {
-  bool _showAllTables = false;
   bool _showAllMenu = false;
 
   String _getInitials(String name) {
@@ -137,11 +136,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final photoPath = account?.photoPath;
     final opensStr = account != null ? account.opensAt.format(context) : '10:00 AM';
     final closesStr = account != null ? account.closesAt.format(context) : '10:00 PM';
-
-    final tablesList = profileVm.tables;
-    final visibleTables = _showAllTables
-        ? tablesList
-        : tablesList.take(5).toList();
 
     final menuList = profileVm.menuItems;
     final visibleMenu = _showAllMenu

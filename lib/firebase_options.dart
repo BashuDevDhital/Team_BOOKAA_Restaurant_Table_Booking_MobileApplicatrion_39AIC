@@ -17,10 +17,7 @@ import 'package:flutter/foundation.dart'
 class DefaultFirebaseOptions {
   static FirebaseOptions get currentPlatform {
     if (kIsWeb) {
-      throw UnsupportedError(
-        'DefaultFirebaseOptions have not been configured for web - '
-        'you can reconfigure this by running the FlutterFire CLI again.',
-      );
+      return web;
     }
     switch (defaultTargetPlatform) {
       case TargetPlatform.android:
@@ -28,15 +25,9 @@ class DefaultFirebaseOptions {
       case TargetPlatform.iOS:
         return ios;
       case TargetPlatform.macOS:
-        throw UnsupportedError(
-          'DefaultFirebaseOptions have not been configured for macos - '
-          'you can reconfigure this by running the FlutterFire CLI again.',
-        );
+        return macos;
       case TargetPlatform.windows:
-        throw UnsupportedError(
-          'DefaultFirebaseOptions have not been configured for windows - '
-          'you can reconfigure this by running the FlutterFire CLI again.',
-        );
+        return windows;
       case TargetPlatform.linux:
         throw UnsupportedError(
           'DefaultFirebaseOptions have not been configured for linux - '
@@ -48,6 +39,16 @@ class DefaultFirebaseOptions {
         );
     }
   }
+
+  static const FirebaseOptions web = FirebaseOptions(
+    apiKey: 'AIzaSyBBNSqtqqBveA8fRMJpPdXtjtIaiUgfTNI',
+    appId: '1:519164883303:web:8a96be526c5770fa5e7fc2',
+    messagingSenderId: '519164883303',
+    projectId: 'boo-kaa',
+    authDomain: 'boo-kaa.firebaseapp.com',
+    storageBucket: 'boo-kaa.firebasestorage.app',
+    measurementId: 'G-4F5QMNF7BJ',
+  );
 
   static const FirebaseOptions android = FirebaseOptions(
     apiKey: 'AIzaSyBH2IMdCrdpPkCT5GWfYO-uz2OQse1rFPY',
@@ -64,5 +65,24 @@ class DefaultFirebaseOptions {
     projectId: 'boo-kaa',
     storageBucket: 'boo-kaa.firebasestorage.app',
     iosBundleId: 'com.bookaa.booKaa',
+  );
+
+  static const FirebaseOptions macos = FirebaseOptions(
+    apiKey: 'AIzaSyAJr2VF2Z3So-KDtovPyR4CK1BOLY8IxEQ',
+    appId: '1:519164883303:ios:894af031e4b3ec4e5e7fc2',
+    messagingSenderId: '519164883303',
+    projectId: 'boo-kaa',
+    storageBucket: 'boo-kaa.firebasestorage.app',
+    iosBundleId: 'com.example.bookaaRestaurantTableBookingMobileapplication',
+  );
+
+  static const FirebaseOptions windows = FirebaseOptions(
+    apiKey: 'AIzaSyBBNSqtqqBveA8fRMJpPdXtjtIaiUgfTNI',
+    appId: '1:519164883303:web:0e0a823025f08a135e7fc2',
+    messagingSenderId: '519164883303',
+    projectId: 'boo-kaa',
+    authDomain: 'boo-kaa.firebaseapp.com',
+    storageBucket: 'boo-kaa.firebasestorage.app',
+    measurementId: 'G-3E21X6THSM',
   );
 }
