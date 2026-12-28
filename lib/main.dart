@@ -4,14 +4,14 @@ import 'package:firebase_core/firebase_core.dart';
 
 import 'firebase_options.dart';
 
-import 'repository/user_repo.dart';
-import 'repository/user_repo_impl.dart';
-import 'viewmodel/user_view_model.dart';
+import 'Repository/customer/user_repo.dart';
+import 'Repository/customer/user_repo_impl.dart';
+import 'viewmodel/customer/user_view_model.dart';
 
 import 'Repository/partner/partner_auth_repository.dart';
-import 'Repository/partner/mock/mock_partner_auth_repository.dart';
+import 'Repository/partner/partner_auth_repository_impl.dart';
 import 'Repository/partner/table_repository.dart';
-import 'Repository/partner/mock/mock_table_repository.dart';
+import 'Repository/partner/table_repository_impl.dart';
 import 'Repository/partner/order_repository.dart';
 import 'Repository/partner/mock/mock_order_repository.dart';
 import 'Repository/partner/menu_repository.dart';
@@ -53,10 +53,10 @@ class BooKaaApp extends StatelessWidget {
         ),
 
         Provider<PartnerAuthRepository>(
-          create: (_) => MockPartnerAuthRepository(),
+          create: (_) => PartnerAuthRepositoryImpl(),
         ),
         Provider<TableRepository>(
-          create: (_) => MockTableRepository(),
+          create: (_) => TableRepositoryImpl(),
         ),
         Provider<OrderRepository>(
           create: (context) => MockOrderRepository(

@@ -12,6 +12,22 @@ class RestaurantTable {
     required this.seats,
   });
 
+  Map<String, dynamic> toMap() {
+    return {
+      'id': id,
+      'number': number,
+      'seats': seats,
+    };
+  }
+
+  factory RestaurantTable.fromMap(Map<String, dynamic> map) {
+    return RestaurantTable(
+      id: map['id'] as String? ?? '',
+      number: (map['number'] as num?)?.toInt() ?? 0,
+      seats: (map['seats'] as num?)?.toInt() ?? 0,
+    );
+  }
+
   RestaurantTable copyWith({
     String? id,
     int? number,

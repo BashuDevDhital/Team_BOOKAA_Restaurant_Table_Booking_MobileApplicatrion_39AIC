@@ -2,7 +2,6 @@ import 'dart:async';
 import '../../../model/partner/menu_item.dart';
 import '../menu_repository.dart';
 
-// In a real system, customers see this menu when they pre-order.
 class MockMenuRepository implements MenuRepository {
   final StreamController<List<MenuItem>> _controller =
       StreamController<List<MenuItem>>.broadcast();
@@ -15,13 +14,38 @@ class MockMenuRepository implements MenuRepository {
 
   void _initMockData() {
     _items.addAll(const [
-      MenuItem(id: 'm1', name: 'Woodfired Margherita Pizza', price: 750),
-      MenuItem(id: 'm2', name: 'Iced Latte', price: 320),
-      MenuItem(id: 'm3', name: 'Garlic Bread', price: 280),
-      MenuItem(id: 'm4', name: 'Chicken Momo (Steamed)', price: 280),
-      MenuItem(id: 'm5', name: 'Veg Thukpa', price: 350),
-      MenuItem(id: 'm6', name: 'Masala Chai', price: 120),
-      MenuItem(id: 'm7', name: 'Chocolate Brownie', price: 260),
+      MenuItem(
+        id: 'm1',
+        name: 'Special Thakali Thali Set',
+        description: 'Local rice, mutton curry, lentil, ghee & pickles',
+        price: 650,
+        photoPath: 'assets/images/img_12.png',
+        isChefSpecial: true,
+      ),
+      MenuItem(
+        id: 'm2',
+        name: 'Steamed Chicken Momo',
+        description: 'Handmade dumplings with spicy tomato chutney',
+        price: 250,
+        photoPath: 'assets/images/img_14.png',
+        isChefSpecial: true,
+      ),
+      MenuItem(
+        id: 'm3',
+        name: 'Woodfired Margherita Pizza',
+        description: 'San Marzano tomatoes, fresh mozzarella & basil',
+        price: 750,
+        photoPath: 'assets/images/img_8.png',
+        isChefSpecial: false,
+      ),
+      MenuItem(
+        id: 'm4',
+        name: 'Chicken Sekuwa Platter',
+        description: 'Charcoal grilled marinated chicken skewers',
+        price: 450,
+        photoPath: 'assets/images/img_19.png',
+        isChefSpecial: true,
+      ),
     ]);
   }
 
@@ -39,14 +63,18 @@ class MockMenuRepository implements MenuRepository {
 
   @override
   Future<List<MenuItem>> getMenu() async {
-    // TODO: Replace 400ms delay with backend API call
     await Future.delayed(const Duration(milliseconds: 400));
     return List<MenuItem>.from(_items);
   }
 
   @override
-  Future<MenuItem> addItem(String name, int price) async {
-    // TODO: Replace 400ms delay with backend API call
+  Future<MenuItem> addItem(
+    String name,
+    int price, {
+    String description = '',
+    String? photoPath,
+    bool isChefSpecial = false,
+  }) async {
     await Future.delayed(const Duration(milliseconds: 400));
 
     final trimmedName = name.trim();
@@ -57,17 +85,13 @@ class MockMenuRepository implements MenuRepository {
       throw Exception('Price must be greater than Rs. 0.');
     }
 
-    final exists = _items.any(
-      (item) => item.name.trim().toLowerCase() == trimmedName.toLowerCase(),
-    );
-    if (exists) {
-      throw Exception('Menu item "$trimmedName" already exists.');
-    }
-
     final newItem = MenuItem(
       id: 'm_${DateTime.now().millisecondsSinceEpoch}',
       name: trimmedName,
+      description: description.trim(),
       price: price,
+      photoPath: photoPath,
+      isChefSpecial: isChefSpecial,
     );
 
     _items.add(newItem);
