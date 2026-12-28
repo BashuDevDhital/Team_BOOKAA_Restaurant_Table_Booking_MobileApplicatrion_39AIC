@@ -4,7 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:boo_kaa/app_theme.dart';
-import 'package:boo_kaa/viewmodel/user_view_model.dart';
+import 'package:boo_kaa/viewmodel/customer/user_view_model.dart';
 
 enum SenderType { ai, user }
 

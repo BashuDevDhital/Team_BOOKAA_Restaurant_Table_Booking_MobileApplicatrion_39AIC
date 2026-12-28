@@ -1,6 +1,8 @@
-import 'package:flutter/material.dart';
 import 'dart:async';
-import '../dashboard/explore_screen.dart';
+import 'dart:io';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/material.dart';
 import '../dashboard/booking_confirmed_screen.dart';
 
 class _C {
@@ -12,16 +14,40 @@ class _C {
   static const summaryBg = Color(0xFFFFF1E0);
 }
 
+class RealTableItem {
+  final String id;
+  final int number;
+  final int seats;
+
+  const RealTableItem({
+    required this.id,
+    required this.number,
+    required this.seats,
+  });
+
+  factory RealTableItem.fromMap(Map<String, dynamic> map, String docId) {
+    return RealTableItem(
+      id: docId,
+      number: (map['number'] as num?)?.toInt() ?? 1,
+      seats: (map['seats'] as num?)?.toInt() ?? 4,
+    );
+  }
+}
+
 class BookTableScreen extends StatefulWidget {
+  final String restaurantId;
   final String restaurant;
   final String subtitle;
   final String imageAsset;
+  final List<String> photos;
 
   const BookTableScreen({
     super.key,
-    this.restaurant = 'The Olive Room',
-    this.subtitle = 'Italian · City Centre',
-    this.imageAsset = 'assets/images/img.png',
+    this.restaurantId = '',
+    this.restaurant = 'Thapa Restaurant',
+    this.subtitle = 'Nepali · Thamel, Kathmandu',
+    this.imageAsset = 'assets/images/img_5.png',
+    this.photos = const [],
   });
 
   @override
@@ -39,23 +65,19 @@ class _BookTableScreenState extends State<BookTableScreen> {
   ];
 
   late final PageController _pageController;
-  int _restaurantIndex = 0;
+  int _photoIndex = 0;
   Timer? _autoSlideTimer;
 
   late final List<DateTime> _dates;
   int _dateIndex = 0;
   int _guests = 2;
   int _timeIndex = 2;
-
-  Restaurant get _current => restaurants[_restaurantIndex];
+  int _selectedTableIndex = 0;
 
   @override
   void initState() {
     super.initState();
-
-    final start = restaurants.indexWhere((r) => r.name == widget.restaurant);
-    _restaurantIndex = start == -1 ? 0 : start;
-    _pageController = PageController(initialPage: _restaurantIndex);
+    _pageController = PageController(initialPage: 0);
     _startAutoSlide();
 
     final now = DateTime.now();
@@ -65,9 +87,11 @@ class _BookTableScreenState extends State<BookTableScreen> {
 
   void _startAutoSlide() {
     _autoSlideTimer?.cancel();
-    _autoSlideTimer = Timer.periodic(const Duration(seconds: 3), (timer) {
+    _autoSlideTimer = Timer.periodic(const Duration(seconds: 4), (timer) {
       if (!_pageController.hasClients) return;
-      final next = (_restaurantIndex + 1) % restaurants.length;
+      final displayPhotos = _getPhotosList();
+      if (displayPhotos.isEmpty) return;
+      final next = (_photoIndex + 1) % displayPhotos.length;
       _pageController.animateToPage(
         next,
         duration: const Duration(milliseconds: 500),
@@ -83,27 +107,53 @@ class _BookTableScreenState extends State<BookTableScreen> {
     super.dispose();
   }
 
-  DateTime get _selectedDate => _dates[_dateIndex];
-
-  String get _summary {
-    final d = _selectedDate;
-    final month = _monthNames[d.month - 1].substring(0, 3);
-    final guests = _guests == 1 ? '1 guest' : '$_guests guests';
-    return '${_dayNames[d.weekday - 1]}, ${d.day} $month · '
-        '${_times[_timeIndex]} · $guests';
+  List<String> _getPhotosList() {
+    if (widget.photos.isNotEmpty) return widget.photos;
+    if (widget.imageAsset.isNotEmpty) return [widget.imageAsset];
+    return ['assets/images/img_5.png'];
   }
 
-  void _confirm() {
-    final r = _current;
+  DateTime get _selectedDate => _dates[_dateIndex];
+
+  String _buildSummary(RealTableItem? table) {
+    final d = _selectedDate;
+    final month = _monthNames[d.month - 1].substring(0, 3);
+    final guestsStr = _guests == 1 ? '1 guest' : '$_guests guests';
+    final tableStr = table != null ? 'Table #${table.number} (${table.seats} Seats)' : 'Table Booking';
+    return '$tableStr · ${_dayNames[d.weekday - 1]}, ${d.day} $month · ${_times[_timeIndex]} · $guestsStr';
+  }
+
+  Future<void> _confirmBooking(RealTableItem? selectedTable) async {
     final bookingId = 'BK-${1000 + DateTime.now().millisecondsSinceEpoch % 9000}';
+    final displayPhotos = _getPhotosList();
+    final photo = displayPhotos.first;
+    final user = FirebaseAuth.instance.currentUser;
+
+    try {
+      await FirebaseFirestore.instance.collection('bookings').add({
+        'bookingId': bookingId,
+        'userId': user?.uid ?? '',
+        'restaurantId': widget.restaurantId,
+        'restaurantName': widget.restaurant,
+        'tableNumber': selectedTable?.number ?? 1,
+        'tableSeats': selectedTable?.seats ?? 4,
+        'date': _selectedDate.toIso8601String(),
+        'time': _times[_timeIndex],
+        'guests': _guests,
+        'status': 'Confirmed',
+        'createdAt': FieldValue.serverTimestamp(),
+      });
+    } catch (_) {}
+
+    if (!mounted) return;
 
     Navigator.pushReplacement(
       context,
       MaterialPageRoute(
         builder: (_) => BookingConfirmedScreen(
-          restaurant: r.name,
-          address: r.address,
-          imageAsset: r.imageAsset,
+          restaurant: widget.restaurant,
+          address: widget.subtitle,
+          imageAsset: photo,
           date: _selectedDate,
           time: _times[_timeIndex],
           guests: _guests,
@@ -113,65 +163,136 @@ class _BookTableScreenState extends State<BookTableScreen> {
     );
   }
 
+  Widget _buildImage(String imgPath) {
+    if (imgPath.startsWith('http://') || imgPath.startsWith('https://')) {
+      return Image.network(
+        imgPath,
+        width: double.infinity,
+        height: double.infinity,
+        fit: BoxFit.cover,
+        errorBuilder: (_, __, ___) => _imageError(),
+      );
+    }
+    final file = File(imgPath);
+    if (file.existsSync()) {
+      return Image.file(
+        file,
+        width: double.infinity,
+        height: double.infinity,
+        fit: BoxFit.cover,
+        errorBuilder: (_, __, ___) => _imageError(),
+      );
+    }
+    return Image.asset(
+      imgPath,
+      width: double.infinity,
+      height: double.infinity,
+      fit: BoxFit.cover,
+      errorBuilder: (_, __, ___) => _imageError(),
+    );
+  }
+
+  Widget _imageError() {
+    return Container(
+      color: Colors.grey.shade200,
+      alignment: Alignment.center,
+      child: const Icon(Icons.restaurant, color: _C.accent, size: 36),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: _C.cream,
-      body: SafeArea(
-        child: Column(
-          children: [
-            _header(context),
-            Expanded(
-              child: SingleChildScrollView(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    _photoCarousel(),
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          _restaurantRow(),
-                          const SizedBox(height: 24),
-                          _dateSection(),
-                          const SizedBox(height: 20),
-                          _guestsRow(),
-                          const SizedBox(height: 24),
-                          _timeSection(),
-                          const SizedBox(height: 20),
-                          _summaryCard(),
-                        ],
-                      ),
+    final displayPhotos = _getPhotosList();
+
+    return StreamBuilder<QuerySnapshot>(
+      stream: widget.restaurantId.isNotEmpty
+          ? FirebaseFirestore.instance
+              .collection('restaurants')
+              .doc(widget.restaurantId)
+              .collection('tables')
+              .snapshots()
+          : FirebaseFirestore.instance.collection('restaurants').where('name', isEqualTo: widget.restaurant).snapshots(),
+      builder: (context, snapshot) {
+        List<RealTableItem> realTables = [];
+        if (snapshot.hasData && snapshot.data!.docs.isNotEmpty) {
+          realTables = snapshot.data!.docs
+              .map((doc) => RealTableItem.fromMap(doc.data() as Map<String, dynamic>, doc.id))
+              .toList()
+            ..sort((a, b) => a.number.compareTo(b.number));
+        } else {
+          realTables = [const RealTableItem(id: 't1', number: 1, seats: 4)];
+        }
+
+        if (_selectedTableIndex >= realTables.length) {
+          _selectedTableIndex = 0;
+        }
+
+        final currentTable = realTables.isNotEmpty ? realTables[_selectedTableIndex] : null;
+
+        return Scaffold(
+          backgroundColor: _C.cream,
+          body: SafeArea(
+            child: Column(
+              children: [
+                _header(context),
+                Expanded(
+                  child: SingleChildScrollView(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        _photoCarousel(displayPhotos),
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              _restaurantRow(displayPhotos.first),
+                              const SizedBox(height: 24),
+
+                              // --- Real Firebase Table Selection ---
+                              _tableSelectionSection(realTables),
+
+                              const SizedBox(height: 24),
+                              _dateSection(),
+                              const SizedBox(height: 20),
+                              _guestsRow(currentTable?.seats ?? 4),
+                              const SizedBox(height: 24),
+                              _timeSection(),
+                              const SizedBox(height: 20),
+                              _summaryCard(currentTable),
+                            ],
+                          ),
+                        ),
+                      ],
                     ),
-                  ],
-                ),
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
-              child: SizedBox(
-                width: double.infinity,
-                height: 52,
-                child: ElevatedButton(
-                  onPressed: _confirm,
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: _C.accent,
-                    foregroundColor: Colors.white,
-                    elevation: 0,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                    textStyle: const TextStyle(
-                        fontSize: 15, fontWeight: FontWeight.w600),
                   ),
-                  child: const Text('Confirm booking'),
                 ),
-              ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
+                  child: SizedBox(
+                    width: double.infinity,
+                    height: 52,
+                    child: ElevatedButton(
+                      onPressed: () => _confirmBooking(currentTable),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: _C.accent,
+                        foregroundColor: Colors.white,
+                        elevation: 0,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                        textStyle: const TextStyle(
+                            fontSize: 15, fontWeight: FontWeight.w600),
+                      ),
+                      child: Text('Confirm booking (Table #${currentTable?.number ?? 1})'),
+                    ),
+                  ),
+                ),
+              ],
             ),
-          ],
-        ),
-      ),
+          ),
+        );
+      },
     );
   }
 
@@ -195,7 +316,7 @@ class _BookTableScreenState extends State<BookTableScreen> {
     );
   }
 
-  Widget _photoCarousel() {
+  Widget _photoCarousel(List<String> photos) {
     return Column(
       children: [
         SizedBox(
@@ -204,22 +325,10 @@ class _BookTableScreenState extends State<BookTableScreen> {
             onPointerDown: (_) => _startAutoSlide(),
             child: PageView.builder(
               controller: _pageController,
-              itemCount: restaurants.length,
-              onPageChanged: (i) => setState(() => _restaurantIndex = i),
+              itemCount: photos.length,
+              onPageChanged: (i) => setState(() => _photoIndex = i),
               itemBuilder: (context, i) {
-                return Image.asset(
-                  restaurants[i].imageAsset,
-                  width: double.infinity,
-                  height: double.infinity,
-                  fit: BoxFit.cover,
-                  errorBuilder: (context, error, stackTrace) {
-                    return Container(
-                      color: Colors.grey.shade200,
-                      alignment: Alignment.center,
-                      child: const Text('Image not found'),
-                    );
-                  },
-                );
+                return _buildImage(photos[i]);
               },
             ),
           ),
@@ -228,15 +337,14 @@ class _BookTableScreenState extends State<BookTableScreen> {
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: List.generate(
-            restaurants.length,
-                (i) => AnimatedContainer(
+            photos.length,
+            (i) => AnimatedContainer(
               duration: const Duration(milliseconds: 250),
               margin: const EdgeInsets.symmetric(horizontal: 4),
-              width: _restaurantIndex == i ? 20 : 8,
+              width: _photoIndex == i ? 20 : 8,
               height: 8,
               decoration: BoxDecoration(
-                color:
-                _restaurantIndex == i ? _C.accent : Colors.grey.shade300,
+                color: _photoIndex == i ? _C.accent : Colors.grey.shade300,
                 borderRadius: BorderRadius.circular(10),
               ),
             ),
@@ -246,8 +354,7 @@ class _BookTableScreenState extends State<BookTableScreen> {
     );
   }
 
-  Widget _restaurantRow() {
-    final r = _current;
+  Widget _restaurantRow(String photo) {
     return Row(
       children: [
         ClipRRect(
@@ -255,17 +362,7 @@ class _BookTableScreenState extends State<BookTableScreen> {
           child: SizedBox(
             width: 56,
             height: 56,
-            child: Image.asset(
-              r.imageAsset,
-              fit: BoxFit.cover,
-              errorBuilder: (context, error, stackTrace) => const DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: [Color(0xFF7A8F6E), Color(0xFF2F4A3A)],
-                  ),
-                ),
-              ),
-            ),
+            child: _buildImage(photo),
           ),
         ),
         const SizedBox(width: 12),
@@ -274,13 +371,13 @@ class _BookTableScreenState extends State<BookTableScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                r.name,
+                widget.restaurant,
                 style: const TextStyle(
                     fontSize: 17, fontWeight: FontWeight.w600, color: _C.ink),
               ),
               const SizedBox(height: 2),
               Text(
-                '${r.cuisine} · ${r.area}',
+                widget.subtitle,
                 style: const TextStyle(fontSize: 13, color: _C.muted),
               ),
             ],
@@ -291,10 +388,87 @@ class _BookTableScreenState extends State<BookTableScreen> {
   }
 
   Widget _sectionTitle(String text) => Text(
-    text,
-    style: const TextStyle(
-        fontSize: 16, fontWeight: FontWeight.w600, color: _C.ink),
-  );
+        text,
+        style: const TextStyle(
+            fontSize: 16, fontWeight: FontWeight.w600, color: _C.ink),
+      );
+
+  Widget _tableSelectionSection(List<RealTableItem> tables) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            _sectionTitle('Real Tables in Firebase'),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+              decoration: BoxDecoration(
+                color: _C.summaryBg,
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Text(
+                '${tables.length} Table${tables.length == 1 ? '' : 's'} Created',
+                style: const TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                  color: _C.accent,
+                ),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 4),
+        const Text(
+          'Select real table created by restaurant partner',
+          style: TextStyle(fontSize: 12, color: _C.muted),
+        ),
+        const SizedBox(height: 12),
+        SizedBox(
+          height: 44,
+          child: ListView.separated(
+            scrollDirection: Axis.horizontal,
+            itemCount: tables.length,
+            separatorBuilder: (_, __) => const SizedBox(width: 10),
+            itemBuilder: (context, idx) {
+              final isSelected = idx == _selectedTableIndex;
+              final t = tables[idx];
+              return ChoiceChip(
+                label: Text(
+                  'Table #${t.number} (${t.seats} Seats)',
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                    color: isSelected ? Colors.white : _C.ink,
+                  ),
+                ),
+                selected: isSelected,
+                selectedColor: _C.accent,
+                backgroundColor: Colors.white,
+                side: BorderSide(
+                  color: isSelected ? _C.accent : _C.border,
+                  width: 1,
+                ),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                onSelected: (selected) {
+                  if (selected) {
+                    setState(() {
+                      _selectedTableIndex = idx;
+                      if (_guests > t.seats) {
+                        _guests = t.seats;
+                      }
+                    });
+                  }
+                },
+              );
+            },
+          ),
+        ),
+      ],
+    );
+  }
 
   Widget _dateSection() {
     final d = _selectedDate;
@@ -363,7 +537,7 @@ class _BookTableScreenState extends State<BookTableScreen> {
     );
   }
 
-  Widget _guestsRow() {
+  Widget _guestsRow(int maxCapacity) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
@@ -378,8 +552,7 @@ class _BookTableScreenState extends State<BookTableScreen> {
             children: [
               IconButton(
                 tooltip: 'Fewer guests',
-                onPressed:
-                _guests > 1 ? () => setState(() => _guests--) : null,
+                onPressed: _guests > 1 ? () => setState(() => _guests--) : null,
                 icon: const Icon(Icons.remove, size: 20),
                 color: _C.ink,
               ),
@@ -396,8 +569,7 @@ class _BookTableScreenState extends State<BookTableScreen> {
               ),
               IconButton(
                 tooltip: 'More guests',
-                onPressed:
-                _guests < 10 ? () => setState(() => _guests++) : null,
+                onPressed: _guests < maxCapacity ? () => setState(() => _guests++) : null,
                 icon: const Icon(Icons.add, size: 20),
                 color: _C.ink,
               ),
@@ -461,7 +633,7 @@ class _BookTableScreenState extends State<BookTableScreen> {
     );
   }
 
-  Widget _summaryCard() {
+  Widget _summaryCard(RealTableItem? table) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(14),
@@ -479,7 +651,7 @@ class _BookTableScreenState extends State<BookTableScreen> {
           ),
           const SizedBox(height: 4),
           Text(
-            _summary,
+            _buildSummary(table),
             style: const TextStyle(
                 fontSize: 14, fontWeight: FontWeight.w500, color: _C.ink),
           ),

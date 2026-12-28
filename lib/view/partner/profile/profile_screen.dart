@@ -93,9 +93,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ),
             TextButton(
               onPressed: () async {
-                Navigator.pop(context);
                 final authVm = context.read<PartnerAuthViewModel>();
                 final shellVm = context.read<PartnerShellViewModel>();
+                Navigator.pop(context);
 
                 await authVm.logOut();
                 shellVm.selectTab(0);
