@@ -23,13 +23,13 @@ class _SplashScreenState extends State<SplashScreen>
   @override
   void initState() {
     super.initState();
-    // Progress bar animation over 2.2 seconds
+
     _progressController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 2200),
     )..forward();
 
-    // Navigate to WelcomeScreen after 2.5 seconds
+
     _navigationTimer = Timer(const Duration(milliseconds: 2500), () {
       if (mounted) {
         Navigator.pushReplacement(
@@ -91,7 +91,6 @@ class _SplashScreenState extends State<SplashScreen>
 
             const Spacer(flex: 3),
 
-            // Animated Progress Bar (48x4, rounded)
             Container(
               width: 48,
               height: 4,
@@ -118,7 +117,7 @@ class _SplashScreenState extends State<SplashScreen>
 
             const SizedBox(height: 28),
 
-            // Bottom Brand Name (always written "Boo-KAA")
+
             Text(
               'Boo-KAA',
               style: AppTheme.inter(
@@ -149,7 +148,7 @@ class WelcomeScreen extends StatelessWidget {
       backgroundColor: AppColors.bgCream,
       body: Stack(
         children: [
-          // Top ~55% Full-bleed restaurant photo
+
           Positioned(
             top: 0,
             left: 0,
