@@ -43,6 +43,7 @@ class UserViewModel extends ChangeNotifier {
     try {
       final model = await _userRepo.getUserById(id);
       _users = model;
+      _userId = id;
     } catch (e) {
       setError(e.toString().replaceAll("Exception: ", ""));
     } finally {

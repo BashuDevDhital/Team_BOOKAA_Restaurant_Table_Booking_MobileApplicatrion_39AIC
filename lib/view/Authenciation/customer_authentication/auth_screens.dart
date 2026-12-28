@@ -1,10 +1,13 @@
 import 'dart:async';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:provider/provider.dart';
 import '../../../app_theme.dart';
 import '../../../model/customer/user_model.dart';
 import '../../../viewmodel/customer/user_view_model.dart';
+import '../../../viewmodel/partner/partner_auth_view_model.dart';
+import '../../partner/partner_shell.dart';
 import '../account_type_screen.dart';
 import '../../customer/dashboard/home_screen.dart';
 
@@ -18,7 +21,6 @@ class SplashScreen extends StatefulWidget {
 class _SplashScreenState extends State<SplashScreen>
     with SingleTickerProviderStateMixin {
   late AnimationController _progressController;
-  Timer? _navigationTimer;
 
   @override
   void initState() {
@@ -29,21 +31,55 @@ class _SplashScreenState extends State<SplashScreen>
       duration: const Duration(milliseconds: 2200),
     )..forward();
 
-    // Navigate to WelcomeScreen after 2.5 seconds
-    _navigationTimer = Timer(const Duration(milliseconds: 2500), () {
-      if (mounted) {
-        Navigator.pushReplacement(
-          context,
-          MaterialPageRoute(builder: (context) => const WelcomeScreen()),
-        );
+    _checkAuthAndNavigate();
+  }
+
+  Future<void> _checkAuthAndNavigate() async {
+    final splashMinWait = Future.delayed(const Duration(milliseconds: 2500));
+
+    Widget targetScreen = const WelcomeScreen();
+
+    final currentUser = FirebaseAuth.instance.currentUser;
+    if (currentUser != null) {
+      final uid = currentUser.uid;
+      try {
+        final partnerVm = Provider.of<PartnerAuthViewModel>(context, listen: false);
+        final partnerAccount = await partnerVm.loadCurrentAccount();
+
+        if (partnerAccount != null) {
+          targetScreen = const PartnerShell();
+        } else {
+          final userVm = Provider.of<UserViewModel>(context, listen: false);
+          await userVm.getUserById(uid);
+
+          if (userVm.users != null) {
+            final userName = (userVm.users?.name != null && userVm.users!.name.isNotEmpty)
+                ? userVm.users!.name.split(' ').first
+                : 'User';
+            targetScreen = HomeScreen(userName: userName);
+          } else {
+            await FirebaseAuth.instance.signOut();
+            targetScreen = const WelcomeScreen();
+          }
+        }
+      } catch (_) {
+        targetScreen = const WelcomeScreen();
       }
-    });
+    }
+
+    await splashMinWait;
+
+    if (mounted) {
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(builder: (context) => targetScreen),
+      );
+    }
   }
 
   @override
   void dispose() {
     _progressController.dispose();
-    _navigationTimer?.cancel();
     super.dispose();
   }
 

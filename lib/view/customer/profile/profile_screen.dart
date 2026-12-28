@@ -509,30 +509,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ),
                 const SizedBox(height: 20),
 
-                Row(
-                  children: [
-                    StatCard(
-                      label: 'Bookings',
-                      value: '$bookingsCount',
-                      icon: Icons.calendar_today_rounded,
-                      onTap: _navigateToBookings,
-                    ),
-                    const SizedBox(width: 12),
-                    StatCard(
-                      label: 'Saved',
-                      value: '$savedCount',
-                      icon: Icons.bookmark_border_rounded,
-                      onTap: _navigateToSaved,
-                    ),
-                    const SizedBox(width: 12),
-                    StatCard(
-                      label: 'Reviews',
-                      value: '$reviewsCount',
-                      icon: Icons.star_border_rounded,
-                      onTap: _navigateToReviews,
-                    ),
-                  ],
-                ),
+
                 const SizedBox(height: 28),
 
                 const SectionHeader(title: 'Dining Preferences'),

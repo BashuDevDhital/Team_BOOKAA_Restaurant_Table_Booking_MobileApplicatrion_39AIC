@@ -171,6 +171,25 @@ class PartnerAuthViewModel extends ChangeNotifier {
     }
   }
 
+  Future<RestaurantAccount?> loadCurrentAccount() async {
+    setLoading(true);
+    setError(null);
+    try {
+      final account = await _repository.getCurrentAccount();
+      _currentAccount = account;
+      return account;
+    } catch (e) {
+      if (e is FirebaseAuthException) {
+        setError(e.message ?? e.toString());
+      } else {
+        setError(e.toString().replaceAll('Exception: ', ''));
+      }
+      return null;
+    } finally {
+      setLoading(false);
+    }
+  }
+
   Future<bool> forgetPassword(String email) async {
     final contactErr = validateContact(email);
     if (contactErr != null) {
