@@ -174,10 +174,10 @@ class PartnerAuthRepositoryImpl implements PartnerAuthRepository {
       photoPath: data?['photoPath'] as String?,
     );
 
-    // Save/update this account in Firestore strictly under doc(userId)
+
     await firestore.collection("restaurants").doc(userId).set(account.toMap(), SetOptions(merge: true));
 
-    // Seed tables for this restaurant if table collection is empty
+
     await _seedTablesIfEmpty(userId);
 
     _currentAccount = account;
