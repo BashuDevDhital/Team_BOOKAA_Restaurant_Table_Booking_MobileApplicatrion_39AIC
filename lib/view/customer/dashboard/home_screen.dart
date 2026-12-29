@@ -152,12 +152,12 @@ class _HomeScreenState extends State<HomeScreen> {
     final authUser = FirebaseAuth.instance.currentUser;
     final authName = authUser?.displayName ?? (authUser?.email != null ? authUser!.email!.split('@').first : '');
 
-    final activeUserName = (vm.users?.name != null && vm.users!.name.isNotEmpty)
-        ? vm.users!.name
-        : (authName.isNotEmpty
-            ? authName
-            : (widget.userName.isNotEmpty && widget.userName != 'Aayush' && widget.userName != 'User'
-                ? widget.userName
+    final activeUserName = (vm.users?.name != null && vm.users!.name.trim().isNotEmpty)
+        ? vm.users!.name.trim().split(' ').first
+        : (authName.trim().isNotEmpty
+            ? authName.trim().split(' ').first
+            : (widget.userName.trim().isNotEmpty
+                ? widget.userName.trim().split(' ').first
                 : 'Guest'));
 
     return StreamBuilder<QuerySnapshot>(
@@ -174,7 +174,7 @@ class _HomeScreenState extends State<HomeScreen> {
               photosList = photosRaw.map((e) => e.toString()).toList();
             }
 
-            String photo = 'assets/images/img_5.png';
+            String photo = '';
             if (photosList.isNotEmpty) {
               photo = photosList.first;
             } else if (data['photoPath'] != null && (data['photoPath'] as String).isNotEmpty) {
@@ -182,20 +182,30 @@ class _HomeScreenState extends State<HomeScreen> {
               photosList = [photo];
             }
 
-            final category = data['category'] as String? ?? 'Fine Dining';
-            final cuisine = data['cuisine'] as String? ?? 'Nepali';
-            final address = data['address'] as String? ?? 'Kathmandu';
+            final category = data['category'] as String? ?? '';
+            final cuisine = data['cuisine'] as String? ?? '';
+            final address = data['address'] as String? ?? '';
             final area = address.contains(',') ? address.split(',').last.trim() : address;
+
+            final ratingVal = (data['rating'] as num?)?.toDouble() ?? 0.0;
+            final reviewVal = (data['reviewCount'] as num?)?.toInt() ?? 0;
+            final availText = data['availabilityText'] as String? ?? '';
+
+            final cuisineDistance = [
+              if (category.isNotEmpty) category,
+              if (cuisine.isNotEmpty) cuisine,
+              if (area.isNotEmpty) area,
+            ].join(' • ');
 
             return RestaurantModel(
               id: data['id'] ?? doc.id,
               name: data['name'] ?? 'Restaurant',
               category: category,
-              cuisineAndDistance: '$category • $cuisine • $area',
-              rating: 4.8,
-              reviewCount: 142,
+              cuisineAndDistance: cuisineDistance.isNotEmpty ? cuisineDistance : address,
+              rating: ratingVal,
+              reviewCount: reviewVal,
               imagePath: photo,
-              availabilityText: 'Tables available',
+              availabilityText: availText,
               address: address,
               cuisine: cuisine,
               photos: photosList,
@@ -212,7 +222,7 @@ class _HomeScreenState extends State<HomeScreen> {
           return r.category.trim().toLowerCase() == targetCategory.trim().toLowerCase();
         }).toList();
 
-        // Perform real-time dynamic search filter
+
         final cleanQuery = _searchQuery.trim().toLowerCase();
         final isSearching = cleanQuery.isNotEmpty;
 
