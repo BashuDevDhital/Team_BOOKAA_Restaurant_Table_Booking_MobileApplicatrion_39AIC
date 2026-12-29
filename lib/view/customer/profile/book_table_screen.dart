@@ -4,6 +4,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import '../dashboard/booking_confirmed_screen.dart';
+import 'pre_order_food_sheet.dart';
 
 class _C {
   static const cream = Color(0xFFFFFAF3);
@@ -123,7 +124,26 @@ class _BookTableScreenState extends State<BookTableScreen> {
     return '$tableStr · ${_dayNames[d.weekday - 1]}, ${d.day} $month · ${_times[_timeIndex]} · $guestsStr';
   }
 
-  Future<void> _confirmBooking(RealTableItem? selectedTable) async {
+  void _openPreOrderSheet(RealTableItem? selectedTable) {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (ctx) => PreOrderFoodSheet(
+        restaurantId: widget.restaurantId,
+        restaurantName: widget.restaurant,
+        onConfirmBooking: (selectedPreOrders, totalAmount) {
+          _confirmBooking(selectedTable, selectedPreOrders, totalAmount);
+        },
+      ),
+    );
+  }
+
+  Future<void> _confirmBooking(
+    RealTableItem? selectedTable,
+    List<Map<String, dynamic>> preOrders,
+    double preOrderTotal,
+  ) async {
     final bookingId = 'BK-${1000 + DateTime.now().millisecondsSinceEpoch % 9000}';
     final displayPhotos = _getPhotosList();
     final photo = displayPhotos.first;
@@ -166,8 +186,27 @@ class _BookTableScreenState extends State<BookTableScreen> {
         'time': _times[_timeIndex],
         'guests': _guests,
         'status': 'Confirmed',
+        'hasPreOrder': preOrders.isNotEmpty,
+        'preOrderItems': preOrders,
+        'preOrderTotal': preOrderTotal,
         'createdAt': FieldValue.serverTimestamp(),
       });
+
+      if (preOrders.isNotEmpty) {
+        await FirebaseFirestore.instance.collection('pre_orders').add({
+          'reservationId': bookingId,
+          'restaurantId': widget.restaurantId,
+          'restaurantName': widget.restaurant,
+          'tableNumber': selectedTable?.number ?? 1,
+          'customerName': customerName,
+          'customerContact': customerContact,
+          'guests': _guests,
+          'reservationTime': _selectedDate.toIso8601String(),
+          'items': preOrders,
+          'totalAmount': preOrderTotal,
+          'createdAt': FieldValue.serverTimestamp(),
+        });
+      }
     } catch (_) {}
 
     if (!mounted) return;
@@ -298,7 +337,7 @@ class _BookTableScreenState extends State<BookTableScreen> {
                     width: double.infinity,
                     height: 52,
                     child: ElevatedButton(
-                      onPressed: () => _confirmBooking(currentTable),
+                      onPressed: () => _openPreOrderSheet(currentTable),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: _C.accent,
                         foregroundColor: Colors.white,
@@ -309,7 +348,7 @@ class _BookTableScreenState extends State<BookTableScreen> {
                         textStyle: const TextStyle(
                             fontSize: 15, fontWeight: FontWeight.w600),
                       ),
-                      child: Text('Confirm booking (Table #${currentTable?.number ?? 1})'),
+                      child: Text('Proceed to Booking (Table #${currentTable?.number ?? 1})'),
                     ),
                   ),
                 ),
