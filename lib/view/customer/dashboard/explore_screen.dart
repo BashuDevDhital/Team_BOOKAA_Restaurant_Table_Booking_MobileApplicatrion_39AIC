@@ -550,10 +550,8 @@ class _ExploreScreenState extends State<ExploreScreen> {
           ),
           const SizedBox(height: 20),
         ],
-        if (r.menu.isNotEmpty) ...[
-          _MenuList(restaurant: r),
-          const SizedBox(height: 14),
-        ],
+        _MenuList(restaurant: r),
+        const SizedBox(height: 14),
         const Text(
           'Choose your date, time and party size next.',
           style: TextStyle(fontSize: 12, color: _C.muted),
@@ -679,82 +677,101 @@ class _MenuList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const Text(
-          'Explore the menu',
-          style: TextStyle(
-            fontSize: 17,
-            fontWeight: FontWeight.w600,
-            color: _C.ink,
-          ),
-        ),
-        for (final section in restaurant.menu) ...[
-          const SizedBox(height: 18),
-          Text(
-            section.title.toUpperCase(),
-            style: const TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 0.6,
-              color: _C.accent,
-            ),
-          ),
-          const SizedBox(height: 8),
-          for (final item in section.items)
-            Container(
-              margin: const EdgeInsets.only(bottom: 10),
-              padding: const EdgeInsets.all(10),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: _C.border),
-              ),
-              child: Row(
-                children: [
-                  _FoodImage(item: item, size: 64),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          item.name,
-                          style: const TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w600,
-                            color: _C.ink,
-                          ),
-                        ),
-                        const SizedBox(height: 3),
-                        Text(
-                          item.description,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            fontSize: 12,
-                            height: 1.3,
-                            color: _C.muted,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  Text(
-                    '$currency${item.price.toStringAsFixed(2)}',
-                    style: const TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w700,
-                      color: _C.accent,
-                    ),
-                  ),
-                ],
+    return StreamBuilder<QuerySnapshot>(
+      stream: FirebaseFirestore.instance
+          .collection('restaurants')
+          .doc(restaurant.id)
+          .collection('menu')
+          .snapshots(),
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return const SizedBox.shrink();
+        }
+
+        List<MenuItem> items = [];
+        if (snapshot.hasData && snapshot.data!.docs.isNotEmpty) {
+          items = snapshot.data!.docs.map((doc) {
+            final data = doc.data() as Map<String, dynamic>;
+            return MenuItem(
+              data['name'] as String? ?? 'Menu Item',
+              data['description'] as String? ?? '',
+              (data['price'] as num?)?.toDouble() ?? 0.0,
+              data['photoPath'] as String? ?? '',
+            );
+          }).toList();
+        }
+
+        if (items.isEmpty) {
+          return const SizedBox.shrink();
+        }
+
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              'Explore the menu',
+              style: TextStyle(
+                fontSize: 17,
+                fontWeight: FontWeight.w600,
+                color: _C.ink,
               ),
             ),
-        ],
-      ],
+            const SizedBox(height: 12),
+            for (final item in items)
+              Container(
+                margin: const EdgeInsets.only(bottom: 10),
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: _C.border),
+                ),
+                child: Row(
+                  children: [
+                    _FoodImage(item: item, size: 56),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            item.name,
+                            style: const TextStyle(
+                              fontSize: 15,
+                              fontWeight: FontWeight.w600,
+                              color: _C.ink,
+                            ),
+                          ),
+                          if (item.description.isNotEmpty) ...[
+                            const SizedBox(height: 2),
+                            Text(
+                              item.description,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                fontSize: 12,
+                                color: _C.muted,
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Text(
+                      '$currency${item.price.toStringAsFixed(0)}',
+                      style: const TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
+                        color: _C.accent,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+          ],
+        );
+      },
     );
   }
 }
