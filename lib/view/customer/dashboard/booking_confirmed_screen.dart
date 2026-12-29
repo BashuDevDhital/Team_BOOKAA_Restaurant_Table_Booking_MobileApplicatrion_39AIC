@@ -188,6 +188,25 @@ class BookingConfirmedScreen extends StatelessWidget {
     );
   }
 
+  Widget _buildImageCard(String path) {
+    if (path.startsWith('http://') || path.startsWith('https://')) {
+      return Image.network(
+        path,
+        fit: BoxFit.cover,
+        errorBuilder: (_, __, ___) => _placeholderIcon(),
+      );
+    }
+    return _placeholderIcon();
+  }
+
+  Widget _placeholderIcon() {
+    return Container(
+      color: _C.greenSoft,
+      alignment: Alignment.center,
+      child: const Icon(Icons.restaurant_rounded, color: _C.green, size: 28),
+    );
+  }
+
   Widget _detailsCard() {
     return Container(
       width: double.infinity,
@@ -207,17 +226,7 @@ class BookingConfirmedScreen extends StatelessWidget {
                 child: SizedBox(
                   width: 56,
                   height: 56,
-                  child: Image.asset(
-                    imageAsset,
-                    fit: BoxFit.cover,
-                    errorBuilder: (context, error, stackTrace) => const DecoratedBox(
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          colors: [Color(0xFF7A8F6E), Color(0xFF2F4A3A)],
-                        ),
-                      ),
-                    ),
-                  ),
+                  child: _buildImageCard(imageAsset),
                 ),
               ),
               const SizedBox(width: 12),
