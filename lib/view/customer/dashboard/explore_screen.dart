@@ -77,7 +77,7 @@ class Restaurant {
       if (single != null && single.isNotEmpty) {
         return [single];
       }
-      return ['assets/images/img_5.png'];
+      return [];
     }
 
     String formatTime(int h, int m) {
@@ -103,13 +103,12 @@ class Restaurant {
       return 'Open today · $opens – $closes';
     }
 
-    final name = map['name'] as String? ?? 'Thapa Restaurant';
-    final cuisine = map['cuisine'] as String? ?? 'NEPALI · AUTHENTIC CUISINE';
-    final address = map['address'] as String? ?? 'Thamel Marg, Ward 26, Kathmandu';
-    final tagline = map['tagline'] as String? ?? 'Authentic Nepali & Continental Flavours';
-    final description = map['description'] as String? ??
-        'Experience authentic Nepali hospitality, traditional Thakali thali, and delicious continental dishes in Kathmandu.';
-    final speciality = map['speciality'] as String? ?? 'Traditional Thakali Thali & Momo Specials';
+    final name = map['name'] as String? ?? 'Restaurant';
+    final cuisine = map['cuisine'] as String? ?? 'FINE DINING';
+    final address = map['address'] as String? ?? '';
+    final tagline = map['tagline'] as String? ?? '';
+    final description = map['description'] as String? ?? '';
+    final speciality = map['speciality'] as String? ?? '';
 
     return Restaurant(
       id: doc.id,
@@ -124,69 +123,11 @@ class Restaurant {
       description: description,
       images: parsePhotos(map['photos']),
       tint: const Color(0xFFC2410C),
-      specials: const [
-        MenuItem('Special Thakali Thali Set', 'Local rice, mutton curry, lentil, ghee, pickles', 650.0, 'assets/images/img_12.png'),
-        MenuItem('Steamed Chicken Momo', 'Handmade dumplings with spicy tomato chutney', 250.0, 'assets/images/img_14.png'),
-        MenuItem('Nepali Masala Chiya', 'Spiced milk tea made fresh', 80.0, 'assets/images/img_18.png'),
-      ],
-      menu: const [
-        MenuSection('Starters', [
-          MenuItem('Steamed Chicken Momo', 'Handmade dumplings with spicy tomato chutney', 250.0, 'assets/images/img_14.png'),
-          MenuItem('Choila & Bara Set', 'Spiced grilled meat with traditional Newari bara', 350.0, 'assets/images/img_9.png'),
-        ]),
-        MenuSection('Mains', [
-          MenuItem('Special Thakali Thali Set', 'Local rice, mutton curry, lentil, ghee, pickles', 650.0, 'assets/images/img_12.png'),
-          MenuItem('Chicken Sekuwa Platter', 'Charcoal grilled marinated chicken skewers', 450.0, 'assets/images/img_19.png'),
-        ]),
-        MenuSection('Desserts & Drinks', [
-          MenuItem('Nepali Masala Chiya', 'Spiced milk tea made fresh', 80.0, 'assets/images/img_18.png'),
-          MenuItem('Juju Dhau', 'King curd from Bhaktapur', 150.0, 'assets/images/img_21.png'),
-        ]),
-      ],
+      specials: const [],
+      menu: const [],
     );
   }
 }
-
-const List<Restaurant> defaultRestaurants = [
-  Restaurant(
-    id: 'thapa_rest_01',
-    name: 'Thapa Restaurant',
-    tag: 'NEPALI · AUTHENTIC CUISINE',
-    cuisine: 'Nepali',
-    area: 'Thamel, Kathmandu',
-    address: 'Thamel Marg, Ward 26, Kathmandu',
-    hours: 'Open today · 10:00 AM – 10:00 PM',
-    tagline: 'Authentic Nepali & Continental Flavours',
-    speciality: 'Traditional Thakali Thali & Momo Specials',
-    description:
-        'Experience authentic Nepali hospitality, traditional Thakali thali, and delicious continental dishes in Kathmandu.',
-    tint: Color(0xFFC2410C),
-    images: [
-      'assets/images/img_5.png',
-      'assets/images/img.png',
-      'assets/images/img_2.png',
-    ],
-    specials: [
-      MenuItem('Special Thakali Thali Set', 'Local rice, mutton curry, lentil, ghee, pickles', 650.0, 'assets/images/img_12.png'),
-      MenuItem('Steamed Chicken Momo', 'Handmade dumplings with spicy tomato chutney', 250.0, 'assets/images/img_14.png'),
-      MenuItem('Nepali Masala Chiya', 'Spiced milk tea made fresh', 80.0, 'assets/images/img_18.png'),
-    ],
-    menu: [
-      MenuSection('Starters', [
-        MenuItem('Steamed Chicken Momo', 'Handmade dumplings with spicy tomato chutney', 250.0, 'assets/images/img_14.png'),
-        MenuItem('Choila & Bara Set', 'Spiced grilled meat with traditional Newari bara', 350.0, 'assets/images/img_9.png'),
-      ]),
-      MenuSection('Mains', [
-        MenuItem('Special Thakali Thali Set', 'Local rice, mutton curry, lentil, ghee, pickles', 650.0, 'assets/images/img_12.png'),
-        MenuItem('Chicken Sekuwa Platter', 'Charcoal grilled marinated chicken skewers', 450.0, 'assets/images/img_19.png'),
-      ]),
-      MenuSection('Desserts & Drinks', [
-        MenuItem('Nepali Masala Chiya', 'Spiced milk tea made fresh', 80.0, 'assets/images/img_18.png'),
-        MenuItem('Juju Dhau', 'King curd from Bhaktapur', 150.0, 'assets/images/img_21.png'),
-      ]),
-    ],
-  ),
-];
 
 class ExploreScreen extends StatefulWidget {
   const ExploreScreen({super.key});
@@ -274,7 +215,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
         final currentRestaurant = list[_restaurantIndex];
         final photos = currentRestaurant.images.isNotEmpty
             ? currentRestaurant.images
-            : ['assets/images/img_5.png'];
+            : [''];
 
         return Column(
           children: [
@@ -393,64 +334,66 @@ class _ExploreScreenState extends State<ExploreScreen> {
               onPageChanged: (i) => setState(() => _photoIndex = i),
               itemBuilder: (_, i) => _slideImage(photos[i], tint),
             ),
-            Positioned(
-              top: 14,
-              left: 14,
-              child: IgnorePointer(
-                child: _chip(const Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(Icons.swipe, size: 14, color: Colors.white),
-                    SizedBox(width: 6),
-                    Text(
-                      'Swipe for more',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
+            if (photos.length > 1) ...[
+              Positioned(
+                top: 14,
+                left: 14,
+                child: IgnorePointer(
+                  child: _chip(const Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(Icons.swipe, size: 14, color: Colors.white),
+                      SizedBox(width: 6),
+                      Text(
+                        'Swipe for more',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
+                    ],
+                  )),
+                ),
+              ),
+              Positioned(
+                top: 14,
+                right: 14,
+                child: IgnorePointer(
+                  child: _chip(Text(
+                    '${_photoIndex + 1} / ${photos.length}',
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
                     ),
-                  ],
-                )),
+                  )),
+                ),
               ),
-            ),
-            Positioned(
-              top: 14,
-              right: 14,
-              child: IgnorePointer(
-                child: _chip(Text(
-                  '${_photoIndex + 1} / ${photos.length}',
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                  ),
-                )),
-              ),
-            ),
-            Positioned(
-              left: 0,
-              right: 0,
-              bottom: 14,
-              child: IgnorePointer(
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: List.generate(
-                    photos.length,
-                    (i) => AnimatedContainer(
-                      duration: const Duration(milliseconds: 200),
-                      width: i == _photoIndex ? 22 : 8,
-                      height: 8,
-                      margin: const EdgeInsets.symmetric(horizontal: 3),
-                      decoration: BoxDecoration(
-                        color: i == _photoIndex ? Colors.white : Colors.white54,
-                        borderRadius: BorderRadius.circular(4),
+              Positioned(
+                left: 0,
+                right: 0,
+                bottom: 14,
+                child: IgnorePointer(
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: List.generate(
+                      photos.length,
+                      (i) => AnimatedContainer(
+                        duration: const Duration(milliseconds: 200),
+                        width: i == _photoIndex ? 22 : 8,
+                        height: 8,
+                        margin: const EdgeInsets.symmetric(horizontal: 3),
+                        decoration: BoxDecoration(
+                          color: i == _photoIndex ? Colors.white : Colors.white54,
+                          borderRadius: BorderRadius.circular(4),
+                        ),
                       ),
                     ),
                   ),
                 ),
               ),
-            ),
+            ],
           ],
         ),
       ),
@@ -458,6 +401,9 @@ class _ExploreScreenState extends State<ExploreScreen> {
   }
 
   Widget _slideImage(String imgPath, Color tint) {
+    if (imgPath.isEmpty) {
+      return _fallbackGradient(tint);
+    }
     if (imgPath.startsWith('http://') || imgPath.startsWith('https://')) {
       return Image.network(
         imgPath,
@@ -471,15 +417,6 @@ class _ExploreScreenState extends State<ExploreScreen> {
     if (file.existsSync()) {
       return Image.file(
         file,
-        fit: BoxFit.cover,
-        width: double.infinity,
-        height: double.infinity,
-        errorBuilder: (context, error, stackTrace) => _fallbackGradient(tint),
-      );
-    }
-    if (imgPath.startsWith('assets/')) {
-      return Image.asset(
-        imgPath,
         fit: BoxFit.cover,
         width: double.infinity,
         height: double.infinity,
@@ -517,16 +454,18 @@ class _ExploreScreenState extends State<ExploreScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          r.tag.toUpperCase(),
-          style: const TextStyle(
-            fontSize: 11,
-            fontWeight: FontWeight.w700,
-            letterSpacing: 0.6,
-            color: _C.accent,
+        if (r.tag.isNotEmpty) ...[
+          Text(
+            r.tag.toUpperCase(),
+            style: const TextStyle(
+              fontSize: 11,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 0.6,
+              color: _C.accent,
+            ),
           ),
-        ),
-        const SizedBox(height: 6),
+          const SizedBox(height: 6),
+        ],
         Text(
           r.name,
           style: const TextStyle(
@@ -536,8 +475,10 @@ class _ExploreScreenState extends State<ExploreScreen> {
           ),
         ),
         const SizedBox(height: 14),
-        _infoRow(Icons.place_outlined, r.address, _C.muted),
-        const SizedBox(height: 8),
+        if (r.address.isNotEmpty) ...[
+          _infoRow(Icons.place_outlined, r.address, _C.muted),
+          const SizedBox(height: 8),
+        ],
         _infoRow(Icons.schedule, r.hours, _C.open),
         const Padding(
           padding: EdgeInsets.symmetric(vertical: 16),
@@ -561,54 +502,58 @@ class _ExploreScreenState extends State<ExploreScreen> {
           ),
           const SizedBox(height: 24),
         ],
-        const Text(
-          "Chef's specials",
-          style: TextStyle(
-            fontSize: 17,
-            fontWeight: FontWeight.w600,
-            color: _C.ink,
-          ),
-        ),
-        const SizedBox(height: 10),
-        if (r.speciality.isNotEmpty) ...[
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-            decoration: BoxDecoration(
-              color: _C.badge,
-              borderRadius: BorderRadius.circular(12),
+        if (r.specials.isNotEmpty) ...[
+          const Text(
+            "Chef's specials",
+            style: TextStyle(
+              fontSize: 17,
+              fontWeight: FontWeight.w600,
+              color: _C.ink,
             ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Icon(Icons.star_rounded, size: 18, color: _C.accent),
-                const SizedBox(width: 6),
-                Flexible(
-                  child: Text(
-                    'Speciality: ${r.speciality}',
-                    style: const TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w600,
-                      color: _C.accent,
+          ),
+          const SizedBox(height: 10),
+          if (r.speciality.isNotEmpty) ...[
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              decoration: BoxDecoration(
+                color: _C.badge,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(Icons.star_rounded, size: 18, color: _C.accent),
+                  const SizedBox(width: 6),
+                  Flexible(
+                    child: Text(
+                      'Speciality: ${r.speciality}',
+                      style: const TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                        color: _C.accent,
+                      ),
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
+            ),
+            const SizedBox(height: 12),
+          ],
+          SizedBox(
+            height: 170,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              itemCount: r.specials.length,
+              separatorBuilder: (context, index) => const SizedBox(width: 12),
+              itemBuilder: (_, i) => _SpecialCard(item: r.specials[i]),
             ),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 20),
         ],
-        SizedBox(
-          height: 170,
-          child: ListView.separated(
-            scrollDirection: Axis.horizontal,
-            itemCount: r.specials.length,
-            separatorBuilder: (context, index) => const SizedBox(width: 12),
-            itemBuilder: (_, i) => _SpecialCard(item: r.specials[i]),
-          ),
-        ),
-        const SizedBox(height: 20),
-        _MenuList(restaurant: r),
-        const SizedBox(height: 14),
+        if (r.menu.isNotEmpty) ...[
+          _MenuList(restaurant: r),
+          const SizedBox(height: 14),
+        ],
         const Text(
           'Choose your date, time and party size next.',
           style: TextStyle(fontSize: 12, color: _C.muted),
@@ -685,7 +630,9 @@ class _FoodImage extends StatelessWidget {
     final imgPath = item.imageAsset;
     Widget child;
 
-    if (imgPath.startsWith('http://') || imgPath.startsWith('https://')) {
+    if (imgPath.isEmpty) {
+      child = _errorPlaceholder();
+    } else if (imgPath.startsWith('http://') || imgPath.startsWith('https://')) {
       child = Image.network(
         imgPath,
         height: size,
@@ -704,13 +651,7 @@ class _FoodImage extends StatelessWidget {
           errorBuilder: (_, __, ___) => _errorPlaceholder(),
         );
       } else {
-        child = Image.asset(
-          imgPath,
-          height: size,
-          width: width ?? size,
-          fit: BoxFit.cover,
-          errorBuilder: (_, __, ___) => _errorPlaceholder(),
-        );
+        child = _errorPlaceholder();
       }
     }
 

@@ -19,7 +19,7 @@ class MockMenuRepository implements MenuRepository {
         name: 'Special Thakali Thali Set',
         description: 'Local rice, mutton curry, lentil, ghee & pickles',
         price: 650,
-        photoPath: 'assets/images/img_12.png',
+        photoPath: null,
         isChefSpecial: true,
       ),
       MenuItem(
@@ -27,7 +27,7 @@ class MockMenuRepository implements MenuRepository {
         name: 'Steamed Chicken Momo',
         description: 'Handmade dumplings with spicy tomato chutney',
         price: 250,
-        photoPath: 'assets/images/img_14.png',
+        photoPath: null,
         isChefSpecial: true,
       ),
       MenuItem(
@@ -35,7 +35,7 @@ class MockMenuRepository implements MenuRepository {
         name: 'Woodfired Margherita Pizza',
         description: 'San Marzano tomatoes, fresh mozzarella & basil',
         price: 750,
-        photoPath: 'assets/images/img_8.png',
+        photoPath: null,
         isChefSpecial: false,
       ),
       MenuItem(
@@ -43,7 +43,7 @@ class MockMenuRepository implements MenuRepository {
         name: 'Chicken Sekuwa Platter',
         description: 'Charcoal grilled marinated chicken skewers',
         price: 450,
-        photoPath: 'assets/images/img_19.png',
+        photoPath: null,
         isChefSpecial: true,
       ),
     ]);

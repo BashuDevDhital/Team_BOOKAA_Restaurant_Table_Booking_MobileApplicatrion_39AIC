@@ -5,7 +5,7 @@ import '../../../viewmodel/customer/user_view_model.dart';
 import 'booking_details_screen.dart';
 import 'home_screen.dart';
 
-/// Colors used only by this screen.
+
 class _C {
   static const cream = Color(0xFFFFFAF3);
   static const ink = Color(0xFF1B1B1F);
@@ -16,15 +16,14 @@ class _C {
   static const greenSoft = Color(0xFFE3EFE8);
 }
 
-/// "You're all booked!" screen shown after the booking is confirmed.
 class BookingConfirmedScreen extends StatelessWidget {
   final String restaurant;
   final String address;
   final String imageAsset;
   final DateTime date;
-  final String time; // e.g. '7:00 PM'
+  final String time;
   final int guests;
-  final String bookingId; // e.g. 'BK-1024'
+  final String bookingId;
 
   final VoidCallback? onViewBooking;
 

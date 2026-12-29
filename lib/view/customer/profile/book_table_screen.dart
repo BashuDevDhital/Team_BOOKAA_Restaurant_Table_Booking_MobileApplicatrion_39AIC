@@ -45,9 +45,9 @@ class BookTableScreen extends StatefulWidget {
   const BookTableScreen({
     super.key,
     this.restaurantId = '',
-    this.restaurant = 'Thapa Restaurant',
-    this.subtitle = 'Nepali · Thamel, Kathmandu',
-    this.imageAsset = 'assets/images/img_5.png',
+    this.restaurant = 'Restaurant',
+    this.subtitle = '',
+    this.imageAsset = '',
     this.photos = const [],
   });
 
@@ -111,7 +111,7 @@ class _BookTableScreenState extends State<BookTableScreen> {
   List<String> _getPhotosList() {
     if (widget.photos.isNotEmpty) return widget.photos;
     if (widget.imageAsset.isNotEmpty) return [widget.imageAsset];
-    return ['assets/images/img_5.png'];
+    return [''];
   }
 
   DateTime get _selectedDate => _dates[_dateIndex];
