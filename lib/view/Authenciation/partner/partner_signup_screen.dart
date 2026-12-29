@@ -4,6 +4,7 @@ import '../../../app_theme.dart';
 import '../../../viewmodel/partner/partner_auth_view_model.dart';
 import '../../widgets/partner_widgets.dart';
 import '../../partner/partner_shell.dart';
+import '../account_type_screen.dart';
 import 'partner_login_screen.dart';
 
 class PartnerSignupScreen extends StatefulWidget {
@@ -89,7 +90,18 @@ class _PartnerSignupScreenState extends State<PartnerSignupScreen> {
                     color: AppColors.textCharcoal,
                     size: 22,
                   ),
-                  onPressed: () => Navigator.pop(context),
+                  onPressed: () {
+                    if (Navigator.canPop(context)) {
+                      Navigator.pop(context);
+                    } else {
+                      Navigator.pushReplacement(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => const AccountTypeScreen(mode: AccountTypeMode.register),
+                        ),
+                      );
+                    }
+                  },
                 ),
               ),
             ),

@@ -55,7 +55,7 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   int _selectedIndex = 0;
-  int _selectedMoodIndex = 2; // Default to Fine Dining (index 2)
+  int _selectedMoodIndex = 2;
 
   final TextEditingController _searchController = TextEditingController();
   String _searchQuery = '';

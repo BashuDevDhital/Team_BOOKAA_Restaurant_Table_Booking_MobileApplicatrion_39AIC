@@ -49,6 +49,7 @@ class _SplashScreenState extends State<SplashScreen>
         if (partnerAccount != null) {
           targetScreen = const PartnerShell();
         } else {
+          if (!mounted) return;
           final userVm = Provider.of<UserViewModel>(context, listen: false);
           await userVm.getUserById(uid);
 
@@ -434,7 +435,18 @@ class _LoginScreenState extends State<LoginScreen> {
                     color: AppColors.textCharcoal,
                     size: 22,
                   ),
-                  onPressed: () => Navigator.pop(context),
+                  onPressed: () {
+                    if (Navigator.canPop(context)) {
+                      Navigator.pop(context);
+                    } else {
+                      Navigator.pushReplacement(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => const AccountTypeScreen(mode: AccountTypeMode.login),
+                        ),
+                      );
+                    }
+                  },
                 ),
               ),
             ),
@@ -757,7 +769,18 @@ class _SignUpScreenState extends State<SignUpScreen> {
                     color: AppColors.textCharcoal,
                     size: 22,
                   ),
-                  onPressed: () => Navigator.pop(context),
+                  onPressed: () {
+                    if (Navigator.canPop(context)) {
+                      Navigator.pop(context);
+                    } else {
+                      Navigator.pushReplacement(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => const AccountTypeScreen(mode: AccountTypeMode.register),
+                        ),
+                      );
+                    }
+                  },
                 ),
               ),
             ),

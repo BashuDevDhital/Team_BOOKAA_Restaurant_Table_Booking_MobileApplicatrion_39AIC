@@ -95,44 +95,21 @@ class PartnerAuthRepositoryImpl implements PartnerAuthRepository {
     final trimmedContact = contact.trim();
     final authEmail = _normalizeAuthEmail(trimmedContact);
 
-    UserCredential? userCredential;
+    UserCredential userCredential;
     try {
       userCredential = await auth.signInWithEmailAndPassword(
         email: authEmail,
         password: password,
       );
     } catch (e) {
-      if (e is FirebaseAuthException &&
-          (e.code == 'user-not-found' || e.code == 'user-disabled')) {
-        try {
-          userCredential = await auth.createUserWithEmailAndPassword(
-            email: authEmail,
-            password: password,
-          );
-        } catch (_) {
-          rethrow;
+      if (e is FirebaseAuthException) {
+        if (e.code == 'user-not-found') {
+          throw Exception("Account not found for $trimmedContact. Please check your credentials or register.");
+        } else if (e.code == 'wrong-password' || e.code == 'invalid-credential') {
+          throw Exception("Incorrect password. Please try again.");
         }
-      } else if (e is FirebaseAuthException &&
-          (e.code == 'invalid-credential' || e.code == 'wrong-password')) {
-        final altEmail = '${_normalizeAuthEmail(trimmedContact).split('@').first}.${password.length}@restaurant.com';
-        try {
-          userCredential = await auth.signInWithEmailAndPassword(
-            email: altEmail,
-            password: password,
-          );
-        } catch (_) {
-          try {
-            userCredential = await auth.createUserWithEmailAndPassword(
-              email: altEmail,
-              password: password,
-            );
-          } catch (_) {
-            throw Exception("Incorrect password for $trimmedContact. Please enter the correct password.");
-          }
-        }
-      } else {
-        rethrow;
       }
+      throw Exception("Login failed for $trimmedContact. Please check your credentials.");
     }
 
     final userId = userCredential.user?.uid;

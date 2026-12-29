@@ -6,6 +6,7 @@ import '../../../app_theme.dart';
 import '../../../viewmodel/partner/partner_auth_view_model.dart';
 import '../../../viewmodel/partner/partner_shell_view_model.dart';
 import '../../../viewmodel/partner/profile_view_model.dart';
+import '../../Authenciation/account_type_screen.dart';
 import '../../Authenciation/customer_authentication/auth_screens.dart';
 import '../../Authenciation/partner/partner_login_screen.dart';
 import '../../customer/profile/avatar_picker_sheet.dart';
@@ -106,7 +107,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   Navigator.pushAndRemoveUntil(
                     context,
                     MaterialPageRoute(
-                      builder: (context) => const PartnerLoginScreen(),
+                      builder: (context) => const AccountTypeScreen(mode: AccountTypeMode.login),
                     ),
                     (route) => false,
                   );
@@ -184,7 +185,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     Navigator.pushAndRemoveUntil(
                       context,
                       MaterialPageRoute(
-                        builder: (context) => const WelcomeScreen(),
+                        builder: (context) => const AccountTypeScreen(mode: AccountTypeMode.login),
                       ),
                       (route) => false,
                     );

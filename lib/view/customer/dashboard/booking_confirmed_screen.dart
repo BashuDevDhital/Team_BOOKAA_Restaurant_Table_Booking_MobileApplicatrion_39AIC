@@ -1,5 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:provider/provider.dart';
+import '../../../viewmodel/customer/user_view_model.dart';
 import 'booking_details_screen.dart';
+import 'home_screen.dart';
 
 /// Colors used only by this screen.
 class _C {
@@ -65,7 +69,21 @@ class BookingConfirmedScreen extends StatelessWidget {
   }
 
   void _goHome(BuildContext context) {
-    Navigator.of(context).popUntil((route) => route.isFirst);
+    final user = FirebaseAuth.instance.currentUser;
+    final userVm = Provider.of<UserViewModel>(context, listen: false);
+    final userName = (userVm.users?.name != null && userVm.users!.name.isNotEmpty)
+        ? userVm.users!.name.split(' ').first
+        : (user?.displayName != null && user!.displayName!.isNotEmpty
+            ? user.displayName!.split(' ').first
+            : 'User');
+
+    Navigator.pushAndRemoveUntil(
+      context,
+      MaterialPageRoute(
+        builder: (_) => HomeScreen(userName: userName),
+      ),
+      (route) => false,
+    );
   }
 
   @override
