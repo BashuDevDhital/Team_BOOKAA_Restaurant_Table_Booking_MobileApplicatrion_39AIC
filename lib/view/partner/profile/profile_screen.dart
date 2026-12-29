@@ -1,10 +1,12 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:fluttertoast/fluttertoast.dart';
 import 'package:provider/provider.dart';
 import '../../../app_theme.dart';
 import '../../../viewmodel/partner/partner_auth_view_model.dart';
 import '../../../viewmodel/partner/partner_shell_view_model.dart';
 import '../../../viewmodel/partner/profile_view_model.dart';
+import '../../Authenciation/customer_authentication/auth_screens.dart';
 import '../../Authenciation/partner/partner_login_screen.dart';
 import '../../customer/profile/avatar_picker_sheet.dart';
 import 'add_menu_item_sheet.dart';
@@ -116,6 +118,100 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   fontSize: 14,
                   fontWeight: FontWeight.w700,
                   color: AppColors.errorRed,
+                ),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  void _confirmDeleteAccount(BuildContext context) {
+    showDialog(
+      context: context,
+      builder: (dialogCtx) {
+        return AlertDialog(
+          backgroundColor: AppColors.white,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20),
+          ),
+          title: Text(
+            'Delete Restaurant Account?',
+            style: AppTheme.dmSans(
+              fontSize: 18,
+              fontWeight: FontWeight.w700,
+              color: AppColors.errorRed,
+            ),
+          ),
+          content: Text(
+            'This will permanently delete your restaurant profile, all tables, menu items, and account data from the database. This action cannot be undone.',
+            style: AppTheme.inter(
+              fontSize: 14,
+              color: AppColors.textCharcoal,
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogCtx),
+              child: Text(
+                'Cancel',
+                style: AppTheme.inter(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.mutedGray,
+                ),
+              ),
+            ),
+            ElevatedButton(
+              onPressed: () async {
+                Navigator.pop(dialogCtx);
+                final authVm = context.read<PartnerAuthViewModel>();
+                final shellVm = context.read<PartnerShellViewModel>();
+
+                final success = await authVm.deleteAccount();
+                shellVm.selectTab(0);
+
+                if (context.mounted) {
+                  if (success) {
+                    Fluttertoast.showToast(
+                      msg: 'Restaurant account deleted successfully',
+                      toastLength: Toast.LENGTH_LONG,
+                      gravity: ToastGravity.BOTTOM,
+                      backgroundColor: Colors.red,
+                      textColor: Colors.white,
+                    );
+                    Navigator.pushAndRemoveUntil(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => const WelcomeScreen(),
+                      ),
+                      (route) => false,
+                    );
+                  } else {
+                    Fluttertoast.showToast(
+                      msg: authVm.error ?? 'Failed to delete restaurant account',
+                      toastLength: Toast.LENGTH_LONG,
+                      gravity: ToastGravity.BOTTOM,
+                      backgroundColor: Colors.red,
+                      textColor: Colors.white,
+                    );
+                  }
+                }
+              },
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.errorRed,
+                foregroundColor: AppColors.white,
+                elevation: 0,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10),
+                ),
+              ),
+              child: Text(
+                'Delete Account',
+                style: AppTheme.inter(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
             ),
@@ -528,34 +624,75 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   borderRadius: BorderRadius.circular(20),
                   border: Border.all(color: AppColors.inputBorder, width: 1),
                 ),
-                child: ListTile(
-                  leading: Container(
-                    width: 36,
-                    height: 36,
-                    decoration: const BoxDecoration(
-                      color: Color(0xFFFFEBEE),
-                      shape: BoxShape.circle,
+                child: Column(
+                  children: [
+                    ListTile(
+                      leading: Container(
+                        width: 36,
+                        height: 36,
+                        decoration: const BoxDecoration(
+                          color: Color(0xFFFFEBEE),
+                          shape: BoxShape.circle,
+                        ),
+                        child: const Icon(
+                          Icons.logout_rounded,
+                          size: 20,
+                          color: AppColors.errorRed,
+                        ),
+                      ),
+                      title: Text(
+                        'Log out',
+                        style: AppTheme.inter(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.errorRed,
+                        ),
+                      ),
+                      trailing: const Icon(
+                        Icons.chevron_right_rounded,
+                        size: 22,
+                        color: AppColors.mutedGray,
+                      ),
+                      onTap: () => _confirmLogout(context),
                     ),
-                    child: const Icon(
-                      Icons.logout_rounded,
-                      size: 20,
-                      color: AppColors.errorRed,
+                    const Divider(height: 1, color: AppColors.inputBorder),
+                    ListTile(
+                      leading: Container(
+                        width: 36,
+                        height: 36,
+                        decoration: BoxDecoration(
+                          color: AppColors.errorRed.withValues(alpha: 0.1),
+                          shape: BoxShape.circle,
+                        ),
+                        child: const Icon(
+                          Icons.delete_forever_rounded,
+                          size: 20,
+                          color: AppColors.errorRed,
+                        ),
+                      ),
+                      title: Text(
+                        'Delete Restaurant Account',
+                        style: AppTheme.inter(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.errorRed,
+                        ),
+                      ),
+                      subtitle: Text(
+                        'Permanently erase restaurant data from database',
+                        style: AppTheme.inter(
+                          fontSize: 12,
+                          color: AppColors.mutedGray,
+                        ),
+                      ),
+                      trailing: const Icon(
+                        Icons.chevron_right_rounded,
+                        size: 22,
+                        color: AppColors.mutedGray,
+                      ),
+                      onTap: () => _confirmDeleteAccount(context),
                     ),
-                  ),
-                  title: Text(
-                    'Log out',
-                    style: AppTheme.inter(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.errorRed,
-                    ),
-                  ),
-                  trailing: const Icon(
-                    Icons.chevron_right_rounded,
-                    size: 22,
-                    color: AppColors.mutedGray,
-                  ),
-                  onTap: () => _confirmLogout(context),
+                  ],
                 ),
               ),
             ],

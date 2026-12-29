@@ -66,35 +66,7 @@ class _HomeScreenState extends State<HomeScreen> {
     super.dispose();
   }
 
-  static final List<RestaurantModel> _defaultThapa = [
-    RestaurantModel(
-      id: 'thapa_rest_01',
-      name: 'Thapa Restaurant',
-      category: 'Fine Dining',
-      cuisineAndDistance: 'Fine Dining • Nepali • Thamel',
-      rating: 4.8,
-      reviewCount: 142,
-      imagePath: 'assets/images/img_5.png',
-      availabilityText: 'Tables available',
-      address: 'Thamel Marg, Ward 26, Kathmandu',
-      cuisine: 'Nepali',
-      photos: ['assets/images/img_5.png', 'assets/images/img.png'],
-      isFavorite: false,
-    ),
-  ];
-
-  List<BookingItem> _userBookings = [
-    BookingItem(
-      id: 'b1',
-      restaurantName: 'Thapa Restaurant',
-      location: 'Thamel, Kathmandu',
-      bookingId: 'BK-1024',
-      date: 'Today, 26 Dec',
-      time: '07:00 PM',
-      guests: 2,
-      status: BookingStatus.upcoming,
-    ),
-  ];
+  List<BookingItem> _userBookings = [];
 
   @override
   Widget build(BuildContext context) {
@@ -231,7 +203,7 @@ class _HomeScreenState extends State<HomeScreen> {
             );
           }).toList();
         } else {
-          displayRestaurants = _defaultThapa;
+          displayRestaurants = [];
         }
 
         final targetCategory = _MoodSection._moods[_selectedMoodIndex]['categoryName'].toString();

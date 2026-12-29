@@ -21,6 +21,8 @@ abstract class PartnerAuthRepository {
 
   Future<void> logOut();
 
+  Future<void> deleteAccount();
+
   Future<RestaurantAccount?> getCurrentAccount();
 
   Future<RestaurantAccount> updateAccount(RestaurantAccount account);

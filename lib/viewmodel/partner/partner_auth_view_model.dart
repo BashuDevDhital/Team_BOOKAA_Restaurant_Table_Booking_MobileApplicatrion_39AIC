@@ -334,4 +334,24 @@ class PartnerAuthViewModel extends ChangeNotifier {
       setLoading(false);
     }
   }
+
+  Future<bool> deleteAccount() async {
+    setLoading(true);
+    setError(null);
+    try {
+      await _repository.deleteAccount();
+      _currentAccount = null;
+      notifyListeners();
+      return true;
+    } catch (e) {
+      if (e is FirebaseAuthException) {
+        setError(e.message ?? e.toString());
+      } else {
+        setError(e.toString().replaceAll('Exception: ', ''));
+      }
+      return false;
+    } finally {
+      setLoading(false);
+    }
+  }
 }

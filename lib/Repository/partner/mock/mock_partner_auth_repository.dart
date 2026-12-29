@@ -3,20 +3,13 @@ import 'package:flutter/material.dart';
 import '../../../model/partner/restaurant_account.dart';
 import '../partner_auth_repository.dart';
 
-/// In-memory mock implementation of [PartnerAuthRepository].
-///
-/// TODO: Replace with real backend API integration (e.g., Firebase Auth / REST API).
 class MockPartnerAuthRepository implements PartnerAuthRepository {
-  // In-memory list of registered accounts
   final List<RestaurantAccount> _accounts = [];
-
-  // Map of normalized contact -> password (kept private inside mock)
   final Map<String, String> _passwords = {};
 
   RestaurantAccount? _currentAccount;
 
   MockPartnerAuthRepository() {
-    // Seeded demo account
     const demoAccount = RestaurantAccount(
       id: 'rest_demo_001',
       name: 'Cloud Cafe',
@@ -45,7 +38,6 @@ class MockPartnerAuthRepository implements PartnerAuthRepository {
     TimeOfDay closesAt = const TimeOfDay(hour: 22, minute: 0),
     required String password,
   }) async {
-    // TODO: Replace 400ms delay with actual network request to backend
     await Future.delayed(const Duration(milliseconds: 400));
 
     final normalized = _normalizeContact(contact);
@@ -79,7 +71,6 @@ class MockPartnerAuthRepository implements PartnerAuthRepository {
     required String contact,
     required String password,
   }) async {
-    // TODO: Replace 400ms delay with actual backend authentication call
     await Future.delayed(const Duration(milliseconds: 400));
 
     final normalized = _normalizeContact(contact);
@@ -104,21 +95,24 @@ class MockPartnerAuthRepository implements PartnerAuthRepository {
 
   @override
   Future<void> logOut() async {
-    // TODO: Replace 300ms delay with backend logout API call
+    await Future.delayed(const Duration(milliseconds: 300));
+    _currentAccount = null;
+  }
+
+  @override
+  Future<void> deleteAccount() async {
     await Future.delayed(const Duration(milliseconds: 300));
     _currentAccount = null;
   }
 
   @override
   Future<RestaurantAccount?> getCurrentAccount() async {
-    // TODO: Replace 300ms delay with session validation call
     await Future.delayed(const Duration(milliseconds: 300));
     return _currentAccount;
   }
 
   @override
   Future<RestaurantAccount> updateAccount(RestaurantAccount account) async {
-    // TODO: Replace 400ms delay with backend update API call
     await Future.delayed(const Duration(milliseconds: 400));
 
     final index = _accounts.indexWhere((acc) => acc.id == account.id);

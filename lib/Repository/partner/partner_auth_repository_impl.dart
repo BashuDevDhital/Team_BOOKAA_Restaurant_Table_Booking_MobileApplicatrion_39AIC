@@ -135,7 +135,7 @@ class PartnerAuthRepositoryImpl implements PartnerAuthRepository {
       }
     }
 
-    final userId = userCredential?.user?.uid;
+    final userId = userCredential.user?.uid;
     if (userId == null) {
       throw Exception("Unable to log in");
     }
@@ -144,7 +144,6 @@ class PartnerAuthRepositoryImpl implements PartnerAuthRepository {
     final doc = await firestore.collection("restaurants").doc(userId).get();
     Map<String, dynamic>? data = doc.data();
 
-    // If doc is null, check by restaurant name or contact or ID thapa_rest_01
     if (data == null) {
       final queryByName = await firestore
           .collection("restaurants")
@@ -153,41 +152,30 @@ class PartnerAuthRepositoryImpl implements PartnerAuthRepository {
 
       if (queryByName.docs.isNotEmpty) {
         data = queryByName.docs.first.data();
-      } else if (trimmedContact.toLowerCase().contains('thapa')) {
-        final thapaDoc = await firestore.collection("restaurants").doc("thapa_rest_01").get();
-        if (thapaDoc.exists) {
-          data = thapaDoc.data();
-        }
       }
     }
 
-    String restaurantName = trimmedContact;
-    if (data != null && data['name'] != null && (data['name'] as String).trim().isNotEmpty) {
-      restaurantName = (data['name'] as String).trim();
-    } else if (trimmedContact.toLowerCase().contains('thapa')) {
-      restaurantName = 'Thapa Restaurant';
-    }
+    String restaurantName = (data != null && data['name'] != null && (data['name'] as String).trim().isNotEmpty)
+        ? (data['name'] as String).trim()
+        : trimmedContact;
 
     final account = RestaurantAccount(
       id: userId,
       name: restaurantName,
-      address: data?['address'] as String? ?? 'Thamel, Kathmandu',
+      address: data?['address'] as String? ?? 'Kathmandu',
       contact: data?['contact'] as String? ?? trimmedContact,
       contactType: ContactType.email,
       opensAt: const TimeOfDay(hour: 10, minute: 0),
       closesAt: const TimeOfDay(hour: 22, minute: 0),
       category: data?['category'] as String? ?? 'Fine Dining',
       cuisine: data?['cuisine'] as String? ?? 'Nepali & Asian Fusion',
-      tagline: data?['tagline'] as String? ?? 'Authentic Kathmandu Dining',
-      description: data?['description'] as String? ?? 'Experience rich local flavors and warm hospitality at $restaurantName.',
-      photoPath: data?['photoPath'] as String? ?? 'assets/images/img_5.png',
+      tagline: data?['tagline'] as String? ?? '',
+      description: data?['description'] as String? ?? '',
+      photoPath: data?['photoPath'] as String?,
     );
 
-    // Save/update this account in Firestore under doc(userId) and doc("thapa_rest_01")
+    // Save/update this account in Firestore strictly under doc(userId)
     await firestore.collection("restaurants").doc(userId).set(account.toMap(), SetOptions(merge: true));
-    if (restaurantName.toLowerCase().contains('thapa')) {
-      await firestore.collection("restaurants").doc("thapa_rest_01").set(account.toMap(), SetOptions(merge: true));
-    }
 
     // Seed tables for this restaurant if table collection is empty
     await _seedTablesIfEmpty(userId);
@@ -205,6 +193,35 @@ class PartnerAuthRepositoryImpl implements PartnerAuthRepository {
   Future<void> logOut() async {
     await auth.signOut();
     _currentAccount = null;
+  }
+
+  @override
+  Future<void> deleteAccount() async {
+    final currentUser = auth.currentUser;
+    if (currentUser == null) {
+      _currentAccount = null;
+      return;
+    }
+    final userId = currentUser.uid;
+
+    try {
+      final tablesSnap = await firestore.collection("restaurants").doc(userId).collection("tables").get();
+      for (final doc in tablesSnap.docs) {
+        await doc.reference.delete();
+      }
+
+      final menuSnap = await firestore.collection("restaurants").doc(userId).collection("menu").get();
+      for (final doc in menuSnap.docs) {
+        await doc.reference.delete();
+      }
+
+      await firestore.collection("restaurants").doc(userId).delete();
+      await currentUser.delete();
+    } catch (_) {
+      await auth.signOut();
+    } finally {
+      _currentAccount = null;
+    }
   }
 
   @override

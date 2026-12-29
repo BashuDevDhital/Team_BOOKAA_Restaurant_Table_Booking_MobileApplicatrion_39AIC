@@ -240,8 +240,31 @@ class _ExploreScreenState extends State<ExploreScreen> {
         List<Restaurant> list = [];
         if (snapshot.hasData && snapshot.data!.docs.isNotEmpty) {
           list = snapshot.data!.docs.map((doc) => Restaurant.fromFirestoreDoc(doc)).toList();
-        } else {
-          list = defaultRestaurants;
+        }
+
+        if (list.isEmpty) {
+          return const Padding(
+            padding: EdgeInsets.all(32.0),
+            child: Center(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(Icons.restaurant_rounded, size: 48, color: _C.muted),
+                  SizedBox(height: 12),
+                  Text(
+                    'No Restaurants Available',
+                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: _C.ink),
+                  ),
+                  SizedBox(height: 6),
+                  Text(
+                    'Restaurants registered in the database will appear here.',
+                    style: TextStyle(fontSize: 14, color: _C.muted),
+                    textAlign: TextAlign.center,
+                  ),
+                ],
+              ),
+            ),
+          );
         }
 
         if (_restaurantIndex >= list.length) {
