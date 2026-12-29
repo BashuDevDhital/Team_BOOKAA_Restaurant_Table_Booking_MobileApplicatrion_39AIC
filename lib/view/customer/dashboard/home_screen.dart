@@ -156,7 +156,7 @@ class _HomeScreenState extends State<HomeScreen> {
         ? vm.users!.name
         : (authName.isNotEmpty
             ? authName
-            : (widget.userName.isNotEmpty && widget.userName != $username && widget.userName != 'User'
+            : (widget.userName.isNotEmpty && widget.userName != 'Aayush' && widget.userName != 'User'
                 ? widget.userName
                 : 'Guest'));
 
@@ -561,7 +561,45 @@ class _SearchResultsSection extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 16),
-        if (matchingRestaurants.isNotEmpty) ...[
+        if (matchingRestaurants.isEmpty) ...[
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.symmetric(vertical: 32, horizontal: 20),
+            decoration: BoxDecoration(
+              color: AppColors.white,
+              borderRadius: BorderRadius.circular(24),
+              border: Border.all(color: AppColors.inputBorder),
+            ),
+            child: Column(
+              children: [
+                const Icon(
+                  Icons.search_off_rounded,
+                  size: 48,
+                  color: AppColors.mutedGray,
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  'No restaurants found for "$query"',
+                  style: AppTheme.dmSans(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.textCharcoal,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  'Try searching by restaurant name, cuisine, or location.',
+                  textAlign: TextAlign.center,
+                  style: AppTheme.dmSans(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w400,
+                    color: AppColors.mutedGray,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ] else ...[
           Text(
             'Restaurants & Locations (${matchingRestaurants.length})',
             style: AppTheme.dmSans(
@@ -707,145 +745,6 @@ class _SearchResultsSection extends StatelessWidget {
           ),
           const SizedBox(height: 20),
         ],
-
-        // Search for matching customers in Firestore users collection
-        StreamBuilder<QuerySnapshot>(
-          stream: FirebaseFirestore.instance.collection('users').snapshots(),
-          builder: (context, userSnapshot) {
-            List<Map<String, String>> matchingUsers = [];
-            if (userSnapshot.hasData && userSnapshot.data!.docs.isNotEmpty) {
-              final q = query.toLowerCase();
-              for (final doc in userSnapshot.data!.docs) {
-                final data = doc.data() as Map<String, dynamic>;
-                final name = data['name'] as String? ?? '';
-                final email = data['email'] as String? ?? '';
-                final contact = data['contact'] as String? ?? '';
-                if (name.toLowerCase().contains(q) ||
-                    email.toLowerCase().contains(q) ||
-                    contact.toLowerCase().contains(q)) {
-                  matchingUsers.add({'name': name, 'email': email, 'contact': contact});
-                }
-              }
-            }
-
-            if (matchingUsers.isEmpty && matchingRestaurants.isEmpty) {
-              return Container(
-                width: double.infinity,
-                padding: const EdgeInsets.symmetric(vertical: 32, horizontal: 20),
-                decoration: BoxDecoration(
-                  color: AppColors.white,
-                  borderRadius: BorderRadius.circular(24),
-                  border: Border.all(color: AppColors.inputBorder),
-                ),
-                child: Column(
-                  children: [
-                    const Icon(
-                      Icons.search_off_rounded,
-                      size: 48,
-                      color: AppColors.mutedGray,
-                    ),
-                    const SizedBox(height: 12),
-                    Text(
-                      'No results found for "$query"',
-                      style: AppTheme.dmSans(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.textCharcoal,
-                      ),
-                    ),
-                    const SizedBox(height: 6),
-                    Text(
-                      'Try searching by restaurant name, address (e.g. Thamel, Ward 26, Kathmandu), or customer name.',
-                      textAlign: TextAlign.center,
-                      style: AppTheme.dmSans(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w400,
-                        color: AppColors.mutedGray,
-                      ),
-                    ),
-                  ],
-                ),
-              );
-            }
-
-            if (matchingUsers.isEmpty) return const SizedBox.shrink();
-
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Matching Customers (${matchingUsers.length})',
-                  style: AppTheme.dmSans(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.textCharcoal,
-                  ),
-                ),
-                const SizedBox(height: 10),
-                ListView.separated(
-                  shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
-                  itemCount: matchingUsers.length,
-                  separatorBuilder: (_, __) => const SizedBox(height: 10),
-                  itemBuilder: (context, idx) {
-                    final u = matchingUsers[idx];
-                    return Container(
-                      padding: const EdgeInsets.all(14),
-                      decoration: BoxDecoration(
-                        color: AppColors.white,
-                        borderRadius: BorderRadius.circular(16),
-                        border: Border.all(color: AppColors.inputBorder),
-                      ),
-                      child: Row(
-                        children: [
-                          CircleAvatar(
-                            backgroundColor: AppColors.burntOrange,
-                            child: Text(
-                              u['name']!.isNotEmpty ? u['name']![0].toUpperCase() : 'C',
-                              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
-                            ),
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  u['name']!,
-                                  style: AppTheme.dmSans(
-                                    fontSize: 15,
-                                    fontWeight: FontWeight.w700,
-                                    color: AppColors.textCharcoal,
-                                  ),
-                                ),
-                                if (u['email']!.isNotEmpty)
-                                  Text(
-                                    u['email']!,
-                                    style: AppTheme.dmSans(
-                                      fontSize: 12,
-                                      color: AppColors.mutedGray,
-                                    ),
-                                  ),
-                                if (u['contact']!.isNotEmpty)
-                                  Text(
-                                    u['contact']!,
-                                    style: AppTheme.dmSans(
-                                      fontSize: 12,
-                                      color: AppColors.mutedGray,
-                                    ),
-                                  ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-                    );
-                  },
-                ),
-              ],
-            );
-          },
-        ),
       ],
     );
   }
