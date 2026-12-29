@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import '../../../app_theme.dart';
 import 'book_again_page.dart';
 import 'booking_details_page.dart';
@@ -651,80 +653,120 @@ class _BookingsPageState extends State<BookingsPage> with SingleTickerProviderSt
 
   @override
   Widget build(BuildContext context) {
-    final upcomingCount = _bookings.where((b) => b.status == BookingStatus.upcoming).length;
-    final completedCount = _bookings.where((b) => b.status == BookingStatus.completed).length;
-    final cancelledCount = _bookings.where((b) => b.status == BookingStatus.cancelled).length;
+    final user = FirebaseAuth.instance.currentUser;
+    final uid = user?.uid ?? '';
+    final email = user?.email ?? '';
 
-    return Scaffold(
-      backgroundColor: AppColors.bgCream,
-      appBar: AppBar(
-        backgroundColor: AppColors.bgCream,
-        elevation: 0,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded, color: AppColors.textCharcoal),
-          onPressed: () => Navigator.pop(context),
-        ),
-        title: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'YOUR PLANS',
-              style: AppTheme.inter(
-                fontSize: 11,
-                fontWeight: FontWeight.w700,
-                color: AppColors.burntOrange,
-                letterSpacing: 1.2,
-              ),
+    return StreamBuilder<QuerySnapshot>(
+      stream: FirebaseFirestore.instance.collection('bookings').snapshots(),
+      builder: (context, snapshot) {
+        if (snapshot.hasData && snapshot.data!.docs.isNotEmpty) {
+          final realBookings = snapshot.data!.docs.where((doc) {
+            final data = doc.data() as Map<String, dynamic>;
+            final bUid = (data['userId'] as String? ?? '').trim();
+            final bEmail = (data['customerEmail'] as String? ?? '').trim().toLowerCase();
+
+            if (uid.isNotEmpty && bUid == uid) return true;
+            if (email.isNotEmpty && bEmail == email.toLowerCase()) return true;
+            return false;
+          }).map((doc) {
+            final data = doc.data() as Map<String, dynamic>;
+            final statusStr = (data['status'] as String? ?? 'Confirmed').toLowerCase();
+            BookingStatus status = BookingStatus.upcoming;
+            if (statusStr == 'completed') status = BookingStatus.completed;
+            if (statusStr == 'cancelled') status = BookingStatus.cancelled;
+
+            return BookingItem(
+              id: doc.id,
+              restaurantName: data['restaurantName'] as String? ?? 'Restaurant',
+              location: data['location'] as String? ?? 'Kathmandu',
+              bookingId: data['bookingId'] as String? ?? doc.id,
+              date: data['date'] as String? ?? 'Today',
+              time: data['time'] as String? ?? '07:00 PM',
+              guests: (data['guests'] as num?)?.toInt() ?? 2,
+              status: status,
+            );
+          }).toList();
+
+          _bookings = realBookings;
+        }
+
+        final upcomingCount = _bookings.where((b) => b.status == BookingStatus.upcoming).length;
+        final completedCount = _bookings.where((b) => b.status == BookingStatus.completed).length;
+        final cancelledCount = _bookings.where((b) => b.status == BookingStatus.cancelled).length;
+
+        return Scaffold(
+          backgroundColor: AppColors.bgCream,
+          appBar: AppBar(
+            backgroundColor: AppColors.bgCream,
+            elevation: 0,
+            leading: IconButton(
+              icon: const Icon(Icons.arrow_back_ios_new_rounded, color: AppColors.textCharcoal),
+              onPressed: () => Navigator.pop(context),
             ),
-            Text(
-              'My Bookings',
-              style: AppTheme.dmSans(
-                fontSize: 22,
-                fontWeight: FontWeight.w800,
-                color: AppColors.textCharcoal,
-              ),
-            ),
-          ],
-        ),
-        bottom: PreferredSize(
-          preferredSize: const Size.fromHeight(60),
-          child: Container(
-            margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-            padding: const EdgeInsets.all(4),
-            decoration: BoxDecoration(
-              color: AppColors.white,
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: AppColors.inputBorder),
-            ),
-            child: TabBar(
-              controller: _tabController,
-              indicator: BoxDecoration(
-                color: AppColors.primaryOrange,
-                borderRadius: BorderRadius.circular(16),
-              ),
-              labelColor: AppColors.textCharcoal,
-              unselectedLabelColor: AppColors.mutedGray,
-              labelStyle: AppTheme.inter(fontSize: 13, fontWeight: FontWeight.w700),
-              unselectedLabelStyle: AppTheme.inter(fontSize: 13, fontWeight: FontWeight.w500),
-              dividerColor: Colors.transparent,
-              indicatorSize: TabBarIndicatorSize.tab,
-              tabs: [
-                Tab(text: 'Upcoming ($upcomingCount)'),
-                Tab(text: 'Completed ($completedCount)'),
-                Tab(text: 'Cancelled ($cancelledCount)'),
+            title: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'YOUR PLANS',
+                  style: AppTheme.inter(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.burntOrange,
+                    letterSpacing: 1.2,
+                  ),
+                ),
+                Text(
+                  'My Bookings',
+                  style: AppTheme.dmSans(
+                    fontSize: 22,
+                    fontWeight: FontWeight.w800,
+                    color: AppColors.textCharcoal,
+                  ),
+                ),
               ],
             ),
+            bottom: PreferredSize(
+              preferredSize: const Size.fromHeight(60),
+              child: Container(
+                margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+                padding: const EdgeInsets.all(4),
+                decoration: BoxDecoration(
+                  color: AppColors.white,
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(color: AppColors.inputBorder),
+                ),
+                child: TabBar(
+                  controller: _tabController,
+                  indicator: BoxDecoration(
+                    color: AppColors.primaryOrange,
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  labelColor: AppColors.textCharcoal,
+                  unselectedLabelColor: AppColors.mutedGray,
+                  labelStyle: AppTheme.inter(fontSize: 13, fontWeight: FontWeight.w700),
+                  unselectedLabelStyle: AppTheme.inter(fontSize: 13, fontWeight: FontWeight.w500),
+                  dividerColor: Colors.transparent,
+                  indicatorSize: TabBarIndicatorSize.tab,
+                  tabs: [
+                    Tab(text: 'Upcoming ($upcomingCount)'),
+                    Tab(text: 'Completed ($completedCount)'),
+                    Tab(text: 'Cancelled ($cancelledCount)'),
+                  ],
+                ),
+              ),
+            ),
           ),
-        ),
-      ),
-      body: TabBarView(
-        controller: _tabController,
-        children: [
-          _buildTabList(BookingStatus.upcoming),
-          _buildTabList(BookingStatus.completed),
-          _buildTabList(BookingStatus.cancelled),
-        ],
-      ),
+          body: TabBarView(
+            controller: _tabController,
+            children: [
+              _buildTabList(BookingStatus.upcoming),
+              _buildTabList(BookingStatus.completed),
+              _buildTabList(BookingStatus.cancelled),
+            ],
+          ),
+        );
+      },
     );
   }
 }
