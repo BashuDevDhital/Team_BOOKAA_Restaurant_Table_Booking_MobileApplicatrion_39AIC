@@ -9,20 +9,7 @@ class MockPartnerAuthRepository implements PartnerAuthRepository {
 
   RestaurantAccount? _currentAccount;
 
-  MockPartnerAuthRepository() {
-    const demoAccount = RestaurantAccount(
-      id: 'rest_demo_001',
-      name: 'Cloud Cafe',
-      address: 'Thamel Marg, Ward 26, Kathmandu',
-      contact: 'cloud@cafe.com',
-      contactType: ContactType.email,
-      opensAt: TimeOfDay(hour: 10, minute: 0),
-      closesAt: TimeOfDay(hour: 22, minute: 0),
-      photoPath: null,
-    );
-    _accounts.add(demoAccount);
-    _passwords[_normalizeContact('cloud@cafe.com')] = 'cloud1234';
-  }
+  MockPartnerAuthRepository();
 
   String _normalizeContact(String contact) {
     return contact.trim().toLowerCase();
@@ -102,7 +89,10 @@ class MockPartnerAuthRepository implements PartnerAuthRepository {
   @override
   Future<void> deleteAccount() async {
     await Future.delayed(const Duration(milliseconds: 300));
-    _currentAccount = null;
+    if (_currentAccount != null) {
+      _accounts.removeWhere((acc) => acc.id == _currentAccount!.id);
+      _currentAccount = null;
+    }
   }
 
   @override
