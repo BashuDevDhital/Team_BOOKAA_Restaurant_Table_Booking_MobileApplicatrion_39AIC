@@ -156,7 +156,7 @@ class _HomeScreenState extends State<HomeScreen> {
         ? vm.users!.name
         : (authName.isNotEmpty
             ? authName
-            : (widget.userName.isNotEmpty && widget.userName != 'Aayush' && widget.userName != 'User'
+            : (widget.userName.isNotEmpty && widget.userName != $username && widget.userName != 'User'
                 ? widget.userName
                 : 'Guest'));
 
@@ -497,40 +497,6 @@ class _SearchBarWidget extends StatelessWidget {
               ),
             ),
           ),
-          if (searchQuery.isNotEmpty)
-            IconButton(
-              icon: const Icon(
-                Icons.close_rounded,
-                color: AppColors.mutedGray,
-                size: 20,
-              ),
-              onPressed: onClear,
-            )
-          else
-            Container(
-              width: 38,
-              height: 38,
-              decoration: BoxDecoration(
-                color: AppColors.softCreamCard,
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: IconButton(
-                padding: EdgeInsets.zero,
-                icon: const Icon(
-                  Icons.tune_rounded,
-                  color: AppColors.textCharcoal,
-                  size: 20,
-                ),
-                onPressed: () {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text('Filter options coming soon!'),
-                      backgroundColor: AppColors.darkCard,
-                    ),
-                  );
-                },
-              ),
-            ),
         ],
       ),
     );
