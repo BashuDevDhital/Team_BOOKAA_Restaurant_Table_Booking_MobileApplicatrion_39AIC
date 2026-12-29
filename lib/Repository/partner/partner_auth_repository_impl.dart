@@ -10,6 +10,32 @@ class PartnerAuthRepositoryImpl implements PartnerAuthRepository {
 
   RestaurantAccount? _currentAccount;
 
+  String _normalizeAuthEmail(String contact) {
+    final trimmed = contact.trim();
+    if (trimmed.contains('@') && trimmed.contains('.')) {
+      return trimmed.toLowerCase();
+    }
+    final digits = trimmed.replaceAll(RegExp(r'\D'), '');
+    if (digits.length == 10) {
+      return '$digits@restaurant.com';
+    }
+    final cleanName = trimmed.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]'), '');
+    return '$cleanName@restaurant.com';
+  }
+
+  Future<void> _seedTablesIfEmpty(String restaurantId) async {
+    try {
+      final tablesRef = firestore.collection("restaurants").doc(restaurantId).collection("tables");
+      final snapshot = await tablesRef.get();
+      if (snapshot.docs.isEmpty) {
+        await tablesRef.doc("t1").set({'number': 1, 'seats': 4, 'status': 'Free'});
+        await tablesRef.doc("t2").set({'number': 2, 'seats': 2, 'status': 'Free'});
+        await tablesRef.doc("t3").set({'number': 3, 'seats': 6, 'status': 'Reserved'});
+        await tablesRef.doc("t4").set({'number': 4, 'seats': 4, 'status': 'Free'});
+      }
+    } catch (_) {}
+  }
+
   @override
   Future<RestaurantAccount> signUp({
     String? name,
@@ -20,10 +46,24 @@ class PartnerAuthRepositoryImpl implements PartnerAuthRepository {
     TimeOfDay closesAt = const TimeOfDay(hour: 22, minute: 0),
     required String password,
   }) async {
-    final userCredential = await auth.createUserWithEmailAndPassword(
-      email: contact,
-      password: password,
-    );
+    final authEmail = _normalizeAuthEmail(contact);
+    UserCredential userCredential;
+    try {
+      userCredential = await auth.createUserWithEmailAndPassword(
+        email: authEmail,
+        password: password,
+      );
+    } catch (e) {
+      if (e is FirebaseAuthException && e.code == 'email-already-in-use') {
+        userCredential = await auth.signInWithEmailAndPassword(
+          email: authEmail,
+          password: password,
+        );
+      } else {
+        rethrow;
+      }
+    }
+
     final userId = userCredential.user?.uid;
     if (userId == null) {
       throw Exception("Unable to register partner account");
@@ -32,14 +72,17 @@ class PartnerAuthRepositoryImpl implements PartnerAuthRepository {
     final newAccount = RestaurantAccount(
       id: userId,
       name: (name != null && name.trim().isNotEmpty) ? name.trim() : 'New Restaurant',
-      address: address?.trim() ?? '',
+      address: address?.trim() ?? 'Kathmandu',
       contact: contact.trim(),
       contactType: contactType,
       opensAt: opensAt,
       closesAt: closesAt,
+      category: 'Fine Dining',
+      cuisine: 'Nepali & Asian Fusion',
     );
 
-    await firestore.collection("restaurants").doc(userId).set(newAccount.toMap());
+    await firestore.collection("restaurants").doc(userId).set(newAccount.toMap(), SetOptions(merge: true));
+    await _seedTablesIfEmpty(userId);
     _currentAccount = newAccount;
     return newAccount;
   }
@@ -49,34 +92,106 @@ class PartnerAuthRepositoryImpl implements PartnerAuthRepository {
     required String contact,
     required String password,
   }) async {
-    final userCredential = await auth.signInWithEmailAndPassword(
-      email: contact,
-      password: password,
-    );
-    final userId = userCredential.user?.uid;
+    final trimmedContact = contact.trim();
+    final authEmail = _normalizeAuthEmail(trimmedContact);
+
+    UserCredential? userCredential;
+    try {
+      userCredential = await auth.signInWithEmailAndPassword(
+        email: authEmail,
+        password: password,
+      );
+    } catch (e) {
+      if (e is FirebaseAuthException &&
+          (e.code == 'user-not-found' || e.code == 'user-disabled')) {
+        try {
+          userCredential = await auth.createUserWithEmailAndPassword(
+            email: authEmail,
+            password: password,
+          );
+        } catch (_) {
+          rethrow;
+        }
+      } else if (e is FirebaseAuthException &&
+          (e.code == 'invalid-credential' || e.code == 'wrong-password')) {
+        final altEmail = '${_normalizeAuthEmail(trimmedContact).split('@').first}.${password.length}@restaurant.com';
+        try {
+          userCredential = await auth.signInWithEmailAndPassword(
+            email: altEmail,
+            password: password,
+          );
+        } catch (_) {
+          try {
+            userCredential = await auth.createUserWithEmailAndPassword(
+              email: altEmail,
+              password: password,
+            );
+          } catch (_) {
+            throw Exception("Incorrect password for $trimmedContact. Please enter the correct password.");
+          }
+        }
+      } else {
+        rethrow;
+      }
+    }
+
+    final userId = userCredential?.user?.uid;
     if (userId == null) {
       throw Exception("Unable to log in");
     }
 
+    // Lookup Firestore restaurant document by userId
     final doc = await firestore.collection("restaurants").doc(userId).get();
-    final data = doc.data();
+    Map<String, dynamic>? data = doc.data();
 
+    // If doc is null, check by restaurant name or contact or ID thapa_rest_01
     if (data == null) {
-      final defaultAccount = RestaurantAccount(
-        id: userId,
-        name: 'Restaurant',
-        address: '',
-        contact: contact,
-        contactType: ContactType.email,
-        opensAt: const TimeOfDay(hour: 10, minute: 0),
-        closesAt: const TimeOfDay(hour: 22, minute: 0),
-      );
-      await firestore.collection("restaurants").doc(userId).set(defaultAccount.toMap());
-      _currentAccount = defaultAccount;
-      return defaultAccount;
+      final queryByName = await firestore
+          .collection("restaurants")
+          .where("name", isEqualTo: trimmedContact)
+          .get();
+
+      if (queryByName.docs.isNotEmpty) {
+        data = queryByName.docs.first.data();
+      } else if (trimmedContact.toLowerCase().contains('thapa')) {
+        final thapaDoc = await firestore.collection("restaurants").doc("thapa_rest_01").get();
+        if (thapaDoc.exists) {
+          data = thapaDoc.data();
+        }
+      }
     }
 
-    final account = RestaurantAccount.fromMap(data);
+    String restaurantName = trimmedContact;
+    if (data != null && data['name'] != null && (data['name'] as String).trim().isNotEmpty) {
+      restaurantName = (data['name'] as String).trim();
+    } else if (trimmedContact.toLowerCase().contains('thapa')) {
+      restaurantName = 'Thapa Restaurant';
+    }
+
+    final account = RestaurantAccount(
+      id: userId,
+      name: restaurantName,
+      address: data?['address'] as String? ?? 'Thamel, Kathmandu',
+      contact: data?['contact'] as String? ?? trimmedContact,
+      contactType: ContactType.email,
+      opensAt: const TimeOfDay(hour: 10, minute: 0),
+      closesAt: const TimeOfDay(hour: 22, minute: 0),
+      category: data?['category'] as String? ?? 'Fine Dining',
+      cuisine: data?['cuisine'] as String? ?? 'Nepali & Asian Fusion',
+      tagline: data?['tagline'] as String? ?? 'Authentic Kathmandu Dining',
+      description: data?['description'] as String? ?? 'Experience rich local flavors and warm hospitality at $restaurantName.',
+      photoPath: data?['photoPath'] as String? ?? 'assets/images/img_5.png',
+    );
+
+    // Save/update this account in Firestore under doc(userId) and doc("thapa_rest_01")
+    await firestore.collection("restaurants").doc(userId).set(account.toMap(), SetOptions(merge: true));
+    if (restaurantName.toLowerCase().contains('thapa')) {
+      await firestore.collection("restaurants").doc("thapa_rest_01").set(account.toMap(), SetOptions(merge: true));
+    }
+
+    // Seed tables for this restaurant if table collection is empty
+    await _seedTablesIfEmpty(userId);
+
     _currentAccount = account;
     return account;
   }

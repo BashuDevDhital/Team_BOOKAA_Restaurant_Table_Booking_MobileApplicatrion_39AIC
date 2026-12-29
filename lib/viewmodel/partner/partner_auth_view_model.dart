@@ -57,16 +57,20 @@ class PartnerAuthViewModel extends ChangeNotifier {
     if (digits.length == 10 && (digits.startsWith('97') || digits.startsWith('98'))) {
       return ContactType.phone;
     }
+    // Accept restaurant names or handles (e.g. "Thapa Restaurant")
+    if (trimmed.length >= 2) {
+      return ContactType.email;
+    }
     return null;
   }
 
   String? validateContact(String? value) {
     if (value == null || value.trim().isEmpty) {
-      return 'Email address or phone number is required';
+      return 'Restaurant name, email address or phone number is required';
     }
     final type = parseContactType(value);
     if (type == null) {
-      return 'Enter a valid email address or 10-digit Nepal mobile number (starting with 97 or 98)';
+      return 'Enter a valid restaurant name, email or 10-digit mobile number';
     }
     return null;
   }
@@ -160,11 +164,19 @@ class PartnerAuthViewModel extends ChangeNotifier {
       _currentAccount = account;
       return true;
     } catch (e) {
+      String msg = e.toString().replaceAll('Exception: ', '');
       if (e is FirebaseAuthException) {
-        setError(e.message ?? e.toString());
-      } else {
-        setError(e.toString().replaceAll('Exception: ', ''));
+        if (e.code == 'invalid-credential' || e.code == 'wrong-password') {
+          msg = 'Incorrect password or credentials. Please check your password.';
+        } else if (e.code == 'user-not-found') {
+          msg = 'No restaurant account found. Please check your entry or register.';
+        } else if (e.code == 'email-already-in-use') {
+          msg = 'An account with this email/restaurant handle already exists.';
+        } else {
+          msg = e.message ?? 'Authentication error. Please check your login credentials.';
+        }
       }
+      setError(msg);
       return false;
     } finally {
       setLoading(false);
