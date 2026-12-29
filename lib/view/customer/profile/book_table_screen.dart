@@ -129,10 +129,35 @@ class _BookTableScreenState extends State<BookTableScreen> {
     final photo = displayPhotos.first;
     final user = FirebaseAuth.instance.currentUser;
 
+    String customerName = user?.displayName ?? 'Customer';
+    String customerEmail = user?.email ?? '';
+    String customerContact = '';
+
+    if (user != null) {
+      try {
+        final userDoc = await FirebaseFirestore.instance.collection('users').doc(user.uid).get();
+        if (userDoc.exists && userDoc.data() != null) {
+          final data = userDoc.data()!;
+          if (data['name'] != null && (data['name'] as String).trim().isNotEmpty) {
+            customerName = (data['name'] as String).trim();
+          }
+          if (data['contact'] != null && (data['contact'] as String).trim().isNotEmpty) {
+            customerContact = (data['contact'] as String).trim();
+          }
+          if (data['email'] != null && (data['email'] as String).trim().isNotEmpty) {
+            customerEmail = (data['email'] as String).trim();
+          }
+        }
+      } catch (_) {}
+    }
+
     try {
       await FirebaseFirestore.instance.collection('bookings').add({
         'bookingId': bookingId,
         'userId': user?.uid ?? '',
+        'customerName': customerName,
+        'customerEmail': customerEmail,
+        'customerContact': customerContact,
         'restaurantId': widget.restaurantId,
         'restaurantName': widget.restaurant,
         'tableNumber': selectedTable?.number ?? 1,

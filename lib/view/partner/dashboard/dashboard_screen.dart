@@ -6,6 +6,7 @@ import '../../../viewmodel/partner/dashboard_view_model.dart';
 import '../../../viewmodel/partner/partner_auth_view_model.dart';
 import '../../widgets/shimmer_loading.dart';
 import 'add_table_sheet.dart';
+import 'customer_bookings_sheet.dart';
 import 'table_card.dart';
 
 String formatDate(DateTime dt) {
@@ -28,6 +29,22 @@ String formatDate(DateTime dt) {
 
 class DashboardScreen extends StatelessWidget {
   const DashboardScreen({super.key});
+
+  void _openCustomerBookingsSheet(
+    BuildContext context,
+    String restaurantId,
+    String restaurantName,
+  ) {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (_) => CustomerBookingsSheet(
+        restaurantId: restaurantId,
+        restaurantName: restaurantName,
+      ),
+    );
+  }
 
   void _openAddTableSheet(BuildContext context) async {
     final result = await showModalBottomSheet<int>(
@@ -202,22 +219,93 @@ class DashboardScreen extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  restaurantName,
-                  style: AppTheme.dmSans(
-                    fontSize: 24,
-                    fontWeight: FontWeight.w800,
-                    color: AppColors.textCharcoal,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  todayDate,
-                  style: AppTheme.dmSans(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w500,
-                    color: AppColors.mutedGray,
-                  ),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            restaurantName,
+                            style: AppTheme.dmSans(
+                              fontSize: 24,
+                              fontWeight: FontWeight.w800,
+                              color: AppColors.textCharcoal,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            todayDate,
+                            style: AppTheme.dmSans(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w500,
+                              color: AppColors.mutedGray,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    PopupMenuButton<String>(
+                      icon: const Icon(
+                        Icons.more_vert_rounded,
+                        color: AppColors.textCharcoal,
+                        size: 26,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                      color: AppColors.white,
+                      onSelected: (value) {
+                        if (value == 'bookings') {
+                          _openCustomerBookingsSheet(
+                            context,
+                            authVm.currentAccount?.id ?? '',
+                            authVm.currentAccount?.name ?? '',
+                          );
+                        } else if (value == 'refresh') {
+                          dashVm.refresh();
+                        }
+                      },
+                      itemBuilder: (context) => [
+                        PopupMenuItem(
+                          value: 'bookings',
+                          child: Row(
+                            children: [
+                              const Icon(Icons.collections_bookmark_rounded, color: AppColors.burntOrange, size: 20),
+                              const SizedBox(width: 12),
+                              Text(
+                                'Customer Bookings',
+                                style: AppTheme.inter(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w600,
+                                  color: AppColors.textCharcoal,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        PopupMenuItem(
+                          value: 'refresh',
+                          child: Row(
+                            children: [
+                              const Icon(Icons.refresh_rounded, color: AppColors.mutedGray, size: 20),
+                              const SizedBox(width: 12),
+                              Text(
+                                'Refresh',
+                                style: AppTheme.inter(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w500,
+                                  color: AppColors.textCharcoal,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
                 ),
                 const SizedBox(height: 20),
                 Row(
@@ -249,6 +337,82 @@ class DashboardScreen extends StatelessWidget {
                       ),
                     ),
                   ],
+                ),
+                const SizedBox(height: 18),
+                GestureDetector(
+                  onTap: () => _openCustomerBookingsSheet(
+                    context,
+                    authVm.currentAccount?.id ?? '',
+                    authVm.currentAccount?.name ?? '',
+                  ),
+                  child: Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                    decoration: BoxDecoration(
+                      color: AppColors.white,
+                      borderRadius: BorderRadius.circular(18),
+                      border: Border.all(color: AppColors.inputBorder),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: 0.02),
+                          blurRadius: 6,
+                          offset: const Offset(0, 2),
+                        ),
+                      ],
+                    ),
+                    child: Row(
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.all(10),
+                          decoration: BoxDecoration(
+                            color: AppColors.burntOrange.withValues(alpha: 0.12),
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: const Icon(
+                            Icons.collections_bookmark_rounded,
+                            color: AppColors.burntOrange,
+                            size: 22,
+                          ),
+                        ),
+                        const SizedBox(width: 14),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Customer Bookings',
+                                style: AppTheme.dmSans(
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.w700,
+                                  color: AppColors.textCharcoal,
+                                ),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                'View & manage table reservations',
+                                style: AppTheme.inter(
+                                  fontSize: 12,
+                                  color: AppColors.mutedGray,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        IconButton(
+                          icon: const Icon(
+                            Icons.more_vert_rounded,
+                            color: AppColors.textCharcoal,
+                            size: 22,
+                          ),
+                          onPressed: () => _openCustomerBookingsSheet(
+                            context,
+                            authVm.currentAccount?.id ?? '',
+                            authVm.currentAccount?.name ?? '',
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
                 const SizedBox(height: 28),
                 if (dashVm.loading &&
