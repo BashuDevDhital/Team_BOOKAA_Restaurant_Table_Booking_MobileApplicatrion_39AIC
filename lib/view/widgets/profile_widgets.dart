@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../../app_theme.dart';
 
-/// SectionHeader: Small orange eyebrow label above a bold section title.
+
 class SectionHeader extends StatelessWidget {
   final String title;
 
@@ -29,7 +29,7 @@ class SectionHeader extends StatelessWidget {
   }
 }
 
-/// ProfileHeaderCard: Large initials or photo avatar with camera badge, user name, email, verified chip, and edit button.
+
 class ProfileHeaderCard extends StatelessWidget {
   final String name;
   final String email;

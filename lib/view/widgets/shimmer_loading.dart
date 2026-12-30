@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:shimmer/shimmer.dart';
 
-/// Reusable Shimmer Loading Placeholder Widget
+
 class ShimmerCardLoading extends StatelessWidget {
   final double imageHeight;
   final EdgeInsetsGeometry padding;
