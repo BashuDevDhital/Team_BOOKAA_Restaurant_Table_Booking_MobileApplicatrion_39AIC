@@ -718,7 +718,6 @@ class _CuisineBottomSheetState extends State<CuisineBottomSheet> {
   }
 }
 
-/// EditProfileBottomSheet: Modal bottom sheet for updating user Name and Email with form validation.
 class EditProfileBottomSheet extends StatefulWidget {
   final String initialName;
   final String initialEmail;
