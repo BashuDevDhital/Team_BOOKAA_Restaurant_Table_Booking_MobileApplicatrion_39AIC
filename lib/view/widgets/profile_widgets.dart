@@ -240,7 +240,7 @@ class ProfileHeaderCard extends StatelessWidget {
   }
 }
 
-/// StatCard: Compact summary card for Bookings, Saved, Reviews.
+
 class StatCard extends StatelessWidget {
   final String label;
   final String value;
@@ -317,7 +317,7 @@ class StatCard extends StatelessWidget {
   }
 }
 
-/// PreferenceTile: Item tile with title, subtitle/trailing text, and optional switch or chevron.
+
 class PreferenceTile extends StatelessWidget {
   final IconData icon;
   final String title;
