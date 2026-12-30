@@ -373,7 +373,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                               ),
                             );
                           }
-                          final photoPath = _photos[index - 1];
+                          final photoIndex = index - 1;
+                          final isMainCover = photoIndex == 0;
+                          final photoPath = _photos[photoIndex];
                           final isNetwork = photoPath.startsWith('http://') || photoPath.startsWith('https://');
                           return Stack(
                             children: [
@@ -406,10 +408,33 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                                       ),
                               ),
                               Positioned(
+                                bottom: 6,
+                                left: 6,
+                                right: 6,
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+                                  decoration: BoxDecoration(
+                                    color: isMainCover
+                                        ? AppColors.primaryOrange
+                                        : Colors.black.withValues(alpha: 0.75),
+                                    borderRadius: BorderRadius.circular(8),
+                                  ),
+                                  child: Text(
+                                    isMainCover ? 'MAIN COVER' : 'SLIDE #${photoIndex + 1}',
+                                    style: AppTheme.inter(
+                                      fontSize: 9,
+                                      fontWeight: FontWeight.w800,
+                                      color: Colors.white,
+                                    ),
+                                    textAlign: TextAlign.center,
+                                  ),
+                                ),
+                              ),
+                              Positioned(
                                 top: 6,
                                 right: 6,
                                 child: GestureDetector(
-                                  onTap: () => _removePhoto(index - 1),
+                                  onTap: () => _removePhoto(photoIndex),
                                   child: Container(
                                     padding: const EdgeInsets.all(4),
                                     decoration: BoxDecoration(

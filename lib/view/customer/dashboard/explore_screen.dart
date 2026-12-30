@@ -1,35 +1,33 @@
 import 'dart:async';
 import 'dart:io';
-import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:boo_kaa/view/customer/profile/book_table_screen.dart';
-import '../../widgets/shimmer_loading.dart';
-
-const String currency = 'Rs. ';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:boo_kaa/app_theme.dart';
+import '../profile/book_table_screen.dart';
 
 class _C {
-  static const ink = Color(0xFF1B1B1F);
-  static const muted = Color(0xFF6B6B76);
+  static const ink = Color(0xFF1C1917);
+  static const muted = Color(0xFF78716C);
   static const accent = Color(0xFFC2410C);
-  static const border = Color(0xFFE9E3D8);
-  static const open = Color(0xFF2F6B4F);
-  static const badge = Color(0xFFFFF1E0);
+  static const bg = Color(0xFFFAFAF9);
+  static const badge = Color(0xFFFFEDD5);
 }
 
 class MenuItem {
-  final String name;
+  final String title;
   final String description;
   final double price;
-  final String imageAsset;
+  final String imagePath;
 
-  const MenuItem(this.name, this.description, this.price, this.imageAsset);
+  const MenuItem(this.title, this.description, this.price, this.imagePath);
 }
 
 class MenuSection {
-  final String title;
+  final String sectionTitle;
   final List<MenuItem> items;
 
-  const MenuSection(this.title, this.items);
+  const MenuSection(this.sectionTitle, this.items);
 }
 
 class Restaurant {
@@ -137,34 +135,7 @@ class ExploreScreen extends StatefulWidget {
 }
 
 class _ExploreScreenState extends State<ExploreScreen> {
-  final PageController _heroController = PageController();
-  final ScrollController _scroll = ScrollController();
   int _restaurantIndex = 0;
-  int _photoIndex = 0;
-
-  Timer? _autoSlideTimer;
-
-  @override
-  void initState() {
-    super.initState();
-    _startAutoSlide();
-  }
-
-  void _startAutoSlide() {
-    _autoSlideTimer?.cancel();
-    _autoSlideTimer = Timer.periodic(const Duration(seconds: 4), (timer) {
-      if (!_heroController.hasClients) return;
-      if (_scroll.hasClients && _scroll.offset > 120) return;
-    });
-  }
-
-  @override
-  void dispose() {
-    _autoSlideTimer?.cancel();
-    _scroll.dispose();
-    _heroController.dispose();
-    super.dispose();
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -172,9 +143,8 @@ class _ExploreScreenState extends State<ExploreScreen> {
       stream: FirebaseFirestore.instance.collection('restaurants').snapshots(),
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
-          return const Padding(
-            padding: EdgeInsets.symmetric(horizontal: 16, vertical: 24),
-            child: ShimmerCardLoading(imageHeight: 220, padding: EdgeInsets.zero),
+          return const Center(
+            child: CircularProgressIndicator(color: _C.accent),
           );
         }
 
@@ -215,7 +185,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
         final currentRestaurant = list[_restaurantIndex];
         final photos = currentRestaurant.images.isNotEmpty
             ? currentRestaurant.images
-            : [''];
+            : ['assets/images/img_5.png'];
 
         return Column(
           children: [
@@ -233,11 +203,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
                       onTap: () {
                         setState(() {
                           _restaurantIndex = idx;
-                          _photoIndex = 0;
                         });
-                        if (_heroController.hasClients) {
-                          _heroController.jumpToPage(0);
-                        }
                       },
                       child: Container(
                         margin: const EdgeInsets.only(right: 8),
@@ -262,20 +228,18 @@ class _ExploreScreenState extends State<ExploreScreen> {
 
             Expanded(
               child: SingleChildScrollView(
-                controller: _scroll,
+                physics: const BouncingScrollPhysics(),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _hero(photos, currentRestaurant.tint),
+                    AutoSlidingBanner(
+                      key: ValueKey('${currentRestaurant.id}_${photos.join(',')}'),
+                      photos: photos,
+                      tint: currentRestaurant.tint,
+                    ),
                     Padding(
                       padding: const EdgeInsets.fromLTRB(20, 20, 20, 16),
-                      child: AnimatedSwitcher(
-                        duration: const Duration(milliseconds: 250),
-                        child: KeyedSubtree(
-                          key: ValueKey('${currentRestaurant.id}_$_photoIndex'),
-                          child: _details(context, currentRestaurant),
-                        ),
-                      ),
+                      child: _details(context, currentRestaurant),
                     ),
                   ],
                 ),
@@ -319,7 +283,380 @@ class _ExploreScreenState extends State<ExploreScreen> {
     );
   }
 
-  Widget _hero(List<String> photos, Color tint) {
+  Widget _details(BuildContext context, Restaurant r) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+              decoration: BoxDecoration(
+                color: _C.badge,
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: Text(
+                r.tag,
+                style: const TextStyle(
+                  color: _C.accent,
+                  fontSize: 11,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 0.5,
+                ),
+              ),
+            ),
+            const SizedBox(width: 8),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+              decoration: BoxDecoration(
+                color: const Color(0xFFDCFCE7),
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: const Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(Icons.circle, size: 6, color: Color(0xFF16A34A)),
+                  SizedBox(width: 5),
+                  Text(
+                    'Tables Available',
+                    style: TextStyle(
+                      color: Color(0xFF16A34A),
+                      fontSize: 11,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        Text(
+          r.name,
+          style: const TextStyle(
+            fontSize: 26,
+            fontWeight: FontWeight.w800,
+            color: _C.ink,
+            height: 1.15,
+          ),
+        ),
+        if (r.tagline.isNotEmpty) ...[
+          const SizedBox(height: 4),
+          Text(
+            r.tagline,
+            style: const TextStyle(
+              fontSize: 15,
+              fontWeight: FontWeight.w500,
+              color: _C.accent,
+            ),
+          ),
+        ],
+        const SizedBox(height: 14),
+
+        Row(
+          children: [
+            const Icon(Icons.location_on_outlined, size: 16, color: _C.muted),
+            const SizedBox(width: 4),
+            Expanded(
+              child: Text(
+                r.address,
+                style: const TextStyle(fontSize: 13, color: _C.muted),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 6),
+        Row(
+          children: [
+            const Icon(Icons.access_time_rounded, size: 16, color: _C.muted),
+            const SizedBox(width: 4),
+            Text(
+              r.hours,
+              style: const TextStyle(fontSize: 13, color: _C.muted),
+            ),
+          ],
+        ),
+        const SizedBox(height: 20),
+
+        if (r.description.isNotEmpty) ...[
+          const Text(
+            'About',
+            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: _C.ink),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            r.description,
+            style: const TextStyle(fontSize: 14, color: _C.muted, height: 1.45),
+          ),
+          const SizedBox(height: 20),
+        ],
+
+        if (r.speciality.isNotEmpty) ...[
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: const Color(0xFFE7E5E4)),
+            ),
+            child: Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(10),
+                  decoration: BoxDecoration(
+                    color: _C.badge,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: const Icon(Icons.star_rounded, color: _C.accent, size: 20),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'Chef\'s Speciality',
+                        style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: _C.ink),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        r.speciality,
+                        style: const TextStyle(fontSize: 13, color: _C.muted),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 20),
+        ],
+        _chefsSpecialsSection(context, r.id),
+      ],
+    );
+  }
+
+  Widget _chefsSpecialsSection(BuildContext context, String restaurantId) {
+    return StreamBuilder<QuerySnapshot>(
+      stream: FirebaseFirestore.instance
+          .collection('restaurants')
+          .doc(restaurantId)
+          .collection('menu')
+          .where('isChefSpecial', isEqualTo: true)
+          .snapshots(),
+      builder: (context, snapshot) {
+        if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
+          return const SizedBox.shrink();
+        }
+
+        final items = snapshot.data!.docs;
+
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                const Text(
+                  'Chef\'s Specials',
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: _C.ink),
+                ),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: _C.badge,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: const Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(Icons.auto_awesome, size: 12, color: _C.accent),
+                      SizedBox(width: 4),
+                      Text(
+                        'Must Try',
+                        style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: _C.accent),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            SizedBox(
+              height: 190,
+              child: ListView.separated(
+                scrollDirection: Axis.horizontal,
+                physics: const BouncingScrollPhysics(),
+                itemCount: items.length,
+                separatorBuilder: (context, index) => const SizedBox(width: 14),
+                itemBuilder: (context, index) {
+                  final data = items[index].data() as Map<String, dynamic>;
+                  final name = data['name'] ?? 'Special Dish';
+                  final desc = data['description'] ?? '';
+                  final price = (data['price'] as num?)?.toDouble() ?? 0.0;
+                  final photo = data['photoPath'] ?? '';
+
+                  return Container(
+                    width: 150,
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(color: const Color(0xFFE7E5E4)),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        ClipRRect(
+                          borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
+                          child: SizedBox(
+                            height: 100,
+                            width: 150,
+                            child: _buildItemImage(photo),
+                          ),
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.all(10),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                name,
+                                style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: _C.ink),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                              if (desc.isNotEmpty) ...[
+                                const SizedBox(height: 2),
+                                Text(
+                                  desc,
+                                  style: const TextStyle(fontSize: 11, color: _C.muted),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ],
+                              const SizedBox(height: 6),
+                              Text(
+                                'Rs. ${price.toStringAsFixed(0)}',
+                                style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: _C.accent),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  );
+                },
+              ),
+            ),
+            const SizedBox(height: 24),
+          ],
+        );
+      },
+    );
+  }
+
+  Widget _buildItemImage(String path) {
+    if (path.startsWith('http://') || path.startsWith('https://')) {
+      return Image.network(
+        path,
+        fit: BoxFit.cover,
+        errorBuilder: (_, __, ___) => _itemImageFallback(),
+      );
+    }
+    final file = File(path);
+    if (file.existsSync()) {
+      return Image.file(
+        file,
+        fit: BoxFit.cover,
+        errorBuilder: (_, __, ___) => _itemImageFallback(),
+      );
+    }
+    if (path.isNotEmpty) {
+      return Image.asset(
+        path,
+        fit: BoxFit.cover,
+        errorBuilder: (_, __, ___) => _itemImageFallback(),
+      );
+    }
+    return _itemImageFallback();
+  }
+
+  Widget _itemImageFallback() {
+    return Container(
+      color: const Color(0xFFF5F5F4),
+      child: const Center(
+        child: Icon(Icons.restaurant_menu_rounded, color: _C.accent, size: 28),
+      ),
+    );
+  }
+}
+
+class AutoSlidingBanner extends StatefulWidget {
+  final List<String> photos;
+  final Color tint;
+
+  const AutoSlidingBanner({
+    super.key,
+    required this.photos,
+    required this.tint,
+  });
+
+  @override
+  State<AutoSlidingBanner> createState() => _AutoSlidingBannerState();
+}
+
+class _AutoSlidingBannerState extends State<AutoSlidingBanner> {
+  late final PageController _pageController;
+  Timer? _timer;
+  int _currentIndex = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _pageController = PageController();
+    _startTimer();
+  }
+
+  @override
+  void didUpdateWidget(covariant AutoSlidingBanner oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.photos.length != widget.photos.length ||
+        !listEquals(oldWidget.photos, widget.photos)) {
+      _currentIndex = 0;
+      if (_pageController.hasClients) {
+        _pageController.jumpToPage(0);
+      }
+      _startTimer();
+    }
+  }
+
+  void _startTimer() {
+    _timer?.cancel();
+    if (widget.photos.length <= 1) return;
+
+    _timer = Timer.periodic(const Duration(seconds: 3), (_) {
+      if (!mounted || !_pageController.hasClients) return;
+      final nextPage = (_currentIndex + 1) % widget.photos.length;
+      _pageController.animateToPage(
+        nextPage,
+        duration: const Duration(milliseconds: 600),
+        curve: Curves.easeInOutCubic,
+      );
+    });
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    _pageController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final photos = widget.photos;
+
     return ClipRRect(
       borderRadius: const BorderRadius.vertical(bottom: Radius.circular(28)),
       child: SizedBox(
@@ -329,10 +666,14 @@ class _ExploreScreenState extends State<ExploreScreen> {
           fit: StackFit.expand,
           children: [
             PageView.builder(
-              controller: _heroController,
+              controller: _pageController,
               itemCount: photos.length,
-              onPageChanged: (i) => setState(() => _photoIndex = i),
-              itemBuilder: (_, i) => _slideImage(photos[i], tint),
+              onPageChanged: (index) {
+                setState(() {
+                  _currentIndex = index;
+                });
+              },
+              itemBuilder: (_, i) => _slideImage(photos[i], widget.tint),
             ),
             if (photos.length > 1) ...[
               Positioned(
@@ -345,7 +686,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
                       Icon(Icons.swipe, size: 14, color: Colors.white),
                       SizedBox(width: 6),
                       Text(
-                        'Swipe for more',
+                        'Auto-sliding photos',
                         style: TextStyle(
                           color: Colors.white,
                           fontSize: 12,
@@ -361,7 +702,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
                 right: 14,
                 child: IgnorePointer(
                   child: _chip(Text(
-                    '${_photoIndex + 1} / ${photos.length}',
+                    '${_currentIndex + 1} / ${photos.length}',
                     style: const TextStyle(
                       color: Colors.white,
                       fontSize: 12,
@@ -381,11 +722,11 @@ class _ExploreScreenState extends State<ExploreScreen> {
                       photos.length,
                       (i) => AnimatedContainer(
                         duration: const Duration(milliseconds: 200),
-                        width: i == _photoIndex ? 22 : 8,
+                        width: i == _currentIndex ? 22 : 8,
                         height: 8,
                         margin: const EdgeInsets.symmetric(horizontal: 3),
                         decoration: BoxDecoration(
-                          color: i == _photoIndex ? Colors.white : Colors.white54,
+                          color: i == _currentIndex ? Colors.white : Colors.white54,
                           borderRadius: BorderRadius.circular(4),
                         ),
                       ),
@@ -400,378 +741,49 @@ class _ExploreScreenState extends State<ExploreScreen> {
     );
   }
 
-  Widget _slideImage(String imgPath, Color tint) {
-    if (imgPath.isEmpty) {
-      return _fallbackGradient(tint);
-    }
-    if (imgPath.startsWith('http://') || imgPath.startsWith('https://')) {
-      return Image.network(
-        imgPath,
-        fit: BoxFit.cover,
-        width: double.infinity,
-        height: double.infinity,
-        errorBuilder: (context, error, stackTrace) => _fallbackGradient(tint),
-      );
-    }
-    final file = File(imgPath);
-    if (file.existsSync()) {
-      return Image.file(
-        file,
-        fit: BoxFit.cover,
-        width: double.infinity,
-        height: double.infinity,
-        errorBuilder: (context, error, stackTrace) => _fallbackGradient(tint),
-      );
-    }
-    return _fallbackGradient(tint);
-  }
-
-  Widget _fallbackGradient(Color tint) {
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [tint, Colors.black87],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-      ),
-      child: const Center(
-        child: Icon(Icons.restaurant, size: 48, color: Colors.white70),
-      ),
-    );
-  }
-
-  Widget _chip(Widget child) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-        decoration: BoxDecoration(
-          color: Colors.black54,
-          borderRadius: BorderRadius.circular(99),
-        ),
-        child: child,
-      );
-
-  Widget _details(BuildContext context, Restaurant r) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        if (r.tag.isNotEmpty) ...[
-          Text(
-            r.tag.toUpperCase(),
-            style: const TextStyle(
-              fontSize: 11,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 0.6,
-              color: _C.accent,
-            ),
-          ),
-          const SizedBox(height: 6),
-        ],
-        Text(
-          r.name,
-          style: const TextStyle(
-            fontSize: 26,
-            fontWeight: FontWeight.w700,
-            color: _C.ink,
-          ),
-        ),
-        const SizedBox(height: 14),
-        if (r.address.isNotEmpty) ...[
-          _infoRow(Icons.place_outlined, r.address, _C.muted),
-          const SizedBox(height: 8),
-        ],
-        _infoRow(Icons.schedule, r.hours, _C.open),
-        const Padding(
-          padding: EdgeInsets.symmetric(vertical: 16),
-          child: Divider(height: 1, color: _C.border),
-        ),
-        if (r.tagline.isNotEmpty) ...[
-          Text(
-            r.tagline,
-            style: const TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.w600,
-              color: _C.ink,
-            ),
-          ),
-          const SizedBox(height: 8),
-        ],
-        if (r.description.isNotEmpty) ...[
-          Text(
-            r.description,
-            style: const TextStyle(fontSize: 14, height: 1.5, color: _C.muted),
-          ),
-          const SizedBox(height: 24),
-        ],
-        if (r.specials.isNotEmpty) ...[
-          const Text(
-            "Chef's specials",
-            style: TextStyle(
-              fontSize: 17,
-              fontWeight: FontWeight.w600,
-              color: _C.ink,
-            ),
-          ),
-          const SizedBox(height: 10),
-          if (r.speciality.isNotEmpty) ...[
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-              decoration: BoxDecoration(
-                color: _C.badge,
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Icon(Icons.star_rounded, size: 18, color: _C.accent),
-                  const SizedBox(width: 6),
-                  Flexible(
-                    child: Text(
-                      'Speciality: ${r.speciality}',
-                      style: const TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
-                        color: _C.accent,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 12),
-          ],
-          SizedBox(
-            height: 170,
-            child: ListView.separated(
-              scrollDirection: Axis.horizontal,
-              itemCount: r.specials.length,
-              separatorBuilder: (context, index) => const SizedBox(width: 12),
-              itemBuilder: (_, i) => _SpecialCard(item: r.specials[i]),
-            ),
-          ),
-          const SizedBox(height: 20),
-        ],
-        _MenuList(restaurant: r),
-        const SizedBox(height: 14),
-        const Text(
-          'Choose your date, time and party size next.',
-          style: TextStyle(fontSize: 12, color: _C.muted),
-        ),
-      ],
-    );
-  }
-
-  Widget _infoRow(IconData icon, String text, Color color) => Row(
-        children: [
-          Icon(icon, size: 18, color: _C.muted),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Text(text, style: TextStyle(fontSize: 14, color: color)),
-          ),
-        ],
-      );
-}
-
-class _SpecialCard extends StatelessWidget {
-  final MenuItem item;
-
-  const _SpecialCard({required this.item});
-
-  @override
-  Widget build(BuildContext context) {
+  Widget _chip(Widget child) {
     return Container(
-      width: 150,
-      padding: const EdgeInsets.all(10),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: Colors.black.withValues(alpha: 0.45),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: _C.border),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          _FoodImage(item: item, size: 85, width: double.infinity),
-          const Spacer(),
-          Text(
-            item.name,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.w600,
-              color: _C.ink,
-            ),
-          ),
-          const SizedBox(height: 2),
-          Text(
-            '$currency${item.price.toStringAsFixed(2)}',
-            style: const TextStyle(
-              fontSize: 13,
-              fontWeight: FontWeight.w600,
-              color: _C.accent,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _FoodImage extends StatelessWidget {
-  final MenuItem item;
-  final double size;
-  final double? width;
-
-  const _FoodImage({required this.item, required this.size, this.width});
-
-  @override
-  Widget build(BuildContext context) {
-    final imgPath = item.imageAsset;
-    Widget child;
-
-    if (imgPath.isEmpty) {
-      child = _errorPlaceholder();
-    } else if (imgPath.startsWith('http://') || imgPath.startsWith('https://')) {
-      child = Image.network(
-        imgPath,
-        height: size,
-        width: width ?? size,
-        fit: BoxFit.cover,
-        errorBuilder: (_, __, ___) => _errorPlaceholder(),
-      );
-    } else {
-      final file = File(imgPath);
-      if (file.existsSync()) {
-        child = Image.file(
-          file,
-          height: size,
-          width: width ?? size,
-          fit: BoxFit.cover,
-          errorBuilder: (_, __, ___) => _errorPlaceholder(),
-        );
-      } else {
-        child = _errorPlaceholder();
-      }
-    }
-
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(10),
       child: child,
     );
   }
 
-  Widget _errorPlaceholder() {
-    return Container(
-      height: size,
-      width: width ?? size,
-      alignment: Alignment.center,
-      color: _C.badge,
-      child: Icon(Icons.restaurant, size: size * 0.4, color: _C.accent),
-    );
+  Widget _slideImage(String path, Color tint) {
+    if (path.startsWith('http://') || path.startsWith('https://')) {
+      return Image.network(
+        path,
+        fit: BoxFit.cover,
+        errorBuilder: (_, __, ___) => _fallbackImage(tint),
+      );
+    }
+    final file = File(path);
+    if (file.existsSync()) {
+      return Image.file(
+        file,
+        fit: BoxFit.cover,
+        errorBuilder: (_, __, ___) => _fallbackImage(tint),
+      );
+    }
+    if (path.isNotEmpty) {
+      return Image.asset(
+        path,
+        fit: BoxFit.cover,
+        errorBuilder: (_, __, ___) => _fallbackImage(tint),
+      );
+    }
+    return _fallbackImage(tint);
   }
-}
 
-class _MenuList extends StatelessWidget {
-  final Restaurant restaurant;
-
-  const _MenuList({required this.restaurant});
-
-  @override
-  Widget build(BuildContext context) {
-    return StreamBuilder<QuerySnapshot>(
-      stream: FirebaseFirestore.instance
-          .collection('restaurants')
-          .doc(restaurant.id)
-          .collection('menu')
-          .snapshots(),
-      builder: (context, snapshot) {
-        if (snapshot.connectionState == ConnectionState.waiting) {
-          return const SizedBox.shrink();
-        }
-
-        List<MenuItem> items = [];
-        if (snapshot.hasData && snapshot.data!.docs.isNotEmpty) {
-          items = snapshot.data!.docs.map((doc) {
-            final data = doc.data() as Map<String, dynamic>;
-            return MenuItem(
-              data['name'] as String? ?? 'Menu Item',
-              data['description'] as String? ?? '',
-              (data['price'] as num?)?.toDouble() ?? 0.0,
-              data['photoPath'] as String? ?? '',
-            );
-          }).toList();
-        }
-
-        if (items.isEmpty) {
-          return const SizedBox.shrink();
-        }
-
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text(
-              'Explore the menu',
-              style: TextStyle(
-                fontSize: 17,
-                fontWeight: FontWeight.w600,
-                color: _C.ink,
-              ),
-            ),
-            const SizedBox(height: 12),
-            for (final item in items)
-              Container(
-                margin: const EdgeInsets.only(bottom: 10),
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: _C.border),
-                ),
-                child: Row(
-                  children: [
-                    _FoodImage(item: item, size: 56),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            item.name,
-                            style: const TextStyle(
-                              fontSize: 15,
-                              fontWeight: FontWeight.w600,
-                              color: _C.ink,
-                            ),
-                          ),
-                          if (item.description.isNotEmpty) ...[
-                            const SizedBox(height: 2),
-                            Text(
-                              item.description,
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                fontSize: 12,
-                                color: _C.muted,
-                              ),
-                            ),
-                          ],
-                        ],
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    Text(
-                      '$currency${item.price.toStringAsFixed(0)}',
-                      style: const TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w700,
-                        color: _C.accent,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-          ],
-        );
-      },
+  Widget _fallbackImage(Color tint) {
+    return Container(
+      color: tint,
+      child: const Center(
+        child: Icon(Icons.restaurant_rounded, size: 64, color: Colors.white54),
+      ),
     );
   }
 }
