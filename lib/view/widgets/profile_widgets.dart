@@ -426,7 +426,7 @@ class PreferenceTile extends StatelessWidget {
   }
 }
 
-/// SettingsTile: Reusable tile for general settings section.
+
 class SettingsTile extends StatelessWidget {
   final IconData icon;
   final String title;
@@ -455,7 +455,7 @@ class SettingsTile extends StatelessWidget {
   }
 }
 
-/// BudgetBottomSheet: RangeSlider for selecting budget per person (Rs. 200 - 5,000, step 100).
+
 class BudgetBottomSheet extends StatefulWidget {
   final RangeValues initialValues;
   final ValueChanged<RangeValues> onSave;
@@ -586,7 +586,7 @@ class _BudgetBottomSheetState extends State<BudgetBottomSheet> {
   }
 }
 
-/// CuisineBottomSheet: ChoiceChips for selecting multi-select cuisines.
+
 class CuisineBottomSheet extends StatefulWidget {
   final List<String> initialSelected;
   final ValueChanged<List<String>> onSave;
