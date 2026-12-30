@@ -8,7 +8,7 @@ import 'package:boo_kaa/app_theme.dart';
 import 'package:boo_kaa/viewmodel/customer/user_view_model.dart';
 
 enum SenderType { ai, user }
-
+//AI Recommendation system have hardcoded answers an API key must be implemented before launch in production - Manish
 class AiChatMessage {
   final String id;
   final String text;
